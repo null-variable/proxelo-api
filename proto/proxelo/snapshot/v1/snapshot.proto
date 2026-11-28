@@ -389,6 +389,124 @@ message Listener {
   // uses TLS 1.3 and the same certificates; the other tls settings do not
   // apply to it.
   bool http3 = 8;
+  // How request heads are read on this listener. Unset: nginx's defaults.
+  RequestHead head = 9;
+}
+
+// RequestHead is how a request head is read before a site is known: its
+// size and time limits and which header names pass (nginx
+// client_header_buffer_size, large_client_header_buffers,
+// client_header_timeout, max_headers, underscores_in_headers,
+// ignore_invalid_headers and merge_slashes, resolved per listener).
+message RequestHead {
+  // First read buffer. Zero: 1k.
+  uint32 buffer_size = 1;
+  // Head size at most; a longer request line gets 414, longer headers
+  // 400. Zero: 32k (large_client_header_buffers 4 8k).
+  uint32 max_size = 2;
+  // Header lines at most, 400 beyond; the codec caps it at 100. Zero: 100.
+  uint32 max_headers = 3;
+  // Reading the head, between two reads. Zero: 60 s.
+  uint32 timeout_ms = 4;
+  // Header names may contain underscores (underscores_in_headers on).
+  // nginx accepts letters, digits and hyphens; anything else makes the
+  // header invalid.
+  bool underscores = 5;
+  // An invalid header name is 400 instead of the header being dropped
+  // (ignore_invalid_headers off).
+  bool strict_names = 6;
+  // Adjacent slashes in the path stay as sent (merge_slashes off).
+  bool keep_slashes = 7;
+}
+
+// Http holds the nginx core settings a location or server resolves per
+// request. The control plane sends the fields resolved through its
+// policies; a zero or unspecified value is nginx's default.
+message Http {
+  // Request body size at most (client_max_body_size): a bigger body gets
+  // 413. Zero: 1m. Unlimited: max uint64 (nginx 0).
+  uint64 max_body = 1;
+  // Between two reads of the request body. Zero: 60 s
+  // (client_body_timeout).
+  uint32 body_timeout_ms = 2;
+  // Between two writes to the client. Zero: 60 s (send_timeout).
+  uint32 send_timeout_ms = 3;
+  // A keepalive connection waits this long for the next request after a
+  // response of this route. Zero: 75 s. Keepalive off (nginx 0): max
+  // uint32 is not used; set no_keepalive.
+  uint32 keepalive_timeout_ms = 4;
+  // Responses say Connection: close (keepalive_timeout 0).
+  bool no_keepalive = 5;
+  // Keep-Alive: timeout=N in seconds on keepalive responses
+  // (keepalive_timeout's second argument). Zero: not sent.
+  uint32 keepalive_header_s = 6;
+  // Requests on one connection at most. Zero: 1000 (keepalive_requests).
+  uint32 keepalive_requests = 7;
+  // A connection open this long is closed after the response. Zero: 1 h
+  // (keepalive_time).
+  uint32 keepalive_time_ms = 8;
+  // Browsers that do not get keepalive after a POST (keepalive_disable).
+  // Empty: msie6.
+  repeated KeepaliveDisable keepalive_disable = 9;
+  // Server header and error page footer (server_tokens). Unspecified: on.
+  ServerTokens server_tokens = 10;
+  // Redirects the proxy makes (a directory without a slash, rewrite,
+  // return, error_page, proxy_redirect) leave out the port
+  // (port_in_redirect off).
+  bool no_port_in_redirect = 11;
+  // Those redirects name the site's first hostname instead of the Host
+  // header (server_name_in_redirect on).
+  bool server_name_in_redirect = 12;
+  // Those redirects are a path alone (absolute_redirect off).
+  bool relative_redirect = 13;
+  // Generated 4xx and 5xx pages to MSIE and Chrome have no padding
+  // comments (msie_padding off).
+  bool no_msie_padding = 14;
+  // Static files are sent without ETag (etag off).
+  bool no_etag = 15;
+  // How If-Modified-Since is compared (if_modified_since). Unspecified:
+  // exact.
+  IfModifiedSince if_modified_since = 16;
+  // Range requests of static files with more ranges than this are
+  // answered whole; zero disables ranges (max_ranges). Unset: no limit
+  // beyond the codec's 32.
+  optional uint32 max_ranges = 17;
+  // Media type of files whose extension is not mapped (default_type).
+  // Empty: application/octet-stream.
+  string default_type = 18;
+  // Extension to media type, lowercase extensions (types). With
+  // types_only these are the whole table; otherwise they are looked up
+  // before the built-in one.
+  map<string, string> types = 19;
+  bool types_only = 20;
+  // A response of an error_page target may be an error_page again
+  // (recursive_error_pages on), up to the redirection limit.
+  bool recursive_error_pages = 21;
+}
+
+enum KeepaliveDisable {
+  KEEPALIVE_DISABLE_UNSPECIFIED = 0;
+  KEEPALIVE_DISABLE_NONE = 1;
+  KEEPALIVE_DISABLE_MSIE6 = 2;
+  KEEPALIVE_DISABLE_SAFARI = 3;
+}
+
+enum ServerTokens {
+  SERVER_TOKENS_UNSPECIFIED = 0;
+  // proxelo/<version>.
+  SERVER_TOKENS_ON = 1;
+  // proxelo.
+  SERVER_TOKENS_OFF = 2;
+  // proxelo/<version>, as nginx without a build name.
+  SERVER_TOKENS_BUILD = 3;
+}
+
+enum IfModifiedSince {
+  IF_MODIFIED_SINCE_UNSPECIFIED = 0;
+  IF_MODIFIED_SINCE_OFF = 1;
+  IF_MODIFIED_SINCE_EXACT = 2;
+  // Not modified when the file is not newer than the date.
+  IF_MODIFIED_SINCE_BEFORE = 3;
 }
 
 message ListenerTls {
@@ -488,6 +606,9 @@ message Site {
   Compression compression = 14;
   // Filters of responses that have no route.
   Filters filters = 15;
+  // Core settings of responses made before a route is chosen, and of the
+  // connection after them. Unset: nginx's defaults.
+  Http http = 16;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
@@ -605,6 +726,9 @@ message Route {
   // Copies of each request sent as background subrequests whose responses
   // are discarded (nginx mirror). Unset: none.
   Mirror mirror = 20;
+  // Core settings of this route's requests, resolved by the control
+  // plane. Unset: nginx's defaults.
+  Http http = 21;
 }
 
 // Filters run on responses in nginx order: userid and charset on the head;
