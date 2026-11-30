@@ -37,6 +37,9 @@ message Snapshot {
   // bytes are not part of the snapshot: the control plane sends them on
   // the distribution stream (WasmChunk) before a snapshot that needs them.
   repeated WasmModule wasm_modules = 13;
+  // Variables of nginx set (Rewrite.set), by name without "$". Templates
+  // may use them; one has no value until a set runs in the request.
+  repeated string variables = 14;
 }
 
 // WasmModule names a module by the SHA-256 of its bytes.
@@ -617,7 +620,8 @@ message Site {
 // the captures of the last regex that matched (a regex route or a rewrite).
 // The proxy rejects a snapshot that names a variable it does not know.
 
-// Rewrite is one nginx rewrite directive.
+// Rewrite is one nginx rewrite module directive, run in order: rewrite
+// (regex, replacement and flag) unless step names another one.
 message Rewrite {
   enum Flag {
     // No flag: continue with the next rewrite; the route is chosen again
@@ -637,6 +641,51 @@ message Rewrite {
   // the replacement ends with "?".
   string replacement = 2;
   Flag flag = 3;
+  oneof step {
+    RewriteIf if = 4;
+    RewriteSet set = 5;
+    // nginx break: stops the rewrite directives; the route stays.
+    bool break = 6;
+    // nginx return: answers now.
+    ReturnAction return = 7;
+  }
+}
+
+// RewriteIf is nginx if with only rewrite module directives inside.
+message RewriteIf {
+  enum Op {
+    // value is true: neither empty nor "0".
+    OP_UNSPECIFIED = 0;
+    // value equals operand, a template.
+    OP_EQUAL = 1;
+    // value matches operand, a PCRE2 pattern; the captures replace the
+    // request's.
+    OP_REGEX = 2;
+    // value, a template, names a regular file, a directory, any file, or an
+    // executable file.
+    OP_FILE = 3;
+    OP_DIRECTORY = 4;
+    OP_EXISTS = 5;
+    OP_EXECUTABLE = 6;
+  }
+  Op op = 1;
+  // Template.
+  string value = 2;
+  string operand = 3;
+  // !=, !~, !-f and the like.
+  bool negate = 4;
+  // ~* and !~*.
+  bool caseless = 5;
+  // Run when the condition holds, then the directives after the if.
+  repeated Rewrite then = 6;
+}
+
+// RewriteSet is nginx set.
+message RewriteSet {
+  // Variable name without "$"; not a built-in or lookup variable.
+  string name = 1;
+  // Template.
+  string value = 2;
 }
 
 // ErrorPage is one nginx error_page directive. It applies to responses the
