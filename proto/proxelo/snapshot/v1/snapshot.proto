@@ -373,6 +373,12 @@ message AccessLog {
   // Escape values for JSON (log_format escape=json) instead of nginx's
   // default \xHH escaping.
   bool escape_json = 3;
+  // Values go in as they are (log_format escape=none). Not with
+  // escape_json.
+  bool escape_none = 4;
+  // Template; a request it expands to "" or "0" for is not logged
+  // (access_log if=). Empty: every request.
+  string condition = 5;
 }
 
 // HeaderOps changes a header list: remove first, then set, then add.

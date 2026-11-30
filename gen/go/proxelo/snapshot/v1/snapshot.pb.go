@@ -3175,7 +3175,13 @@ type AccessLog struct {
 	Format string `protobuf:"bytes,2,opt,name=format,proto3" json:"format,omitempty"`
 	// Escape values for JSON (log_format escape=json) instead of nginx's
 	// default \xHH escaping.
-	EscapeJson    bool `protobuf:"varint,3,opt,name=escape_json,json=escapeJson,proto3" json:"escape_json,omitempty"`
+	EscapeJson bool `protobuf:"varint,3,opt,name=escape_json,json=escapeJson,proto3" json:"escape_json,omitempty"`
+	// Values go in as they are (log_format escape=none). Not with
+	// escape_json.
+	EscapeNone bool `protobuf:"varint,4,opt,name=escape_none,json=escapeNone,proto3" json:"escape_none,omitempty"`
+	// Template; a request it expands to "" or "0" for is not logged
+	// (access_log if=). Empty: every request.
+	Condition     string `protobuf:"bytes,5,opt,name=condition,proto3" json:"condition,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3229,6 +3235,20 @@ func (x *AccessLog) GetEscapeJson() bool {
 		return x.EscapeJson
 	}
 	return false
+}
+
+func (x *AccessLog) GetEscapeNone() bool {
+	if x != nil {
+		return x.EscapeNone
+	}
+	return false
+}
+
+func (x *AccessLog) GetCondition() string {
+	if x != nil {
+		return x.Condition
+	}
+	return ""
 }
 
 // HeaderOps changes a header list: remove first, then set, then add.
@@ -9193,12 +9213,15 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tchain_pem\x18\x02 \x01(\tR\bchainPem\x12\x17\n" +
 	"\akey_pem\x18\x03 \x01(\tR\x06keyPem\x12#\n" +
-	"\rocsp_response\x18\x04 \x01(\fR\focspResponse\"X\n" +
+	"\rocsp_response\x18\x04 \x01(\fR\focspResponse\"\x97\x01\n" +
 	"\tAccessLog\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06format\x18\x02 \x01(\tR\x06format\x12\x1f\n" +
 	"\vescape_json\x18\x03 \x01(\bR\n" +
-	"escapeJson\"\x8b\x01\n" +
+	"escapeJson\x12\x1f\n" +
+	"\vescape_none\x18\x04 \x01(\bR\n" +
+	"escapeNone\x12\x1c\n" +
+	"\tcondition\x18\x05 \x01(\tR\tcondition\"\x8b\x01\n" +
 	"\tHeaderOps\x122\n" +
 	"\x03set\x18\x01 \x03(\v2 .proxelo.snapshot.v1.HeaderValueR\x03set\x122\n" +
 	"\x03add\x18\x02 \x03(\v2 .proxelo.snapshot.v1.HeaderValueR\x03add\x12\x16\n" +
