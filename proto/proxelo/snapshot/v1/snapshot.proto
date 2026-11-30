@@ -358,6 +358,9 @@ message Certificate {
   string chain_pem = 2;
   // PEM private key.
   string key_pem = 3;
+  // DER OCSP response stapled when the client asks for status
+  // (ssl_stapling with ssl_stapling_file). Empty: none.
+  bytes ocsp_response = 4;
 }
 
 // AccessLog is one nginx access_log with its log_format.
@@ -587,6 +590,13 @@ message ListenerTls {
   string dh_params = 10;
   // Client certificates (ssl_verify_client). Unset: not requested.
   ClientAuth client_auth = 11;
+  // Lifetime of a session for resumption, by ID or ticket
+  // (ssl_session_timeout). Zero: 300, nginx's default.
+  uint32 session_timeout_s = 12;
+  // Session ticket keys, 48 or 80 bytes as nginx ssl_session_ticket_key
+  // files: the first encrypts, all decrypt. Empty: OpenSSL's random key,
+  // new with each snapshot, as nginx's is with each reload.
+  repeated bytes session_ticket_keys = 13;
 }
 
 // ClientAuth requests a client certificate and checks it against ca. Like
@@ -609,6 +619,9 @@ message ClientAuth {
   string ca = 2;
   // Chain depth. Zero: 1 (ssl_verify_depth).
   uint32 depth = 3;
+  // PEM certificate revocation lists (ssl_crl). When set, every certificate
+  // in the chain is checked against them.
+  string crl = 4;
 }
 
 message Site {
@@ -652,6 +665,10 @@ message Site {
   // Core settings of responses made before a route is chosen, and of the
   // connection after them. Unset: nginx's defaults.
   Http http = 16;
+  // Fail TLS handshakes whose name selects this site, with an
+  // unrecognized_name alert (ssl_reject_handshake). On the listener's
+  // default site this covers handshakes without SNI.
+  bool reject_handshake = 17;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
@@ -1577,6 +1594,11 @@ message UpstreamTls {
   string ciphers = 9;
   // TLS 1.3 cipher suites. Empty: OpenSSL's.
   string ciphersuites = 10;
+  // PEM certificate revocation lists checked with verify (proxy_ssl_crl).
+  string crl = 11;
+  // Do a full handshake on every connection (proxy_ssl_session_reuse off).
+  // Otherwise each target's last session is resumed.
+  bool no_session_reuse = 12;
 }
 
 // Active health checks run by every node against every target. A target

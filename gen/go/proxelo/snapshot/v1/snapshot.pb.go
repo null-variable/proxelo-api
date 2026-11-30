@@ -3099,7 +3099,10 @@ type Certificate struct {
 	// PEM: the leaf first, then intermediates.
 	ChainPem string `protobuf:"bytes,2,opt,name=chain_pem,json=chainPem,proto3" json:"chain_pem,omitempty"`
 	// PEM private key.
-	KeyPem        string `protobuf:"bytes,3,opt,name=key_pem,json=keyPem,proto3" json:"key_pem,omitempty"`
+	KeyPem string `protobuf:"bytes,3,opt,name=key_pem,json=keyPem,proto3" json:"key_pem,omitempty"`
+	// DER OCSP response stapled when the client asks for status
+	// (ssl_stapling with ssl_stapling_file). Empty: none.
+	OcspResponse  []byte `protobuf:"bytes,4,opt,name=ocsp_response,json=ocspResponse,proto3" json:"ocsp_response,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3153,6 +3156,13 @@ func (x *Certificate) GetKeyPem() string {
 		return x.KeyPem
 	}
 	return ""
+}
+
+func (x *Certificate) GetOcspResponse() []byte {
+	if x != nil {
+		return x.OcspResponse
+	}
+	return nil
 }
 
 // AccessLog is one nginx access_log with its log_format.
@@ -3952,9 +3962,16 @@ type ListenerTls struct {
 	// PEM DH parameters for DHE ciphers (ssl_dhparam). Empty: none.
 	DhParams string `protobuf:"bytes,10,opt,name=dh_params,json=dhParams,proto3" json:"dh_params,omitempty"`
 	// Client certificates (ssl_verify_client). Unset: not requested.
-	ClientAuth    *ClientAuth `protobuf:"bytes,11,opt,name=client_auth,json=clientAuth,proto3" json:"client_auth,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ClientAuth *ClientAuth `protobuf:"bytes,11,opt,name=client_auth,json=clientAuth,proto3" json:"client_auth,omitempty"`
+	// Lifetime of a session for resumption, by ID or ticket
+	// (ssl_session_timeout). Zero: 300, nginx's default.
+	SessionTimeoutS uint32 `protobuf:"varint,12,opt,name=session_timeout_s,json=sessionTimeoutS,proto3" json:"session_timeout_s,omitempty"`
+	// Session ticket keys, 48 or 80 bytes as nginx ssl_session_ticket_key
+	// files: the first encrypts, all decrypt. Empty: OpenSSL's random key,
+	// new with each snapshot, as nginx's is with each reload.
+	SessionTicketKeys [][]byte `protobuf:"bytes,13,rep,name=session_ticket_keys,json=sessionTicketKeys,proto3" json:"session_ticket_keys,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ListenerTls) Reset() {
@@ -4064,6 +4081,20 @@ func (x *ListenerTls) GetClientAuth() *ClientAuth {
 	return nil
 }
 
+func (x *ListenerTls) GetSessionTimeoutS() uint32 {
+	if x != nil {
+		return x.SessionTimeoutS
+	}
+	return 0
+}
+
+func (x *ListenerTls) GetSessionTicketKeys() [][]byte {
+	if x != nil {
+		return x.SessionTicketKeys
+	}
+	return nil
+}
+
 // ClientAuth requests a client certificate and checks it against ca. Like
 // nginx, a missing or failed certificate is not a handshake failure: the
 // request is answered 400 (codes 496 and 495 for error pages), and the
@@ -4075,7 +4106,10 @@ type ClientAuth struct {
 	// (ssl_client_certificate).
 	Ca string `protobuf:"bytes,2,opt,name=ca,proto3" json:"ca,omitempty"`
 	// Chain depth. Zero: 1 (ssl_verify_depth).
-	Depth         uint32 `protobuf:"varint,3,opt,name=depth,proto3" json:"depth,omitempty"`
+	Depth uint32 `protobuf:"varint,3,opt,name=depth,proto3" json:"depth,omitempty"`
+	// PEM certificate revocation lists (ssl_crl). When set, every certificate
+	// in the chain is checked against them.
+	Crl           string `protobuf:"bytes,4,opt,name=crl,proto3" json:"crl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4131,6 +4165,13 @@ func (x *ClientAuth) GetDepth() uint32 {
 	return 0
 }
 
+func (x *ClientAuth) GetCrl() string {
+	if x != nil {
+		return x.Crl
+	}
+	return ""
+}
+
 type Site struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Listeners []uint32               `protobuf:"varint,1,rep,packed,name=listeners,proto3" json:"listeners,omitempty"`
@@ -4172,9 +4213,13 @@ type Site struct {
 	Filters *Filters `protobuf:"bytes,15,opt,name=filters,proto3" json:"filters,omitempty"`
 	// Core settings of responses made before a route is chosen, and of the
 	// connection after them. Unset: nginx's defaults.
-	Http          *Http `protobuf:"bytes,16,opt,name=http,proto3" json:"http,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Http *Http `protobuf:"bytes,16,opt,name=http,proto3" json:"http,omitempty"`
+	// Fail TLS handshakes whose name selects this site, with an
+	// unrecognized_name alert (ssl_reject_handshake). On the listener's
+	// default site this covers handshakes without SNI.
+	RejectHandshake bool `protobuf:"varint,17,opt,name=reject_handshake,json=rejectHandshake,proto3" json:"reject_handshake,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Site) Reset() {
@@ -4317,6 +4362,13 @@ func (x *Site) GetHttp() *Http {
 		return x.Http
 	}
 	return nil
+}
+
+func (x *Site) GetRejectHandshake() bool {
+	if x != nil {
+		return x.RejectHandshake
+	}
+	return false
 }
 
 // Rewrite is one nginx rewrite module directive, run in order: rewrite
@@ -8365,9 +8417,14 @@ type UpstreamTls struct {
 	// "DEFAULT".
 	Ciphers string `protobuf:"bytes,9,opt,name=ciphers,proto3" json:"ciphers,omitempty"`
 	// TLS 1.3 cipher suites. Empty: OpenSSL's.
-	Ciphersuites  string `protobuf:"bytes,10,opt,name=ciphersuites,proto3" json:"ciphersuites,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Ciphersuites string `protobuf:"bytes,10,opt,name=ciphersuites,proto3" json:"ciphersuites,omitempty"`
+	// PEM certificate revocation lists checked with verify (proxy_ssl_crl).
+	Crl string `protobuf:"bytes,11,opt,name=crl,proto3" json:"crl,omitempty"`
+	// Do a full handshake on every connection (proxy_ssl_session_reuse off).
+	// Otherwise each target's last session is resumed.
+	NoSessionReuse bool `protobuf:"varint,12,opt,name=no_session_reuse,json=noSessionReuse,proto3" json:"no_session_reuse,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UpstreamTls) Reset() {
@@ -8468,6 +8525,20 @@ func (x *UpstreamTls) GetCiphersuites() string {
 		return x.Ciphersuites
 	}
 	return ""
+}
+
+func (x *UpstreamTls) GetCrl() string {
+	if x != nil {
+		return x.Crl
+	}
+	return ""
+}
+
+func (x *UpstreamTls) GetNoSessionReuse() bool {
+	if x != nil {
+		return x.NoSessionReuse
+	}
+	return false
 }
 
 // Active health checks run by every node against every target. A target
@@ -9065,11 +9136,12 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x03max\x18\x03 \x01(\rR\x03max\x12\x16\n" +
 	"\x06status\x18\x04 \x01(\rR\x06status\x12\x17\n" +
 	"\adry_run\x18\x05 \x01(\bR\x06dryRun\x12\x19\n" +
-	"\bmax_keys\x18\x06 \x01(\rR\amaxKeys\"S\n" +
+	"\bmax_keys\x18\x06 \x01(\rR\amaxKeys\"x\n" +
 	"\vCertificate\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tchain_pem\x18\x02 \x01(\tR\bchainPem\x12\x17\n" +
-	"\akey_pem\x18\x03 \x01(\tR\x06keyPem\"X\n" +
+	"\akey_pem\x18\x03 \x01(\tR\x06keyPem\x12#\n" +
+	"\rocsp_response\x18\x04 \x01(\fR\focspResponse\"X\n" +
 	"\tAccessLog\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06format\x18\x02 \x01(\tR\x06format\x12\x1f\n" +
@@ -9146,7 +9218,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"TypesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\r\n" +
-	"\v_max_ranges\"\xaa\x05\n" +
+	"\v_max_ranges\"\x86\x06\n" +
 	"\vListenerTls\x12I\n" +
 	"\vmin_version\x18\x01 \x01(\x0e2(.proxelo.snapshot.v1.ListenerTls.VersionR\n" +
 	"minVersion\x12\x18\n" +
@@ -9162,24 +9234,27 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tdh_params\x18\n" +
 	" \x01(\tR\bdhParams\x12@\n" +
 	"\vclient_auth\x18\v \x01(\v2\x1f.proxelo.snapshot.v1.ClientAuthR\n" +
-	"clientAuth\"r\n" +
+	"clientAuth\x12*\n" +
+	"\x11session_timeout_s\x18\f \x01(\rR\x0fsessionTimeoutS\x12.\n" +
+	"\x13session_ticket_keys\x18\r \x03(\fR\x11sessionTicketKeys\"r\n" +
 	"\aVersion\x12\x17\n" +
 	"\x13VERSION_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eVERSION_TLS1_0\x10\x01\x12\x12\n" +
 	"\x0eVERSION_TLS1_1\x10\x02\x12\x12\n" +
 	"\x0eVERSION_TLS1_2\x10\x03\x12\x12\n" +
 	"\x0eVERSION_TLS1_3\x10\x04B\x16\n" +
-	"\x14_default_certificate\"\xc8\x01\n" +
+	"\x14_default_certificate\"\xda\x01\n" +
 	"\n" +
 	"ClientAuth\x128\n" +
 	"\x04mode\x18\x01 \x01(\x0e2$.proxelo.snapshot.v1.ClientAuth.ModeR\x04mode\x12\x0e\n" +
 	"\x02ca\x18\x02 \x01(\tR\x02ca\x12\x14\n" +
-	"\x05depth\x18\x03 \x01(\rR\x05depth\"Z\n" +
+	"\x05depth\x18\x03 \x01(\rR\x05depth\x12\x10\n" +
+	"\x03crl\x18\x04 \x01(\tR\x03crl\"Z\n" +
 	"\x04Mode\x12\x14\n" +
 	"\x10MODE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMODE_REQUIRE\x10\x01\x12\x11\n" +
 	"\rMODE_OPTIONAL\x10\x02\x12\x17\n" +
-	"\x13MODE_OPTIONAL_NO_CA\x10\x03\"\xc5\x06\n" +
+	"\x13MODE_OPTIONAL_NO_CA\x10\x03\"\xf0\x06\n" +
 	"\x04Site\x12\x1c\n" +
 	"\tlisteners\x18\x01 \x03(\rR\tlisteners\x12<\n" +
 	"\thostnames\x18\x02 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\thostnames\x122\n" +
@@ -9199,7 +9274,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\areal_ip\x18\r \x01(\v2\x1b.proxelo.snapshot.v1.RealIpR\x06realIp\x12B\n" +
 	"\vcompression\x18\x0e \x01(\v2 .proxelo.snapshot.v1.CompressionR\vcompression\x126\n" +
 	"\afilters\x18\x0f \x01(\v2\x1c.proxelo.snapshot.v1.FiltersR\afilters\x12-\n" +
-	"\x04http\x18\x10 \x01(\v2\x19.proxelo.snapshot.v1.HttpR\x04httpB\r\n" +
+	"\x04http\x18\x10 \x01(\v2\x19.proxelo.snapshot.v1.HttpR\x04http\x12)\n" +
+	"\x10reject_handshake\x18\x11 \x01(\bR\x0frejectHandshakeB\r\n" +
 	"\v_access_log\"\xa0\x03\n" +
 	"\aRewrite\x12\x14\n" +
 	"\x05regex\x18\x01 \x01(\tR\x05regex\x12 \n" +
@@ -9612,7 +9688,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x0eBALANCING_HASH\x10\x04\x12\x1d\n" +
 	"\x19BALANCING_HASH_CONSISTENT\x10\x05\x12\x14\n" +
 	"\x10BALANCING_RANDOM\x10\x06\x12\x18\n" +
-	"\x14BALANCING_RANDOM_TWO\x10\a\"\x89\x03\n" +
+	"\x14BALANCING_RANDOM_TWO\x10\a\"\xc5\x03\n" +
 	"\vUpstreamTls\x12\x1f\n" +
 	"\vserver_name\x18\x01 \x01(\tR\n" +
 	"serverName\x12\x10\n" +
@@ -9627,7 +9703,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"maxVersion\x12\x18\n" +
 	"\aciphers\x18\t \x01(\tR\aciphers\x12\"\n" +
 	"\fciphersuites\x18\n" +
-	" \x01(\tR\fciphersuitesB\x0e\n" +
+	" \x01(\tR\fciphersuites\x12\x10\n" +
+	"\x03crl\x18\v \x01(\tR\x03crl\x12(\n" +
+	"\x10no_session_reuse\x18\f \x01(\bR\x0enoSessionReuseB\x0e\n" +
 	"\f_certificate\"\xff\x02\n" +
 	"\vHealthCheck\x129\n" +
 	"\x04kind\x18\x01 \x01(\x0e2%.proxelo.snapshot.v1.HealthCheck.KindR\x04kind\x12\x1f\n" +
