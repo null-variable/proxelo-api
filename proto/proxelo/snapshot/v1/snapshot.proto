@@ -540,6 +540,31 @@ message Http {
   // (after Last-Modified), "epoch", "max" or "off". It may hold variables;
   // a value that does not parse then sends neither header. Empty: off.
   string expires = 22;
+  // When a closing connection first reads and drops what the client still
+  // sends, so its data does not make the system reset the connection
+  // before the response arrives (lingering_close). Unspecified: on.
+  LingeringClose lingering_close = 23;
+  // Lingering ends after this long in all. Zero: 30 s (lingering_time).
+  uint32 lingering_time_ms = 24;
+  // Lingering ends when the client sends nothing for this long. Zero: 5 s
+  // (lingering_timeout).
+  uint32 lingering_timeout_ms = 25;
+  // A connection closed because the client timed out, or by return 444,
+  // is reset instead of closed normally (reset_timedout_connection).
+  bool reset_timedout_connection = 26;
+  // An idle keepalive connection stays open at least this long after a
+  // response, even while draining (keepalive_min_timeout). Zero: draining
+  // closes it at once.
+  uint32 keepalive_min_timeout_ms = 27;
+}
+
+enum LingeringClose {
+  LINGERING_CLOSE_UNSPECIFIED = 0;
+  // Only when the request body was not read in full or more requests were
+  // already sent.
+  LINGERING_CLOSE_ON = 1;
+  LINGERING_CLOSE_ALWAYS = 2;
+  LINGERING_CLOSE_OFF = 3;
 }
 
 enum KeepaliveDisable {
