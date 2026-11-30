@@ -223,6 +223,19 @@ message Stream {
   uint32 next_upstream_timeout_ms = 18;
   // SO_KEEPALIVE on upstream connections (proxy_socket_keepalive).
   bool socket_keepalive = 19;
+  // Sessions start with a PROXY protocol v1 or v2 header (nginx listen
+  // proxy_protocol); without a valid one the session ends with $status 400.
+  // TCP only.
+  bool accept_proxy_protocol = 20;
+  // Time to read that header. 0: 30s (nginx proxy_protocol_timeout).
+  uint32 proxy_protocol_timeout_ms = 21;
+  // TCP keepalive on accepted connections (nginx listen so_keepalive).
+  SoKeepalive so_keepalive = 22;
+  // An IPv6 wildcard address also accepts IPv4 (nginx listen ipv6only=off).
+  bool dual_stack = 23;
+  // Trusted proxies, as CIDRs or addresses, whose PROXY protocol source
+  // replaces the client address (nginx stream set_real_ip_from).
+  repeated string real_ip_from = 24;
 }
 
 message StreamRoute {
@@ -399,6 +412,28 @@ message Listener {
   bool http3 = 8;
   // How request heads are read on this listener. Unset: nginx's defaults.
   RequestHead head = 9;
+  // Every connection starts with a PROXY protocol v1 or v2 header (nginx
+  // listen proxy_protocol), read before TLS; it sets $proxy_protocol_addr
+  // and the others, and RealIp.header "proxy_protocol" can take its source.
+  // A connection without a valid header is closed.
+  bool proxy_protocol = 10;
+  // TCP keepalive on accepted connections (nginx listen so_keepalive).
+  // Unset: the system default.
+  SoKeepalive so_keepalive = 11;
+  // An IPv6 wildcard address also accepts IPv4 connections (nginx listen
+  // ipv6only=off). Default: IPv6 only.
+  bool dual_stack = 12;
+}
+
+// SoKeepalive is SO_KEEPALIVE with optional TCP_KEEPIDLE, TCP_KEEPINTVL and
+// TCP_KEEPCNT (nginx so_keepalive=on|off|[keepidle]:[keepintvl]:[keepcnt]).
+message SoKeepalive {
+  // False turns keepalive off explicitly (so_keepalive=off).
+  bool on = 1;
+  // Zero: the system default.
+  uint32 idle_s = 2;
+  uint32 interval_s = 3;
+  uint32 count = 4;
 }
 
 // RequestHead is how a request head is read before a site is known: its
@@ -938,7 +973,8 @@ message Access {
 message RealIp {
   // Trusted proxies, as CIDRs or addresses (set_real_ip_from).
   repeated string from = 1;
-  // Lowercase header to read, "x-forwarded-for" or another
+  // Lowercase header to read, "x-forwarded-for" or another, or
+  // "proxy_protocol" for the PROXY protocol source of the connection
   // (real_ip_header).
   string header = 2;
   // Skip trusted addresses from the right of X-Forwarded-For instead of
