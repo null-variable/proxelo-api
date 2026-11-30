@@ -7288,8 +7288,9 @@ func (x *MemcachedAction) GetKey() string {
 // streaming both ways, with trailers. Connections to a target are shared.
 type GrpcAction struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Upstream, timeouts and retries, as for proxy. Only failures to connect
-	// move on to another target.
+	// Upstream, timeouts and retries, as for proxy. The request body is read
+	// in full first, so a request that went out may go again like a proxied
+	// one; invalid_header is not distinguished from error.
 	Proxy         *ProxyAction `protobuf:"bytes,1,opt,name=proxy,proto3" json:"proxy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

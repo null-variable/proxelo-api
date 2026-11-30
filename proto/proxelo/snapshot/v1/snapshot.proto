@@ -1299,8 +1299,9 @@ message MemcachedAction {
 // GrpcAction proxies over HTTP/2 without TLS (nginx grpc_pass grpc://),
 // streaming both ways, with trailers. Connections to a target are shared.
 message GrpcAction {
-  // Upstream, timeouts and retries, as for proxy. Only failures to connect
-  // move on to another target.
+  // Upstream, timeouts and retries, as for proxy. The request body is read
+  // in full first, so a request that went out may go again like a proxied
+  // one; invalid_header is not distinguished from error.
   ProxyAction proxy = 1;
 }
 
