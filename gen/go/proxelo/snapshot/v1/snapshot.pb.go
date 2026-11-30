@@ -845,7 +845,7 @@ func (x Compression_Encoding) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Compression_Encoding.Descriptor instead.
 func (Compression_Encoding) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{51, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{52, 0}
 }
 
 // nginx gzip_proxied: which responses to requests with Via are encoded.
@@ -913,7 +913,7 @@ func (x Compression_Proxied) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Compression_Proxied.Descriptor instead.
 func (Compression_Proxied) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{51, 1}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{52, 1}
 }
 
 type Compression_Static int32
@@ -964,7 +964,7 @@ func (x Compression_Static) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Compression_Static.Descriptor instead.
 func (Compression_Static) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{51, 2}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{52, 2}
 }
 
 type ValueMatch_Op int32
@@ -1029,7 +1029,7 @@ func (x ValueMatch_Op) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ValueMatch_Op.Descriptor instead.
 func (ValueMatch_Op) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{53, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{54, 0}
 }
 
 type PathMatch_Kind int32
@@ -1092,7 +1092,7 @@ func (x PathMatch_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PathMatch_Kind.Descriptor instead.
 func (PathMatch_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{54, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{55, 0}
 }
 
 type GatewayAction_Protocol int32
@@ -1144,7 +1144,7 @@ func (x GatewayAction_Protocol) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GatewayAction_Protocol.Descriptor instead.
 func (GatewayAction_Protocol) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{56, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{57, 0}
 }
 
 type Autoindex_Format int32
@@ -1199,7 +1199,7 @@ func (x Autoindex_Format) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Autoindex_Format.Descriptor instead.
 func (Autoindex_Format) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{64, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{65, 0}
 }
 
 type HeaderRewrite_Kind int32
@@ -1257,7 +1257,7 @@ func (x HeaderRewrite_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HeaderRewrite_Kind.Descriptor instead.
 func (HeaderRewrite_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{67, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{68, 0}
 }
 
 type Upstream_Balancing int32
@@ -1333,7 +1333,7 @@ func (x Upstream_Balancing) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Upstream_Balancing.Descriptor instead.
 func (Upstream_Balancing) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{69, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{70, 0}
 }
 
 type HealthCheck_Kind int32
@@ -1384,7 +1384,7 @@ func (x HealthCheck_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HealthCheck_Kind.Descriptor instead.
 func (HealthCheck_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{71, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{72, 0}
 }
 
 type Sticky_Kind int32
@@ -1436,7 +1436,7 @@ func (x Sticky_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Sticky_Kind.Descriptor instead.
 func (Sticky_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{73, 0}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{74, 0}
 }
 
 // Snapshot is a fully resolved, immutable configuration for the proxy.
@@ -5758,7 +5758,17 @@ type Access struct {
 	Jwt         *Jwt          `protobuf:"bytes,6,opt,name=jwt,proto3" json:"jwt,omitempty"`
 	Oidc        *Oidc         `protobuf:"bytes,7,opt,name=oidc,proto3" json:"oidc,omitempty"`
 	// proxy-wasm filters, including the WAF, in order.
-	Wasm          []*WasmFilter `protobuf:"bytes,8,rep,name=wasm,proto3" json:"wasm,omitempty"`
+	Wasm []*WasmFilter `protobuf:"bytes,8,rep,name=wasm,proto3" json:"wasm,omitempty"`
+	// nginx satisfy any: the request passes when the address rules, basic
+	// auth, jwt, oidc or forward auth allows it; otherwise it gets 401 if one
+	// of them asked for credentials, else 403. Rate and connection limits and
+	// wasm filters still apply. False: every one must allow it.
+	SatisfyAny bool `protobuf:"varint,9,opt,name=satisfy_any,json=satisfyAny,proto3" json:"satisfy_any,omitempty"`
+	// A 401 waits this long before it is sent (nginx auth_delay). Zero: none.
+	AuthDelayMs uint32 `protobuf:"varint,10,opt,name=auth_delay_ms,json=authDelayMs,proto3" json:"auth_delay_ms,omitempty"`
+	// nginx limit_except: requests whose method is not listed (GET includes
+	// HEAD) use limit_except.access instead of this access. Unset: none.
+	LimitExcept   *LimitExcept `protobuf:"bytes,11,opt,name=limit_except,json=limitExcept,proto3" json:"limit_except,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5849,6 +5859,80 @@ func (x *Access) GetWasm() []*WasmFilter {
 	return nil
 }
 
+func (x *Access) GetSatisfyAny() bool {
+	if x != nil {
+		return x.SatisfyAny
+	}
+	return false
+}
+
+func (x *Access) GetAuthDelayMs() uint32 {
+	if x != nil {
+		return x.AuthDelayMs
+	}
+	return 0
+}
+
+func (x *Access) GetLimitExcept() *LimitExcept {
+	if x != nil {
+		return x.LimitExcept
+	}
+	return nil
+}
+
+type LimitExcept struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Uppercase method names.
+	Methods       []string `protobuf:"bytes,1,rep,name=methods,proto3" json:"methods,omitempty"`
+	Access        *Access  `protobuf:"bytes,2,opt,name=access,proto3" json:"access,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LimitExcept) Reset() {
+	*x = LimitExcept{}
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LimitExcept) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LimitExcept) ProtoMessage() {}
+
+func (x *LimitExcept) ProtoReflect() protoreflect.Message {
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LimitExcept.ProtoReflect.Descriptor instead.
+func (*LimitExcept) Descriptor() ([]byte, []int) {
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *LimitExcept) GetMethods() []string {
+	if x != nil {
+		return x.Methods
+	}
+	return nil
+}
+
+func (x *LimitExcept) GetAccess() *Access {
+	if x != nil {
+		return x.Access
+	}
+	return nil
+}
+
 // RealIp replaces the client address with one a trusted proxy sent (nginx
 // realip), before the route is chosen.
 type RealIp struct {
@@ -5868,7 +5952,7 @@ type RealIp struct {
 
 func (x *RealIp) Reset() {
 	*x = RealIp{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[44]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5880,7 +5964,7 @@ func (x *RealIp) String() string {
 func (*RealIp) ProtoMessage() {}
 
 func (x *RealIp) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[44]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5893,7 +5977,7 @@ func (x *RealIp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RealIp.ProtoReflect.Descriptor instead.
 func (*RealIp) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{44}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *RealIp) GetFrom() []string {
@@ -5928,7 +6012,7 @@ type AccessRule struct {
 
 func (x *AccessRule) Reset() {
 	*x = AccessRule{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[45]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5940,7 +6024,7 @@ func (x *AccessRule) String() string {
 func (*AccessRule) ProtoMessage() {}
 
 func (x *AccessRule) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[45]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5953,7 +6037,7 @@ func (x *AccessRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccessRule.ProtoReflect.Descriptor instead.
 func (*AccessRule) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{45}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *AccessRule) GetAllow() bool {
@@ -5981,7 +6065,7 @@ type BasicAuth struct {
 
 func (x *BasicAuth) Reset() {
 	*x = BasicAuth{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[46]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5993,7 +6077,7 @@ func (x *BasicAuth) String() string {
 func (*BasicAuth) ProtoMessage() {}
 
 func (x *BasicAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[46]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6006,7 +6090,7 @@ func (x *BasicAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BasicAuth.ProtoReflect.Descriptor instead.
 func (*BasicAuth) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{46}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *BasicAuth) GetRealm() string {
@@ -6036,7 +6120,7 @@ type BasicUser struct {
 
 func (x *BasicUser) Reset() {
 	*x = BasicUser{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[47]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6048,7 +6132,7 @@ func (x *BasicUser) String() string {
 func (*BasicUser) ProtoMessage() {}
 
 func (x *BasicUser) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[47]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6061,7 +6145,7 @@ func (x *BasicUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BasicUser.ProtoReflect.Descriptor instead.
 func (*BasicUser) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{47}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *BasicUser) GetName() string {
@@ -6100,7 +6184,7 @@ type ForwardAuth struct {
 
 func (x *ForwardAuth) Reset() {
 	*x = ForwardAuth{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[48]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6112,7 +6196,7 @@ func (x *ForwardAuth) String() string {
 func (*ForwardAuth) ProtoMessage() {}
 
 func (x *ForwardAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[48]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6125,7 +6209,7 @@ func (x *ForwardAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForwardAuth.ProtoReflect.Descriptor instead.
 func (*ForwardAuth) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{48}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ForwardAuth) GetUpstream() uint32 {
@@ -6189,7 +6273,7 @@ type Jwt struct {
 
 func (x *Jwt) Reset() {
 	*x = Jwt{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[49]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6201,7 +6285,7 @@ func (x *Jwt) String() string {
 func (*Jwt) ProtoMessage() {}
 
 func (x *Jwt) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[49]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6214,7 +6298,7 @@ func (x *Jwt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Jwt.ProtoReflect.Descriptor instead.
 func (*Jwt) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{49}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *Jwt) GetRealm() string {
@@ -6306,7 +6390,7 @@ type Oidc struct {
 
 func (x *Oidc) Reset() {
 	*x = Oidc{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[50]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6318,7 +6402,7 @@ func (x *Oidc) String() string {
 func (*Oidc) ProtoMessage() {}
 
 func (x *Oidc) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[50]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6331,7 +6415,7 @@ func (x *Oidc) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Oidc.ProtoReflect.Descriptor instead.
 func (*Oidc) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{50}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *Oidc) GetIssuer() string {
@@ -6429,7 +6513,7 @@ type Compression struct {
 
 func (x *Compression) Reset() {
 	*x = Compression{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[51]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6441,7 +6525,7 @@ func (x *Compression) String() string {
 func (*Compression) ProtoMessage() {}
 
 func (x *Compression) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[51]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6454,7 +6538,7 @@ func (x *Compression) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Compression.ProtoReflect.Descriptor instead.
 func (*Compression) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{51}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *Compression) GetEncodings() []Compression_Encoding {
@@ -6555,7 +6639,7 @@ type Bandwidth struct {
 
 func (x *Bandwidth) Reset() {
 	*x = Bandwidth{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[52]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6567,7 +6651,7 @@ func (x *Bandwidth) String() string {
 func (*Bandwidth) ProtoMessage() {}
 
 func (x *Bandwidth) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[52]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6580,7 +6664,7 @@ func (x *Bandwidth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Bandwidth.ProtoReflect.Descriptor instead.
 func (*Bandwidth) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{52}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *Bandwidth) GetRate() uint64 {
@@ -6612,7 +6696,7 @@ type ValueMatch struct {
 
 func (x *ValueMatch) Reset() {
 	*x = ValueMatch{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[53]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6624,7 +6708,7 @@ func (x *ValueMatch) String() string {
 func (*ValueMatch) ProtoMessage() {}
 
 func (x *ValueMatch) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[53]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6637,7 +6721,7 @@ func (x *ValueMatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValueMatch.ProtoReflect.Descriptor instead.
 func (*ValueMatch) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{53}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ValueMatch) GetName() string {
@@ -6675,7 +6759,7 @@ type PathMatch struct {
 
 func (x *PathMatch) Reset() {
 	*x = PathMatch{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[54]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6687,7 +6771,7 @@ func (x *PathMatch) String() string {
 func (*PathMatch) ProtoMessage() {}
 
 func (x *PathMatch) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[54]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6700,7 +6784,7 @@ func (x *PathMatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PathMatch.ProtoReflect.Descriptor instead.
 func (*PathMatch) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{54}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *PathMatch) GetKind() PathMatch_Kind {
@@ -6734,7 +6818,7 @@ type Action struct {
 
 func (x *Action) Reset() {
 	*x = Action{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[55]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6746,7 +6830,7 @@ func (x *Action) String() string {
 func (*Action) ProtoMessage() {}
 
 func (x *Action) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[55]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6759,7 +6843,7 @@ func (x *Action) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Action.ProtoReflect.Descriptor instead.
 func (*Action) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{55}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *Action) GetKind() isAction_Kind {
@@ -6894,7 +6978,7 @@ type GatewayAction struct {
 
 func (x *GatewayAction) Reset() {
 	*x = GatewayAction{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[56]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6906,7 +6990,7 @@ func (x *GatewayAction) String() string {
 func (*GatewayAction) ProtoMessage() {}
 
 func (x *GatewayAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[56]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6919,7 +7003,7 @@ func (x *GatewayAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayAction.ProtoReflect.Descriptor instead.
 func (*GatewayAction) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{56}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GatewayAction) GetProtocol() GatewayAction_Protocol {
@@ -6984,7 +7068,7 @@ type GatewayParam struct {
 
 func (x *GatewayParam) Reset() {
 	*x = GatewayParam{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[57]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6996,7 +7080,7 @@ func (x *GatewayParam) String() string {
 func (*GatewayParam) ProtoMessage() {}
 
 func (x *GatewayParam) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[57]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7009,7 +7093,7 @@ func (x *GatewayParam) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayParam.ProtoReflect.Descriptor instead.
 func (*GatewayParam) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{57}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GatewayParam) GetName() string {
@@ -7047,7 +7131,7 @@ type MemcachedAction struct {
 
 func (x *MemcachedAction) Reset() {
 	*x = MemcachedAction{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[58]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7059,7 +7143,7 @@ func (x *MemcachedAction) String() string {
 func (*MemcachedAction) ProtoMessage() {}
 
 func (x *MemcachedAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[58]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7072,7 +7156,7 @@ func (x *MemcachedAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemcachedAction.ProtoReflect.Descriptor instead.
 func (*MemcachedAction) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{58}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *MemcachedAction) GetProxy() *ProxyAction {
@@ -7102,7 +7186,7 @@ type GrpcAction struct {
 
 func (x *GrpcAction) Reset() {
 	*x = GrpcAction{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[59]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7114,7 +7198,7 @@ func (x *GrpcAction) String() string {
 func (*GrpcAction) ProtoMessage() {}
 
 func (x *GrpcAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[59]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7127,7 +7211,7 @@ func (x *GrpcAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrpcAction.ProtoReflect.Descriptor instead.
 func (*GrpcAction) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{59}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GrpcAction) GetProxy() *ProxyAction {
@@ -7152,7 +7236,7 @@ type ReturnAction struct {
 
 func (x *ReturnAction) Reset() {
 	*x = ReturnAction{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[60]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7164,7 +7248,7 @@ func (x *ReturnAction) String() string {
 func (*ReturnAction) ProtoMessage() {}
 
 func (x *ReturnAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[60]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7177,7 +7261,7 @@ func (x *ReturnAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReturnAction.ProtoReflect.Descriptor instead.
 func (*ReturnAction) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{60}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *ReturnAction) GetStatus() uint32 {
@@ -7213,7 +7297,7 @@ type TryFiles struct {
 
 func (x *TryFiles) Reset() {
 	*x = TryFiles{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[61]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7225,7 +7309,7 @@ func (x *TryFiles) String() string {
 func (*TryFiles) ProtoMessage() {}
 
 func (x *TryFiles) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[61]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7238,7 +7322,7 @@ func (x *TryFiles) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TryFiles.ProtoReflect.Descriptor instead.
 func (*TryFiles) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{61}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *TryFiles) GetFiles() []string {
@@ -7324,14 +7408,18 @@ type StaticAction struct {
 	Flv bool `protobuf:"varint,7,opt,name=flv,proto3" json:"flv,omitempty"`
 	// ?start= and ?end= (seconds) cut an MP4 file, rewriting its moov
 	// atom (nginx mp4). Unset: off.
-	Mp4           *Mp4 `protobuf:"bytes,8,opt,name=mp4,proto3" json:"mp4,omitempty"`
+	Mp4 *Mp4 `protobuf:"bytes,8,opt,name=mp4,proto3" json:"mp4,omitempty"`
+	// nginx alias: the first `alias` bytes of the path, the route's location
+	// prefix, are replaced by root, which is kept as written. A path shorter
+	// than that is 500. Zero: root + the whole path (nginx root).
+	Alias         uint32 `protobuf:"varint,9,opt,name=alias,proto3" json:"alias,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StaticAction) Reset() {
 	*x = StaticAction{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[62]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7343,7 +7431,7 @@ func (x *StaticAction) String() string {
 func (*StaticAction) ProtoMessage() {}
 
 func (x *StaticAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[62]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7356,7 +7444,7 @@ func (x *StaticAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StaticAction.ProtoReflect.Descriptor instead.
 func (*StaticAction) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{62}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *StaticAction) GetRoot() string {
@@ -7415,6 +7503,13 @@ func (x *StaticAction) GetMp4() *Mp4 {
 	return nil
 }
 
+func (x *StaticAction) GetAlias() uint32 {
+	if x != nil {
+		return x.Alias
+	}
+	return 0
+}
+
 type Mp4 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Largest moov atom read (mp4_max_buffer_size). Zero: 10 MiB.
@@ -7428,7 +7523,7 @@ type Mp4 struct {
 
 func (x *Mp4) Reset() {
 	*x = Mp4{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[63]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7440,7 +7535,7 @@ func (x *Mp4) String() string {
 func (*Mp4) ProtoMessage() {}
 
 func (x *Mp4) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[63]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7453,7 +7548,7 @@ func (x *Mp4) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mp4.ProtoReflect.Descriptor instead.
 func (*Mp4) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{63}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *Mp4) GetMaxBufferSize() uint32 {
@@ -7484,7 +7579,7 @@ type Autoindex struct {
 
 func (x *Autoindex) Reset() {
 	*x = Autoindex{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[64]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7496,7 +7591,7 @@ func (x *Autoindex) String() string {
 func (*Autoindex) ProtoMessage() {}
 
 func (x *Autoindex) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[64]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7509,7 +7604,7 @@ func (x *Autoindex) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Autoindex.ProtoReflect.Descriptor instead.
 func (*Autoindex) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{64}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *Autoindex) GetFormat() Autoindex_Format {
@@ -7554,7 +7649,7 @@ type Dav struct {
 
 func (x *Dav) Reset() {
 	*x = Dav{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[65]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7566,7 +7661,7 @@ func (x *Dav) String() string {
 func (*Dav) ProtoMessage() {}
 
 func (x *Dav) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[65]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7579,7 +7674,7 @@ func (x *Dav) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dav.ProtoReflect.Descriptor instead.
 func (*Dav) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{65}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *Dav) GetPut() bool {
@@ -7727,7 +7822,7 @@ type ProxyAction struct {
 
 func (x *ProxyAction) Reset() {
 	*x = ProxyAction{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[66]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7739,7 +7834,7 @@ func (x *ProxyAction) String() string {
 func (*ProxyAction) ProtoMessage() {}
 
 func (x *ProxyAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[66]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7752,7 +7847,7 @@ func (x *ProxyAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProxyAction.ProtoReflect.Descriptor instead.
 func (*ProxyAction) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{66}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ProxyAction) GetUpstream() uint32 {
@@ -7937,7 +8032,7 @@ type HeaderRewrite struct {
 
 func (x *HeaderRewrite) Reset() {
 	*x = HeaderRewrite{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[67]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7949,7 +8044,7 @@ func (x *HeaderRewrite) String() string {
 func (*HeaderRewrite) ProtoMessage() {}
 
 func (x *HeaderRewrite) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[67]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7962,7 +8057,7 @@ func (x *HeaderRewrite) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeaderRewrite.ProtoReflect.Descriptor instead.
 func (*HeaderRewrite) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{67}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *HeaderRewrite) GetKind() HeaderRewrite_Kind {
@@ -8003,7 +8098,7 @@ type CookieFlags struct {
 
 func (x *CookieFlags) Reset() {
 	*x = CookieFlags{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[68]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8015,7 +8110,7 @@ func (x *CookieFlags) String() string {
 func (*CookieFlags) ProtoMessage() {}
 
 func (x *CookieFlags) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[68]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8028,7 +8123,7 @@ func (x *CookieFlags) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CookieFlags.ProtoReflect.Descriptor instead.
 func (*CookieFlags) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{68}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *CookieFlags) GetCookie() string {
@@ -8098,7 +8193,7 @@ type Upstream struct {
 
 func (x *Upstream) Reset() {
 	*x = Upstream{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[69]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8110,7 +8205,7 @@ func (x *Upstream) String() string {
 func (*Upstream) ProtoMessage() {}
 
 func (x *Upstream) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[69]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8123,7 +8218,7 @@ func (x *Upstream) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Upstream.ProtoReflect.Descriptor instead.
 func (*Upstream) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{69}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *Upstream) GetTargets() []*Target {
@@ -8277,7 +8372,7 @@ type UpstreamTls struct {
 
 func (x *UpstreamTls) Reset() {
 	*x = UpstreamTls{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[70]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8289,7 +8384,7 @@ func (x *UpstreamTls) String() string {
 func (*UpstreamTls) ProtoMessage() {}
 
 func (x *UpstreamTls) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[70]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8302,7 +8397,7 @@ func (x *UpstreamTls) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpstreamTls.ProtoReflect.Descriptor instead.
 func (*UpstreamTls) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{70}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *UpstreamTls) GetServerName() string {
@@ -8405,7 +8500,7 @@ type HealthCheck struct {
 
 func (x *HealthCheck) Reset() {
 	*x = HealthCheck{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[71]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8417,7 +8512,7 @@ func (x *HealthCheck) String() string {
 func (*HealthCheck) ProtoMessage() {}
 
 func (x *HealthCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[71]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8430,7 +8525,7 @@ func (x *HealthCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthCheck.ProtoReflect.Descriptor instead.
 func (*HealthCheck) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{71}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *HealthCheck) GetKind() HealthCheck_Kind {
@@ -8513,7 +8608,7 @@ type StatusRange struct {
 
 func (x *StatusRange) Reset() {
 	*x = StatusRange{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[72]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8525,7 +8620,7 @@ func (x *StatusRange) String() string {
 func (*StatusRange) ProtoMessage() {}
 
 func (x *StatusRange) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[72]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8538,7 +8633,7 @@ func (x *StatusRange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatusRange.ProtoReflect.Descriptor instead.
 func (*StatusRange) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{72}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *StatusRange) GetFrom() uint32 {
@@ -8579,7 +8674,7 @@ type Sticky struct {
 
 func (x *Sticky) Reset() {
 	*x = Sticky{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[73]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8591,7 +8686,7 @@ func (x *Sticky) String() string {
 func (*Sticky) ProtoMessage() {}
 
 func (x *Sticky) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[73]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8604,7 +8699,7 @@ func (x *Sticky) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sticky.ProtoReflect.Descriptor instead.
 func (*Sticky) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{73}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *Sticky) GetKind() Sticky_Kind {
@@ -8697,7 +8792,7 @@ type Target struct {
 
 func (x *Target) Reset() {
 	*x = Target{}
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[74]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8709,7 +8804,7 @@ func (x *Target) String() string {
 func (*Target) ProtoMessage() {}
 
 func (x *Target) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[74]
+	mi := &file_proxelo_snapshot_v1_snapshot_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8722,7 +8817,7 @@ func (x *Target) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Target.ProtoReflect.Descriptor instead.
 func (*Target) Descriptor() ([]byte, []int) {
-	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{74}
+	return file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *Target) GetAddress() string {
@@ -9243,7 +9338,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\b_service\"?\n" +
 	"\x06Mirror\x12\x12\n" +
 	"\x04uris\x18\x01 \x03(\tR\x04uris\x12!\n" +
-	"\frequest_body\x18\x02 \x01(\bR\vrequestBody\"\x95\x03\n" +
+	"\frequest_body\x18\x02 \x01(\bR\vrequestBody\"\x9f\x04\n" +
 	"\x06Access\x12\x1f\n" +
 	"\vrate_limits\x18\x01 \x03(\rR\n" +
 	"rateLimits\x12\x1f\n" +
@@ -9255,7 +9350,15 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\fforward_auth\x18\x05 \x01(\v2 .proxelo.snapshot.v1.ForwardAuthR\vforwardAuth\x12*\n" +
 	"\x03jwt\x18\x06 \x01(\v2\x18.proxelo.snapshot.v1.JwtR\x03jwt\x12-\n" +
 	"\x04oidc\x18\a \x01(\v2\x19.proxelo.snapshot.v1.OidcR\x04oidc\x123\n" +
-	"\x04wasm\x18\b \x03(\v2\x1f.proxelo.snapshot.v1.WasmFilterR\x04wasm\"R\n" +
+	"\x04wasm\x18\b \x03(\v2\x1f.proxelo.snapshot.v1.WasmFilterR\x04wasm\x12\x1f\n" +
+	"\vsatisfy_any\x18\t \x01(\bR\n" +
+	"satisfyAny\x12\"\n" +
+	"\rauth_delay_ms\x18\n" +
+	" \x01(\rR\vauthDelayMs\x12C\n" +
+	"\flimit_except\x18\v \x01(\v2 .proxelo.snapshot.v1.LimitExceptR\vlimitExcept\"\\\n" +
+	"\vLimitExcept\x12\x18\n" +
+	"\amethods\x18\x01 \x03(\tR\amethods\x123\n" +
+	"\x06access\x18\x02 \x01(\v2\x1b.proxelo.snapshot.v1.AccessR\x06access\"R\n" +
 	"\x06RealIp\x12\x12\n" +
 	"\x04from\x18\x01 \x03(\tR\x04from\x12\x16\n" +
 	"\x06header\x18\x02 \x01(\tR\x06header\x12\x1c\n" +
@@ -9404,7 +9507,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06status\x18\x03 \x01(\rH\x00R\x06status\x12\x16\n" +
 	"\x05named\x18\x04 \x01(\rH\x00R\x05namedB\n" +
 	"\n" +
-	"\bfallback\"\xbf\x02\n" +
+	"\bfallback\"\xd5\x02\n" +
 	"\fStaticAction\x12\x12\n" +
 	"\x04root\x18\x01 \x01(\tR\x04root\x12\x14\n" +
 	"\x05index\x18\x02 \x03(\tR\x05index\x12:\n" +
@@ -9413,7 +9516,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\frandom_index\x18\x05 \x01(\bR\vrandomIndex\x12*\n" +
 	"\x03dav\x18\x06 \x01(\v2\x18.proxelo.snapshot.v1.DavR\x03dav\x12\x10\n" +
 	"\x03flv\x18\a \x01(\bR\x03flv\x12*\n" +
-	"\x03mp4\x18\b \x01(\v2\x18.proxelo.snapshot.v1.Mp4R\x03mp4\"U\n" +
+	"\x03mp4\x18\b \x01(\v2\x18.proxelo.snapshot.v1.Mp4R\x03mp4\x12\x14\n" +
+	"\x05alias\x18\t \x01(\rR\x05alias\"U\n" +
 	"\x03Mp4\x12&\n" +
 	"\x0fmax_buffer_size\x18\x01 \x01(\rR\rmaxBufferSize\x12&\n" +
 	"\x0fstart_key_frame\x18\x02 \x01(\bR\rstartKeyFrame\"\xe8\x01\n" +
@@ -9614,7 +9718,7 @@ func file_proxelo_snapshot_v1_snapshot_proto_rawDescGZIP() []byte {
 }
 
 var file_proxelo_snapshot_v1_snapshot_proto_enumTypes = make([]protoimpl.EnumInfo, 24)
-var file_proxelo_snapshot_v1_snapshot_proto_msgTypes = make([]protoimpl.MessageInfo, 76)
+var file_proxelo_snapshot_v1_snapshot_proto_msgTypes = make([]protoimpl.MessageInfo, 77)
 var file_proxelo_snapshot_v1_snapshot_proto_goTypes = []any{
 	(KeepaliveDisable)(0),       // 0: proxelo.snapshot.v1.KeepaliveDisable
 	(ServerTokens)(0),           // 1: proxelo.snapshot.v1.ServerTokens
@@ -9684,43 +9788,44 @@ var file_proxelo_snapshot_v1_snapshot_proto_goTypes = []any{
 	(*Userid)(nil),              // 65: proxelo.snapshot.v1.Userid
 	(*Mirror)(nil),              // 66: proxelo.snapshot.v1.Mirror
 	(*Access)(nil),              // 67: proxelo.snapshot.v1.Access
-	(*RealIp)(nil),              // 68: proxelo.snapshot.v1.RealIp
-	(*AccessRule)(nil),          // 69: proxelo.snapshot.v1.AccessRule
-	(*BasicAuth)(nil),           // 70: proxelo.snapshot.v1.BasicAuth
-	(*BasicUser)(nil),           // 71: proxelo.snapshot.v1.BasicUser
-	(*ForwardAuth)(nil),         // 72: proxelo.snapshot.v1.ForwardAuth
-	(*Jwt)(nil),                 // 73: proxelo.snapshot.v1.Jwt
-	(*Oidc)(nil),                // 74: proxelo.snapshot.v1.Oidc
-	(*Compression)(nil),         // 75: proxelo.snapshot.v1.Compression
-	(*Bandwidth)(nil),           // 76: proxelo.snapshot.v1.Bandwidth
-	(*ValueMatch)(nil),          // 77: proxelo.snapshot.v1.ValueMatch
-	(*PathMatch)(nil),           // 78: proxelo.snapshot.v1.PathMatch
-	(*Action)(nil),              // 79: proxelo.snapshot.v1.Action
-	(*GatewayAction)(nil),       // 80: proxelo.snapshot.v1.GatewayAction
-	(*GatewayParam)(nil),        // 81: proxelo.snapshot.v1.GatewayParam
-	(*MemcachedAction)(nil),     // 82: proxelo.snapshot.v1.MemcachedAction
-	(*GrpcAction)(nil),          // 83: proxelo.snapshot.v1.GrpcAction
-	(*ReturnAction)(nil),        // 84: proxelo.snapshot.v1.ReturnAction
-	(*TryFiles)(nil),            // 85: proxelo.snapshot.v1.TryFiles
-	(*StaticAction)(nil),        // 86: proxelo.snapshot.v1.StaticAction
-	(*Mp4)(nil),                 // 87: proxelo.snapshot.v1.Mp4
-	(*Autoindex)(nil),           // 88: proxelo.snapshot.v1.Autoindex
-	(*Dav)(nil),                 // 89: proxelo.snapshot.v1.Dav
-	(*ProxyAction)(nil),         // 90: proxelo.snapshot.v1.ProxyAction
-	(*HeaderRewrite)(nil),       // 91: proxelo.snapshot.v1.HeaderRewrite
-	(*CookieFlags)(nil),         // 92: proxelo.snapshot.v1.CookieFlags
-	(*Upstream)(nil),            // 93: proxelo.snapshot.v1.Upstream
-	(*UpstreamTls)(nil),         // 94: proxelo.snapshot.v1.UpstreamTls
-	(*HealthCheck)(nil),         // 95: proxelo.snapshot.v1.HealthCheck
-	(*StatusRange)(nil),         // 96: proxelo.snapshot.v1.StatusRange
-	(*Sticky)(nil),              // 97: proxelo.snapshot.v1.Sticky
-	(*Target)(nil),              // 98: proxelo.snapshot.v1.Target
-	nil,                         // 99: proxelo.snapshot.v1.Http.TypesEntry
+	(*LimitExcept)(nil),         // 68: proxelo.snapshot.v1.LimitExcept
+	(*RealIp)(nil),              // 69: proxelo.snapshot.v1.RealIp
+	(*AccessRule)(nil),          // 70: proxelo.snapshot.v1.AccessRule
+	(*BasicAuth)(nil),           // 71: proxelo.snapshot.v1.BasicAuth
+	(*BasicUser)(nil),           // 72: proxelo.snapshot.v1.BasicUser
+	(*ForwardAuth)(nil),         // 73: proxelo.snapshot.v1.ForwardAuth
+	(*Jwt)(nil),                 // 74: proxelo.snapshot.v1.Jwt
+	(*Oidc)(nil),                // 75: proxelo.snapshot.v1.Oidc
+	(*Compression)(nil),         // 76: proxelo.snapshot.v1.Compression
+	(*Bandwidth)(nil),           // 77: proxelo.snapshot.v1.Bandwidth
+	(*ValueMatch)(nil),          // 78: proxelo.snapshot.v1.ValueMatch
+	(*PathMatch)(nil),           // 79: proxelo.snapshot.v1.PathMatch
+	(*Action)(nil),              // 80: proxelo.snapshot.v1.Action
+	(*GatewayAction)(nil),       // 81: proxelo.snapshot.v1.GatewayAction
+	(*GatewayParam)(nil),        // 82: proxelo.snapshot.v1.GatewayParam
+	(*MemcachedAction)(nil),     // 83: proxelo.snapshot.v1.MemcachedAction
+	(*GrpcAction)(nil),          // 84: proxelo.snapshot.v1.GrpcAction
+	(*ReturnAction)(nil),        // 85: proxelo.snapshot.v1.ReturnAction
+	(*TryFiles)(nil),            // 86: proxelo.snapshot.v1.TryFiles
+	(*StaticAction)(nil),        // 87: proxelo.snapshot.v1.StaticAction
+	(*Mp4)(nil),                 // 88: proxelo.snapshot.v1.Mp4
+	(*Autoindex)(nil),           // 89: proxelo.snapshot.v1.Autoindex
+	(*Dav)(nil),                 // 90: proxelo.snapshot.v1.Dav
+	(*ProxyAction)(nil),         // 91: proxelo.snapshot.v1.ProxyAction
+	(*HeaderRewrite)(nil),       // 92: proxelo.snapshot.v1.HeaderRewrite
+	(*CookieFlags)(nil),         // 93: proxelo.snapshot.v1.CookieFlags
+	(*Upstream)(nil),            // 94: proxelo.snapshot.v1.Upstream
+	(*UpstreamTls)(nil),         // 95: proxelo.snapshot.v1.UpstreamTls
+	(*HealthCheck)(nil),         // 96: proxelo.snapshot.v1.HealthCheck
+	(*StatusRange)(nil),         // 97: proxelo.snapshot.v1.StatusRange
+	(*Sticky)(nil),              // 98: proxelo.snapshot.v1.Sticky
+	(*Target)(nil),              // 99: proxelo.snapshot.v1.Target
+	nil,                         // 100: proxelo.snapshot.v1.Http.TypesEntry
 }
 var file_proxelo_snapshot_v1_snapshot_proto_depIdxs = []int32{
 	45,  // 0: proxelo.snapshot.v1.Snapshot.listeners:type_name -> proxelo.snapshot.v1.Listener
 	51,  // 1: proxelo.snapshot.v1.Snapshot.sites:type_name -> proxelo.snapshot.v1.Site
-	93,  // 2: proxelo.snapshot.v1.Snapshot.upstreams:type_name -> proxelo.snapshot.v1.Upstream
+	94,  // 2: proxelo.snapshot.v1.Snapshot.upstreams:type_name -> proxelo.snapshot.v1.Upstream
 	41,  // 3: proxelo.snapshot.v1.Snapshot.certificates:type_name -> proxelo.snapshot.v1.Certificate
 	42,  // 4: proxelo.snapshot.v1.Snapshot.access_logs:type_name -> proxelo.snapshot.v1.AccessLog
 	39,  // 5: proxelo.snapshot.v1.Snapshot.rate_zones:type_name -> proxelo.snapshot.v1.RateZone
@@ -9734,7 +9839,7 @@ var file_proxelo_snapshot_v1_snapshot_proto_depIdxs = []int32{
 	5,   // 13: proxelo.snapshot.v1.Cache.ignore:type_name -> proxelo.snapshot.v1.Cache.Ignore
 	49,  // 14: proxelo.snapshot.v1.Stream.tls:type_name -> proxelo.snapshot.v1.ListenerTls
 	31,  // 15: proxelo.snapshot.v1.Stream.routes:type_name -> proxelo.snapshot.v1.StreamRoute
-	69,  // 16: proxelo.snapshot.v1.Stream.rules:type_name -> proxelo.snapshot.v1.AccessRule
+	70,  // 16: proxelo.snapshot.v1.Stream.rules:type_name -> proxelo.snapshot.v1.AccessRule
 	46,  // 17: proxelo.snapshot.v1.Stream.so_keepalive:type_name -> proxelo.snapshot.v1.SoKeepalive
 	56,  // 18: proxelo.snapshot.v1.StreamRoute.server_names:type_name -> proxelo.snapshot.v1.HostMatch
 	33,  // 19: proxelo.snapshot.v1.Lookup.map:type_name -> proxelo.snapshot.v1.LookupMap
@@ -9752,7 +9857,7 @@ var file_proxelo_snapshot_v1_snapshot_proto_depIdxs = []int32{
 	0,   // 31: proxelo.snapshot.v1.Http.keepalive_disable:type_name -> proxelo.snapshot.v1.KeepaliveDisable
 	1,   // 32: proxelo.snapshot.v1.Http.server_tokens:type_name -> proxelo.snapshot.v1.ServerTokens
 	2,   // 33: proxelo.snapshot.v1.Http.if_modified_since:type_name -> proxelo.snapshot.v1.IfModifiedSince
-	99,  // 34: proxelo.snapshot.v1.Http.types:type_name -> proxelo.snapshot.v1.Http.TypesEntry
+	100, // 34: proxelo.snapshot.v1.Http.types:type_name -> proxelo.snapshot.v1.Http.TypesEntry
 	7,   // 35: proxelo.snapshot.v1.ListenerTls.min_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
 	7,   // 36: proxelo.snapshot.v1.ListenerTls.max_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
 	50,  // 37: proxelo.snapshot.v1.ListenerTls.client_auth:type_name -> proxelo.snapshot.v1.ClientAuth
@@ -9761,32 +9866,32 @@ var file_proxelo_snapshot_v1_snapshot_proto_depIdxs = []int32{
 	57,  // 40: proxelo.snapshot.v1.Site.routes:type_name -> proxelo.snapshot.v1.Route
 	52,  // 41: proxelo.snapshot.v1.Site.rewrites:type_name -> proxelo.snapshot.v1.Rewrite
 	55,  // 42: proxelo.snapshot.v1.Site.error_pages:type_name -> proxelo.snapshot.v1.ErrorPage
-	84,  // 43: proxelo.snapshot.v1.Site.return:type_name -> proxelo.snapshot.v1.ReturnAction
+	85,  // 43: proxelo.snapshot.v1.Site.return:type_name -> proxelo.snapshot.v1.ReturnAction
 	57,  // 44: proxelo.snapshot.v1.Site.named_routes:type_name -> proxelo.snapshot.v1.Route
 	43,  // 45: proxelo.snapshot.v1.Site.response_headers:type_name -> proxelo.snapshot.v1.HeaderOps
-	68,  // 46: proxelo.snapshot.v1.Site.real_ip:type_name -> proxelo.snapshot.v1.RealIp
-	75,  // 47: proxelo.snapshot.v1.Site.compression:type_name -> proxelo.snapshot.v1.Compression
+	69,  // 46: proxelo.snapshot.v1.Site.real_ip:type_name -> proxelo.snapshot.v1.RealIp
+	76,  // 47: proxelo.snapshot.v1.Site.compression:type_name -> proxelo.snapshot.v1.Compression
 	58,  // 48: proxelo.snapshot.v1.Site.filters:type_name -> proxelo.snapshot.v1.Filters
 	48,  // 49: proxelo.snapshot.v1.Site.http:type_name -> proxelo.snapshot.v1.Http
 	9,   // 50: proxelo.snapshot.v1.Rewrite.flag:type_name -> proxelo.snapshot.v1.Rewrite.Flag
 	53,  // 51: proxelo.snapshot.v1.Rewrite.if:type_name -> proxelo.snapshot.v1.RewriteIf
 	54,  // 52: proxelo.snapshot.v1.Rewrite.set:type_name -> proxelo.snapshot.v1.RewriteSet
-	84,  // 53: proxelo.snapshot.v1.Rewrite.return:type_name -> proxelo.snapshot.v1.ReturnAction
+	85,  // 53: proxelo.snapshot.v1.Rewrite.return:type_name -> proxelo.snapshot.v1.ReturnAction
 	10,  // 54: proxelo.snapshot.v1.RewriteIf.op:type_name -> proxelo.snapshot.v1.RewriteIf.Op
 	52,  // 55: proxelo.snapshot.v1.RewriteIf.then:type_name -> proxelo.snapshot.v1.Rewrite
 	11,  // 56: proxelo.snapshot.v1.HostMatch.kind:type_name -> proxelo.snapshot.v1.HostMatch.Kind
-	78,  // 57: proxelo.snapshot.v1.Route.path:type_name -> proxelo.snapshot.v1.PathMatch
-	79,  // 58: proxelo.snapshot.v1.Route.action:type_name -> proxelo.snapshot.v1.Action
+	79,  // 57: proxelo.snapshot.v1.Route.path:type_name -> proxelo.snapshot.v1.PathMatch
+	80,  // 58: proxelo.snapshot.v1.Route.action:type_name -> proxelo.snapshot.v1.Action
 	52,  // 59: proxelo.snapshot.v1.Route.rewrites:type_name -> proxelo.snapshot.v1.Rewrite
 	57,  // 60: proxelo.snapshot.v1.Route.children:type_name -> proxelo.snapshot.v1.Route
 	55,  // 61: proxelo.snapshot.v1.Route.error_pages:type_name -> proxelo.snapshot.v1.ErrorPage
-	77,  // 62: proxelo.snapshot.v1.Route.headers:type_name -> proxelo.snapshot.v1.ValueMatch
-	77,  // 63: proxelo.snapshot.v1.Route.query:type_name -> proxelo.snapshot.v1.ValueMatch
+	78,  // 62: proxelo.snapshot.v1.Route.headers:type_name -> proxelo.snapshot.v1.ValueMatch
+	78,  // 63: proxelo.snapshot.v1.Route.query:type_name -> proxelo.snapshot.v1.ValueMatch
 	43,  // 64: proxelo.snapshot.v1.Route.response_headers:type_name -> proxelo.snapshot.v1.HeaderOps
 	43,  // 65: proxelo.snapshot.v1.Route.request_headers:type_name -> proxelo.snapshot.v1.HeaderOps
 	67,  // 66: proxelo.snapshot.v1.Route.access:type_name -> proxelo.snapshot.v1.Access
-	76,  // 67: proxelo.snapshot.v1.Route.bandwidth:type_name -> proxelo.snapshot.v1.Bandwidth
-	75,  // 68: proxelo.snapshot.v1.Route.compression:type_name -> proxelo.snapshot.v1.Compression
+	77,  // 67: proxelo.snapshot.v1.Route.bandwidth:type_name -> proxelo.snapshot.v1.Bandwidth
+	76,  // 68: proxelo.snapshot.v1.Route.compression:type_name -> proxelo.snapshot.v1.Compression
 	28,  // 69: proxelo.snapshot.v1.Route.cache:type_name -> proxelo.snapshot.v1.Cache
 	58,  // 70: proxelo.snapshot.v1.Route.filters:type_name -> proxelo.snapshot.v1.Filters
 	66,  // 71: proxelo.snapshot.v1.Route.mirror:type_name -> proxelo.snapshot.v1.Mirror
@@ -9800,55 +9905,57 @@ var file_proxelo_snapshot_v1_snapshot_proto_depIdxs = []int32{
 	64,  // 79: proxelo.snapshot.v1.Charset.to_utf8:type_name -> proxelo.snapshot.v1.CharsetCodes
 	64,  // 80: proxelo.snapshot.v1.Charset.from_utf8:type_name -> proxelo.snapshot.v1.CharsetCodes
 	12,  // 81: proxelo.snapshot.v1.Userid.mode:type_name -> proxelo.snapshot.v1.Userid.Mode
-	69,  // 82: proxelo.snapshot.v1.Access.rules:type_name -> proxelo.snapshot.v1.AccessRule
-	70,  // 83: proxelo.snapshot.v1.Access.basic_auth:type_name -> proxelo.snapshot.v1.BasicAuth
-	72,  // 84: proxelo.snapshot.v1.Access.forward_auth:type_name -> proxelo.snapshot.v1.ForwardAuth
-	73,  // 85: proxelo.snapshot.v1.Access.jwt:type_name -> proxelo.snapshot.v1.Jwt
-	74,  // 86: proxelo.snapshot.v1.Access.oidc:type_name -> proxelo.snapshot.v1.Oidc
+	70,  // 82: proxelo.snapshot.v1.Access.rules:type_name -> proxelo.snapshot.v1.AccessRule
+	71,  // 83: proxelo.snapshot.v1.Access.basic_auth:type_name -> proxelo.snapshot.v1.BasicAuth
+	73,  // 84: proxelo.snapshot.v1.Access.forward_auth:type_name -> proxelo.snapshot.v1.ForwardAuth
+	74,  // 85: proxelo.snapshot.v1.Access.jwt:type_name -> proxelo.snapshot.v1.Jwt
+	75,  // 86: proxelo.snapshot.v1.Access.oidc:type_name -> proxelo.snapshot.v1.Oidc
 	26,  // 87: proxelo.snapshot.v1.Access.wasm:type_name -> proxelo.snapshot.v1.WasmFilter
-	71,  // 88: proxelo.snapshot.v1.BasicAuth.users:type_name -> proxelo.snapshot.v1.BasicUser
-	13,  // 89: proxelo.snapshot.v1.Compression.encodings:type_name -> proxelo.snapshot.v1.Compression.Encoding
-	14,  // 90: proxelo.snapshot.v1.Compression.proxied:type_name -> proxelo.snapshot.v1.Compression.Proxied
-	15,  // 91: proxelo.snapshot.v1.Compression.static:type_name -> proxelo.snapshot.v1.Compression.Static
-	16,  // 92: proxelo.snapshot.v1.ValueMatch.op:type_name -> proxelo.snapshot.v1.ValueMatch.Op
-	17,  // 93: proxelo.snapshot.v1.PathMatch.kind:type_name -> proxelo.snapshot.v1.PathMatch.Kind
-	86,  // 94: proxelo.snapshot.v1.Action.static:type_name -> proxelo.snapshot.v1.StaticAction
-	90,  // 95: proxelo.snapshot.v1.Action.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	84,  // 96: proxelo.snapshot.v1.Action.return:type_name -> proxelo.snapshot.v1.ReturnAction
-	80,  // 97: proxelo.snapshot.v1.Action.gateway:type_name -> proxelo.snapshot.v1.GatewayAction
-	82,  // 98: proxelo.snapshot.v1.Action.memcached:type_name -> proxelo.snapshot.v1.MemcachedAction
-	83,  // 99: proxelo.snapshot.v1.Action.grpc:type_name -> proxelo.snapshot.v1.GrpcAction
-	18,  // 100: proxelo.snapshot.v1.GatewayAction.protocol:type_name -> proxelo.snapshot.v1.GatewayAction.Protocol
-	90,  // 101: proxelo.snapshot.v1.GatewayAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	81,  // 102: proxelo.snapshot.v1.GatewayAction.params:type_name -> proxelo.snapshot.v1.GatewayParam
-	90,  // 103: proxelo.snapshot.v1.MemcachedAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	90,  // 104: proxelo.snapshot.v1.GrpcAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	85,  // 105: proxelo.snapshot.v1.StaticAction.try_files:type_name -> proxelo.snapshot.v1.TryFiles
-	88,  // 106: proxelo.snapshot.v1.StaticAction.autoindex:type_name -> proxelo.snapshot.v1.Autoindex
-	89,  // 107: proxelo.snapshot.v1.StaticAction.dav:type_name -> proxelo.snapshot.v1.Dav
-	87,  // 108: proxelo.snapshot.v1.StaticAction.mp4:type_name -> proxelo.snapshot.v1.Mp4
-	19,  // 109: proxelo.snapshot.v1.Autoindex.format:type_name -> proxelo.snapshot.v1.Autoindex.Format
-	3,   // 110: proxelo.snapshot.v1.ProxyAction.next_upstream:type_name -> proxelo.snapshot.v1.NextUpstream
-	91,  // 111: proxelo.snapshot.v1.ProxyAction.redirects:type_name -> proxelo.snapshot.v1.HeaderRewrite
-	91,  // 112: proxelo.snapshot.v1.ProxyAction.cookie_domains:type_name -> proxelo.snapshot.v1.HeaderRewrite
-	91,  // 113: proxelo.snapshot.v1.ProxyAction.cookie_paths:type_name -> proxelo.snapshot.v1.HeaderRewrite
-	92,  // 114: proxelo.snapshot.v1.ProxyAction.cookie_flags:type_name -> proxelo.snapshot.v1.CookieFlags
-	20,  // 115: proxelo.snapshot.v1.HeaderRewrite.kind:type_name -> proxelo.snapshot.v1.HeaderRewrite.Kind
-	98,  // 116: proxelo.snapshot.v1.Upstream.targets:type_name -> proxelo.snapshot.v1.Target
-	21,  // 117: proxelo.snapshot.v1.Upstream.balancing:type_name -> proxelo.snapshot.v1.Upstream.Balancing
-	95,  // 118: proxelo.snapshot.v1.Upstream.health_check:type_name -> proxelo.snapshot.v1.HealthCheck
-	97,  // 119: proxelo.snapshot.v1.Upstream.sticky:type_name -> proxelo.snapshot.v1.Sticky
-	94,  // 120: proxelo.snapshot.v1.Upstream.tls:type_name -> proxelo.snapshot.v1.UpstreamTls
-	7,   // 121: proxelo.snapshot.v1.UpstreamTls.min_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
-	7,   // 122: proxelo.snapshot.v1.UpstreamTls.max_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
-	22,  // 123: proxelo.snapshot.v1.HealthCheck.kind:type_name -> proxelo.snapshot.v1.HealthCheck.Kind
-	96,  // 124: proxelo.snapshot.v1.HealthCheck.statuses:type_name -> proxelo.snapshot.v1.StatusRange
-	23,  // 125: proxelo.snapshot.v1.Sticky.kind:type_name -> proxelo.snapshot.v1.Sticky.Kind
-	126, // [126:126] is the sub-list for method output_type
-	126, // [126:126] is the sub-list for method input_type
-	126, // [126:126] is the sub-list for extension type_name
-	126, // [126:126] is the sub-list for extension extendee
-	0,   // [0:126] is the sub-list for field type_name
+	68,  // 88: proxelo.snapshot.v1.Access.limit_except:type_name -> proxelo.snapshot.v1.LimitExcept
+	67,  // 89: proxelo.snapshot.v1.LimitExcept.access:type_name -> proxelo.snapshot.v1.Access
+	72,  // 90: proxelo.snapshot.v1.BasicAuth.users:type_name -> proxelo.snapshot.v1.BasicUser
+	13,  // 91: proxelo.snapshot.v1.Compression.encodings:type_name -> proxelo.snapshot.v1.Compression.Encoding
+	14,  // 92: proxelo.snapshot.v1.Compression.proxied:type_name -> proxelo.snapshot.v1.Compression.Proxied
+	15,  // 93: proxelo.snapshot.v1.Compression.static:type_name -> proxelo.snapshot.v1.Compression.Static
+	16,  // 94: proxelo.snapshot.v1.ValueMatch.op:type_name -> proxelo.snapshot.v1.ValueMatch.Op
+	17,  // 95: proxelo.snapshot.v1.PathMatch.kind:type_name -> proxelo.snapshot.v1.PathMatch.Kind
+	87,  // 96: proxelo.snapshot.v1.Action.static:type_name -> proxelo.snapshot.v1.StaticAction
+	91,  // 97: proxelo.snapshot.v1.Action.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	85,  // 98: proxelo.snapshot.v1.Action.return:type_name -> proxelo.snapshot.v1.ReturnAction
+	81,  // 99: proxelo.snapshot.v1.Action.gateway:type_name -> proxelo.snapshot.v1.GatewayAction
+	83,  // 100: proxelo.snapshot.v1.Action.memcached:type_name -> proxelo.snapshot.v1.MemcachedAction
+	84,  // 101: proxelo.snapshot.v1.Action.grpc:type_name -> proxelo.snapshot.v1.GrpcAction
+	18,  // 102: proxelo.snapshot.v1.GatewayAction.protocol:type_name -> proxelo.snapshot.v1.GatewayAction.Protocol
+	91,  // 103: proxelo.snapshot.v1.GatewayAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	82,  // 104: proxelo.snapshot.v1.GatewayAction.params:type_name -> proxelo.snapshot.v1.GatewayParam
+	91,  // 105: proxelo.snapshot.v1.MemcachedAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	91,  // 106: proxelo.snapshot.v1.GrpcAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	86,  // 107: proxelo.snapshot.v1.StaticAction.try_files:type_name -> proxelo.snapshot.v1.TryFiles
+	89,  // 108: proxelo.snapshot.v1.StaticAction.autoindex:type_name -> proxelo.snapshot.v1.Autoindex
+	90,  // 109: proxelo.snapshot.v1.StaticAction.dav:type_name -> proxelo.snapshot.v1.Dav
+	88,  // 110: proxelo.snapshot.v1.StaticAction.mp4:type_name -> proxelo.snapshot.v1.Mp4
+	19,  // 111: proxelo.snapshot.v1.Autoindex.format:type_name -> proxelo.snapshot.v1.Autoindex.Format
+	3,   // 112: proxelo.snapshot.v1.ProxyAction.next_upstream:type_name -> proxelo.snapshot.v1.NextUpstream
+	92,  // 113: proxelo.snapshot.v1.ProxyAction.redirects:type_name -> proxelo.snapshot.v1.HeaderRewrite
+	92,  // 114: proxelo.snapshot.v1.ProxyAction.cookie_domains:type_name -> proxelo.snapshot.v1.HeaderRewrite
+	92,  // 115: proxelo.snapshot.v1.ProxyAction.cookie_paths:type_name -> proxelo.snapshot.v1.HeaderRewrite
+	93,  // 116: proxelo.snapshot.v1.ProxyAction.cookie_flags:type_name -> proxelo.snapshot.v1.CookieFlags
+	20,  // 117: proxelo.snapshot.v1.HeaderRewrite.kind:type_name -> proxelo.snapshot.v1.HeaderRewrite.Kind
+	99,  // 118: proxelo.snapshot.v1.Upstream.targets:type_name -> proxelo.snapshot.v1.Target
+	21,  // 119: proxelo.snapshot.v1.Upstream.balancing:type_name -> proxelo.snapshot.v1.Upstream.Balancing
+	96,  // 120: proxelo.snapshot.v1.Upstream.health_check:type_name -> proxelo.snapshot.v1.HealthCheck
+	98,  // 121: proxelo.snapshot.v1.Upstream.sticky:type_name -> proxelo.snapshot.v1.Sticky
+	95,  // 122: proxelo.snapshot.v1.Upstream.tls:type_name -> proxelo.snapshot.v1.UpstreamTls
+	7,   // 123: proxelo.snapshot.v1.UpstreamTls.min_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
+	7,   // 124: proxelo.snapshot.v1.UpstreamTls.max_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
+	22,  // 125: proxelo.snapshot.v1.HealthCheck.kind:type_name -> proxelo.snapshot.v1.HealthCheck.Kind
+	97,  // 126: proxelo.snapshot.v1.HealthCheck.statuses:type_name -> proxelo.snapshot.v1.StatusRange
+	23,  // 127: proxelo.snapshot.v1.Sticky.kind:type_name -> proxelo.snapshot.v1.Sticky.Kind
+	128, // [128:128] is the sub-list for method output_type
+	128, // [128:128] is the sub-list for method input_type
+	128, // [128:128] is the sub-list for extension type_name
+	128, // [128:128] is the sub-list for extension extendee
+	0,   // [0:128] is the sub-list for field type_name
 }
 
 func init() { file_proxelo_snapshot_v1_snapshot_proto_init() }
@@ -9883,8 +9990,8 @@ func file_proxelo_snapshot_v1_snapshot_proto_init() {
 		(*Charset_FromUtf8)(nil),
 	}
 	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[41].OneofWrappers = []any{}
-	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[51].OneofWrappers = []any{}
-	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[55].OneofWrappers = []any{
+	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[52].OneofWrappers = []any{}
+	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[56].OneofWrappers = []any{
 		(*Action_Static)(nil),
 		(*Action_Proxy)(nil),
 		(*Action_Return)(nil),
@@ -9892,20 +9999,20 @@ func file_proxelo_snapshot_v1_snapshot_proto_init() {
 		(*Action_Memcached)(nil),
 		(*Action_Grpc)(nil),
 	}
-	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[61].OneofWrappers = []any{
+	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[62].OneofWrappers = []any{
 		(*TryFiles_Uri)(nil),
 		(*TryFiles_Status)(nil),
 		(*TryFiles_Named)(nil),
 	}
-	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[66].OneofWrappers = []any{}
-	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[70].OneofWrappers = []any{}
+	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[67].OneofWrappers = []any{}
+	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[71].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxelo_snapshot_v1_snapshot_proto_rawDesc), len(file_proxelo_snapshot_v1_snapshot_proto_rawDesc)),
 			NumEnums:      24,
-			NumMessages:   76,
+			NumMessages:   77,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

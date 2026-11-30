@@ -966,6 +966,22 @@ message Access {
   Oidc oidc = 7;
   // proxy-wasm filters, including the WAF, in order.
   repeated WasmFilter wasm = 8;
+  // nginx satisfy any: the request passes when the address rules, basic
+  // auth, jwt, oidc or forward auth allows it; otherwise it gets 401 if one
+  // of them asked for credentials, else 403. Rate and connection limits and
+  // wasm filters still apply. False: every one must allow it.
+  bool satisfy_any = 9;
+  // A 401 waits this long before it is sent (nginx auth_delay). Zero: none.
+  uint32 auth_delay_ms = 10;
+  // nginx limit_except: requests whose method is not listed (GET includes
+  // HEAD) use limit_except.access instead of this access. Unset: none.
+  LimitExcept limit_except = 11;
+}
+
+message LimitExcept {
+  // Uppercase method names.
+  repeated string methods = 1;
+  Access access = 2;
 }
 
 // RealIp replaces the client address with one a trusted proxy sent (nginx
@@ -1290,6 +1306,10 @@ message StaticAction {
   // ?start= and ?end= (seconds) cut an MP4 file, rewriting its moov
   // atom (nginx mp4). Unset: off.
   Mp4 mp4 = 8;
+  // nginx alias: the first `alias` bytes of the path, the route's location
+  // prefix, are replaced by root, which is kept as written. A path shorter
+  // than that is 500. Zero: root + the whole path (nginx root).
+  uint32 alias = 9;
 }
 
 message Mp4 {
