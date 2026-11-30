@@ -2161,9 +2161,14 @@ type Stream struct {
 	// proxy_next_upstream off).
 	NoNextUpstream bool `protobuf:"varint,16,opt,name=no_next_upstream,json=noNextUpstream,proto3" json:"no_next_upstream,omitempty"`
 	// Targets tried at most. 0: all (nginx proxy_next_upstream_tries).
-	Tries         uint32 `protobuf:"varint,17,opt,name=tries,proto3" json:"tries,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Tries uint32 `protobuf:"varint,17,opt,name=tries,proto3" json:"tries,omitempty"`
+	// No other target is tried once this long has passed since the first
+	// one (proxy_next_upstream_timeout). Zero: no limit.
+	NextUpstreamTimeoutMs uint32 `protobuf:"varint,18,opt,name=next_upstream_timeout_ms,json=nextUpstreamTimeoutMs,proto3" json:"next_upstream_timeout_ms,omitempty"`
+	// SO_KEEPALIVE on upstream connections (proxy_socket_keepalive).
+	SocketKeepalive bool `protobuf:"varint,19,opt,name=socket_keepalive,json=socketKeepalive,proto3" json:"socket_keepalive,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Stream) Reset() {
@@ -2313,6 +2318,20 @@ func (x *Stream) GetTries() uint32 {
 		return x.Tries
 	}
 	return 0
+}
+
+func (x *Stream) GetNextUpstreamTimeoutMs() uint32 {
+	if x != nil {
+		return x.NextUpstreamTimeoutMs
+	}
+	return 0
+}
+
+func (x *Stream) GetSocketKeepalive() bool {
+	if x != nil {
+		return x.SocketKeepalive
+	}
+	return false
 }
 
 type StreamRoute struct {
@@ -7524,9 +7543,28 @@ type ProxyAction struct {
 	// Template of the local address of upstream connections, an IP address
 	// with an optional port (proxy_bind); an empty expansion lets the system
 	// choose. Empty: the system chooses. Not for grpc actions.
-	Bind          string `protobuf:"bytes,18,opt,name=bind,proto3" json:"bind,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Bind string `protobuf:"bytes,18,opt,name=bind,proto3" json:"bind,omitempty"`
+	// No other target is tried once this long has passed since the first
+	// one (proxy_next_upstream_timeout). Zero: no limit.
+	NextUpstreamTimeoutMs uint32 `protobuf:"varint,19,opt,name=next_upstream_timeout_ms,json=nextUpstreamTimeoutMs,proto3" json:"next_upstream_timeout_ms,omitempty"`
+	// SO_KEEPALIVE on upstream connections (proxy_socket_keepalive).
+	SocketKeepalive bool `protobuf:"varint,20,opt,name=socket_keepalive,json=socketKeepalive,proto3" json:"socket_keepalive,omitempty"`
+	// A 200 response of known length answers a single byte range of the
+	// client's Range itself, whatever the upstream's Accept-Ranges
+	// (proxy_force_ranges). Not while the response is cached. Not for grpc and
+	// memcached actions.
+	ForceRanges bool `protobuf:"varint,21,opt,name=force_ranges,json=forceRanges,proto3" json:"force_ranges,omitempty"`
+	// The upstream response is read to its end after the client went away
+	// (proxy_ignore_client_abort). Not for grpc and memcached actions.
+	IgnoreClientAbort bool `protobuf:"varint,22,opt,name=ignore_client_abort,json=ignoreClientAbort,proto3" json:"ignore_client_abort,omitempty"`
+	// The request body is streamed to the upstream as it arrives, with the
+	// client's framing (proxy_request_buffering off). Unset: it is read in
+	// full first, kept in memory up to 16 KiB and in a temporary file beyond,
+	// and sent with its Content-Length, which also lets a retry resend it.
+	// Only for proxy actions.
+	NoRequestBuffering bool `protobuf:"varint,23,opt,name=no_request_buffering,json=noRequestBuffering,proto3" json:"no_request_buffering,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ProxyAction) Reset() {
@@ -7683,6 +7721,41 @@ func (x *ProxyAction) GetBind() string {
 		return x.Bind
 	}
 	return ""
+}
+
+func (x *ProxyAction) GetNextUpstreamTimeoutMs() uint32 {
+	if x != nil {
+		return x.NextUpstreamTimeoutMs
+	}
+	return 0
+}
+
+func (x *ProxyAction) GetSocketKeepalive() bool {
+	if x != nil {
+		return x.SocketKeepalive
+	}
+	return false
+}
+
+func (x *ProxyAction) GetForceRanges() bool {
+	if x != nil {
+		return x.ForceRanges
+	}
+	return false
+}
+
+func (x *ProxyAction) GetIgnoreClientAbort() bool {
+	if x != nil {
+		return x.IgnoreClientAbort
+	}
+	return false
+}
+
+func (x *ProxyAction) GetNoRequestBuffering() bool {
+	if x != nil {
+		return x.NoRequestBuffering
+	}
+	return false
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
@@ -8643,7 +8716,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"CacheValid\x12\x1a\n" +
 	"\bstatuses\x18\x01 \x03(\rR\bstatuses\x12\x10\n" +
 	"\x03any\x18\x02 \x01(\bR\x03any\x12\x18\n" +
-	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xfc\x04\n" +
+	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xe0\x05\n" +
 	"\x06Stream\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x10\n" +
@@ -8667,7 +8740,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"timeout_ms\x18\x0e \x01(\rR\ttimeoutMs\x12!\n" +
 	"\tresponses\x18\x0f \x01(\rH\x01R\tresponses\x88\x01\x01\x12(\n" +
 	"\x10no_next_upstream\x18\x10 \x01(\bR\x0enoNextUpstream\x12\x14\n" +
-	"\x05tries\x18\x11 \x01(\rR\x05triesB\r\n" +
+	"\x05tries\x18\x11 \x01(\rR\x05tries\x127\n" +
+	"\x18next_upstream_timeout_ms\x18\x12 \x01(\rR\x15nextUpstreamTimeoutMs\x12)\n" +
+	"\x10socket_keepalive\x18\x13 \x01(\bR\x0fsocketKeepaliveB\r\n" +
 	"\v_access_logB\f\n" +
 	"\n" +
 	"_responses\"l\n" +
@@ -9177,7 +9252,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04move\x18\x05 \x01(\bR\x04move\x12/\n" +
 	"\x14create_full_put_path\x18\x06 \x01(\bR\x11createFullPutPath\x12(\n" +
 	"\x10min_delete_depth\x18\a \x01(\rR\x0eminDeleteDepth\x12\x16\n" +
-	"\x06access\x18\b \x01(\rR\x06access\"\xc9\x06\n" +
+	"\x06access\x18\b \x01(\rR\x06access\"\xb2\b\n" +
 	"\vProxyAction\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12,\n" +
 	"\x12connect_timeout_ms\x18\x02 \x01(\rR\x10connectTimeoutMs\x12&\n" +
@@ -9198,7 +9273,12 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x0fno_request_body\x18\x10 \x01(\bR\rnoRequestBody\x12\x1d\n" +
 	"\n" +
 	"limit_rate\x18\x11 \x01(\x04R\tlimitRate\x12\x12\n" +
-	"\x04bind\x18\x12 \x01(\tR\x04bindB\a\n" +
+	"\x04bind\x18\x12 \x01(\tR\x04bind\x127\n" +
+	"\x18next_upstream_timeout_ms\x18\x13 \x01(\rR\x15nextUpstreamTimeoutMs\x12)\n" +
+	"\x10socket_keepalive\x18\x14 \x01(\bR\x0fsocketKeepalive\x12!\n" +
+	"\fforce_ranges\x18\x15 \x01(\bR\vforceRanges\x12.\n" +
+	"\x13ignore_client_abort\x18\x16 \x01(\bR\x11ignoreClientAbort\x120\n" +
+	"\x14no_request_buffering\x18\x17 \x01(\bR\x12noRequestBufferingB\a\n" +
 	"\x05_body\"\xe0\x01\n" +
 	"\rHeaderRewrite\x12;\n" +
 	"\x04kind\x18\x01 \x01(\x0e2'.proxelo.snapshot.v1.HeaderRewrite.KindR\x04kind\x12\x18\n" +

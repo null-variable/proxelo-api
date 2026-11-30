@@ -218,6 +218,11 @@ message Stream {
   bool no_next_upstream = 16;
   // Targets tried at most. 0: all (nginx proxy_next_upstream_tries).
   uint32 tries = 17;
+  // No other target is tried once this long has passed since the first
+  // one (proxy_next_upstream_timeout). Zero: no limit.
+  uint32 next_upstream_timeout_ms = 18;
+  // SO_KEEPALIVE on upstream connections (proxy_socket_keepalive).
+  bool socket_keepalive = 19;
 }
 
 message StreamRoute {
@@ -1351,6 +1356,25 @@ message ProxyAction {
   // with an optional port (proxy_bind); an empty expansion lets the system
   // choose. Empty: the system chooses. Not for grpc actions.
   string bind = 18;
+  // No other target is tried once this long has passed since the first
+  // one (proxy_next_upstream_timeout). Zero: no limit.
+  uint32 next_upstream_timeout_ms = 19;
+  // SO_KEEPALIVE on upstream connections (proxy_socket_keepalive).
+  bool socket_keepalive = 20;
+  // A 200 response of known length answers a single byte range of the
+  // client's Range itself, whatever the upstream's Accept-Ranges
+  // (proxy_force_ranges). Not while the response is cached. Not for grpc and
+  // memcached actions.
+  bool force_ranges = 21;
+  // The upstream response is read to its end after the client went away
+  // (proxy_ignore_client_abort). Not for grpc and memcached actions.
+  bool ignore_client_abort = 22;
+  // The request body is streamed to the upstream as it arrives, with the
+  // client's framing (proxy_request_buffering off). Unset: it is read in
+  // full first, kept in memory up to 16 KiB and in a temporary file beyond,
+  // and sent with its Content-Length, which also lets a retry resend it.
+  // Only for proxy actions.
+  bool no_request_buffering = 23;
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
