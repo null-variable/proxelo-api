@@ -1623,6 +1623,23 @@ message Upstream {
   // time (distrib DiscoveredTargets), added to these. targets may then be
   // empty; requests fail with 502 until some arrive.
   bool discovered = 17;
+  // DNS servers that resolve targets marked resolve (nginx resolver).
+  // Unset: the system resolver.
+  Resolver resolver = 18;
+}
+
+// Resolver is nginx resolver and resolver_timeout.
+message Resolver {
+  // Name server addresses, ip or ip:port (port 53 by default).
+  repeated string servers = 1;
+  // Answers are used this long, instead of their TTL (valid=). Zero: the
+  // TTL, as long as the target's resolve_interval_ms allows.
+  uint32 valid_ms = 2;
+  // Address families looked up (ipv4=off, ipv6=off). Both false: both.
+  bool no_ipv4 = 3;
+  bool no_ipv6 = 4;
+  // One lookup gives up after this long (resolver_timeout). Zero: 30 s.
+  uint32 timeout_ms = 5;
 }
 
 // UpstreamTls are nginx proxy_ssl_* settings.
@@ -1735,9 +1752,11 @@ message Target {
   // weight over this time (nginx slow_start). Zero: at once.
   uint32 slow_start_ms = 6;
   // Re-resolve the host name every resolve_interval_ms while running and
-  // serve the addresses it has now (nginx resolve with resolver valid=).
+  // serve the addresses it has now (nginx resolve), with the upstream's
+  // resolver. A failed lookup keeps the last addresses.
   bool resolve = 7;
-  // Zero: 30 s.
+  // Zero: the resolver's valid_ms, else the answer's TTL (30 s with the
+  // system resolver, which gives none); at least 1 s.
   uint32 resolve_interval_ms = 8;
   // Sticky route value naming this target (nginx server route=).
   string route = 9;
