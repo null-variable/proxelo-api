@@ -4892,7 +4892,8 @@ type Route struct {
 	// Response bandwidth per request (nginx limit_rate). Unset: unlimited.
 	Bandwidth   *Bandwidth   `protobuf:"bytes,15,opt,name=bandwidth,proto3" json:"bandwidth,omitempty"`
 	Compression *Compression `protobuf:"bytes,16,opt,name=compression,proto3" json:"compression,omitempty"`
-	// Only for proxy and gateway actions. Unset: not cached.
+	// Only for proxy and gateway actions. Unset: not cached. A gateway route
+	// passes HEAD on as HEAD (keep_head) and does not slice.
 	Cache *Cache `protobuf:"bytes,17,opt,name=cache,proto3" json:"cache,omitempty"`
 	// Header and body filters of the route's responses. Unset: none.
 	Filters *Filters `protobuf:"bytes,18,opt,name=filters,proto3" json:"filters,omitempty"`
@@ -7907,7 +7908,11 @@ type ProxyAction struct {
 	// (proxy_buffering off); an upstream X-Accel-Buffering: yes or no
 	// overrides this per response. Unset: up to 64 KiB is gathered before a
 	// write. Not for grpc and memcached actions.
-	NoBuffering   bool `protobuf:"varint,24,opt,name=no_buffering,json=noBuffering,proto3" json:"no_buffering,omitempty"`
+	NoBuffering bool `protobuf:"varint,24,opt,name=no_buffering,json=noBuffering,proto3" json:"no_buffering,omitempty"`
+	// Upstream response headers not passed on, lowercase, besides those
+	// hidden by default (proxy_hide_header and the like), also when the
+	// response comes from the cache. Not for memcached actions.
+	HideHeaders   []string `protobuf:"bytes,25,rep,name=hide_headers,json=hideHeaders,proto3" json:"hide_headers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8108,6 +8113,13 @@ func (x *ProxyAction) GetNoBuffering() bool {
 		return x.NoBuffering
 	}
 	return false
+}
+
+func (x *ProxyAction) GetHideHeaders() []string {
+	if x != nil {
+		return x.HideHeaders
+	}
+	return nil
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
@@ -9659,7 +9671,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04move\x18\x05 \x01(\bR\x04move\x12/\n" +
 	"\x14create_full_put_path\x18\x06 \x01(\bR\x11createFullPutPath\x12(\n" +
 	"\x10min_delete_depth\x18\a \x01(\rR\x0eminDeleteDepth\x12\x16\n" +
-	"\x06access\x18\b \x01(\rR\x06access\"\xd5\b\n" +
+	"\x06access\x18\b \x01(\rR\x06access\"\xf8\b\n" +
 	"\vProxyAction\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12,\n" +
 	"\x12connect_timeout_ms\x18\x02 \x01(\rR\x10connectTimeoutMs\x12&\n" +
@@ -9686,7 +9698,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\fforce_ranges\x18\x15 \x01(\bR\vforceRanges\x12.\n" +
 	"\x13ignore_client_abort\x18\x16 \x01(\bR\x11ignoreClientAbort\x120\n" +
 	"\x14no_request_buffering\x18\x17 \x01(\bR\x12noRequestBuffering\x12!\n" +
-	"\fno_buffering\x18\x18 \x01(\bR\vnoBufferingB\a\n" +
+	"\fno_buffering\x18\x18 \x01(\bR\vnoBuffering\x12!\n" +
+	"\fhide_headers\x18\x19 \x03(\tR\vhideHeadersB\a\n" +
 	"\x05_body\"\xe0\x01\n" +
 	"\rHeaderRewrite\x12;\n" +
 	"\x04kind\x18\x01 \x01(\x0e2'.proxelo.snapshot.v1.HeaderRewrite.KindR\x04kind\x12\x18\n" +

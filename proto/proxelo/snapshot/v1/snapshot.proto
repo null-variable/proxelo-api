@@ -835,7 +835,8 @@ message Route {
   // Response bandwidth per request (nginx limit_rate). Unset: unlimited.
   Bandwidth bandwidth = 15;
   Compression compression = 16;
-  // Only for proxy and gateway actions. Unset: not cached.
+  // Only for proxy and gateway actions. Unset: not cached. A gateway route
+  // passes HEAD on as HEAD (keep_head) and does not slice.
   Cache cache = 17;
   // Header and body filters of the route's responses. Unset: none.
   Filters filters = 18;
@@ -1472,6 +1473,10 @@ message ProxyAction {
   // overrides this per response. Unset: up to 64 KiB is gathered before a
   // write. Not for grpc and memcached actions.
   bool no_buffering = 24;
+  // Upstream response headers not passed on, lowercase, besides those
+  // hidden by default (proxy_hide_header and the like), also when the
+  // response comes from the cache. Not for memcached actions.
+  repeated string hide_headers = 25;
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
