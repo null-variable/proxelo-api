@@ -432,6 +432,9 @@ message Listener {
   // An IPv6 wildcard address also accepts IPv4 connections (nginx listen
   // ipv6only=off). Default: IPv6 only.
   bool dual_stack = 12;
+  // Streams an HTTP/2 connection may have open at once
+  // (http2_max_concurrent_streams). Zero: 128.
+  uint32 http2_max_concurrent_streams = 13;
 }
 
 // SoKeepalive is SO_KEEPALIVE with optional TCP_KEEPIDLE, TCP_KEEPINTVL and
@@ -556,6 +559,30 @@ message Http {
   // response, even while draining (keepalive_min_timeout). Zero: draining
   // closes it at once.
   uint32 keepalive_min_timeout_ms = 27;
+  // Which Referer values make $invalid_referer empty (valid_referers).
+  // Unset: every request is valid.
+  Referers valid_referers = 28;
+}
+
+// Referers is nginx valid_referers. A Referer that is not http:// or
+// https:// is checked by blocked; otherwise its host (up to ":" or "/") is
+// looked up in hosts, then matched against host_regex, then the Referer
+// after the scheme against regex. A host entry that matches but whose path
+// differs makes the Referer invalid.
+message Referers {
+  // A request without Referer is valid ("none").
+  bool none = 1;
+  // A Referer without an http:// or https:// scheme is valid ("blocked").
+  bool blocked = 2;
+  // Host names, optionally followed by a path prefix: "example.com",
+  // "*.example.com", ".example.com", "www.example.*", "example.com/img/".
+  // A wildcard entry matches the longest name; case is ignored for hosts.
+  repeated string hosts = 3;
+  // PCRE patterns, caseless, matched against the Referer after the scheme.
+  repeated string regex = 4;
+  // PCRE patterns matched against the lowercase host alone, as regex
+  // server names are with "server_names".
+  repeated string host_regex = 5;
 }
 
 enum LingeringClose {
@@ -1265,8 +1292,14 @@ message Action {
     GatewayAction gateway = 4;
     MemcachedAction memcached = 5;
     GrpcAction grpc = 6;
+    StubStatusAction stub_status = 7;
   }
 }
+
+// StubStatusAction answers GET and HEAD with the connection and request
+// counters of this process in nginx stub_status text form; other methods
+// get 405.
+message StubStatusAction {}
 
 // GatewayAction passes the request to an application server over FastCGI,
 // uwsgi or SCGI (nginx fastcgi_pass, uwsgi_pass, scgi_pass). The request
