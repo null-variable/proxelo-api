@@ -7563,8 +7563,13 @@ type ProxyAction struct {
 	// and sent with its Content-Length, which also lets a retry resend it.
 	// Only for proxy actions.
 	NoRequestBuffering bool `protobuf:"varint,23,opt,name=no_request_buffering,json=noRequestBuffering,proto3" json:"no_request_buffering,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Each read of the upstream response goes to the client at once
+	// (proxy_buffering off); an upstream X-Accel-Buffering: yes or no
+	// overrides this per response. Unset: up to 64 KiB is gathered before a
+	// write. Not for grpc and memcached actions.
+	NoBuffering   bool `protobuf:"varint,24,opt,name=no_buffering,json=noBuffering,proto3" json:"no_buffering,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ProxyAction) Reset() {
@@ -7754,6 +7759,13 @@ func (x *ProxyAction) GetIgnoreClientAbort() bool {
 func (x *ProxyAction) GetNoRequestBuffering() bool {
 	if x != nil {
 		return x.NoRequestBuffering
+	}
+	return false
+}
+
+func (x *ProxyAction) GetNoBuffering() bool {
+	if x != nil {
+		return x.NoBuffering
 	}
 	return false
 }
@@ -9252,7 +9264,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04move\x18\x05 \x01(\bR\x04move\x12/\n" +
 	"\x14create_full_put_path\x18\x06 \x01(\bR\x11createFullPutPath\x12(\n" +
 	"\x10min_delete_depth\x18\a \x01(\rR\x0eminDeleteDepth\x12\x16\n" +
-	"\x06access\x18\b \x01(\rR\x06access\"\xb2\b\n" +
+	"\x06access\x18\b \x01(\rR\x06access\"\xd5\b\n" +
 	"\vProxyAction\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12,\n" +
 	"\x12connect_timeout_ms\x18\x02 \x01(\rR\x10connectTimeoutMs\x12&\n" +
@@ -9278,7 +9290,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x10socket_keepalive\x18\x14 \x01(\bR\x0fsocketKeepalive\x12!\n" +
 	"\fforce_ranges\x18\x15 \x01(\bR\vforceRanges\x12.\n" +
 	"\x13ignore_client_abort\x18\x16 \x01(\bR\x11ignoreClientAbort\x120\n" +
-	"\x14no_request_buffering\x18\x17 \x01(\bR\x12noRequestBufferingB\a\n" +
+	"\x14no_request_buffering\x18\x17 \x01(\bR\x12noRequestBuffering\x12!\n" +
+	"\fno_buffering\x18\x18 \x01(\bR\vnoBufferingB\a\n" +
 	"\x05_body\"\xe0\x01\n" +
 	"\rHeaderRewrite\x12;\n" +
 	"\x04kind\x18\x01 \x01(\x0e2'.proxelo.snapshot.v1.HeaderRewrite.KindR\x04kind\x12\x18\n" +

@@ -1375,6 +1375,11 @@ message ProxyAction {
   // and sent with its Content-Length, which also lets a retry resend it.
   // Only for proxy actions.
   bool no_request_buffering = 23;
+  // Each read of the upstream response goes to the client at once
+  // (proxy_buffering off); an upstream X-Accel-Buffering: yes or no
+  // overrides this per response. Unset: up to 64 KiB is gathered before a
+  // write. Not for grpc and memcached actions.
+  bool no_buffering = 24;
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
