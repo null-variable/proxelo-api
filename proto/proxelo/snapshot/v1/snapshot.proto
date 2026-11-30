@@ -528,6 +528,12 @@ message Http {
   // A response of an error_page target may be an error_page again
   // (recursive_error_pages on), up to the redirection limit.
   bool recursive_error_pages = 21;
+  // Expires and Cache-Control on 200, 201, 204, 206, 301, 302, 303, 304,
+  // 307 and 308 responses to main requests, in nginx expires syntax: a
+  // time such as "1h", "-1", "@15h30m" (daily, local time), "modified 1d"
+  // (after Last-Modified), "epoch", "max" or "off". It may hold variables;
+  // a value that does not parse then sends neither header. Empty: off.
+  string expires = 22;
 }
 
 enum KeepaliveDisable {

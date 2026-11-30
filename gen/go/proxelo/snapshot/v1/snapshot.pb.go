@@ -3753,8 +3753,14 @@ type Http struct {
 	// A response of an error_page target may be an error_page again
 	// (recursive_error_pages on), up to the redirection limit.
 	RecursiveErrorPages bool `protobuf:"varint,21,opt,name=recursive_error_pages,json=recursiveErrorPages,proto3" json:"recursive_error_pages,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Expires and Cache-Control on 200, 201, 204, 206, 301, 302, 303, 304,
+	// 307 and 308 responses to main requests, in nginx expires syntax: a
+	// time such as "1h", "-1", "@15h30m" (daily, local time), "modified 1d"
+	// (after Last-Modified), "epoch", "max" or "off". It may hold variables;
+	// a value that does not parse then sends neither header. Empty: off.
+	Expires       string `protobuf:"bytes,22,opt,name=expires,proto3" json:"expires,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Http) Reset() {
@@ -3932,6 +3938,13 @@ func (x *Http) GetRecursiveErrorPages() bool {
 		return x.RecursiveErrorPages
 	}
 	return false
+}
+
+func (x *Http) GetExpires() string {
+	if x != nil {
+		return x.Expires
+	}
+	return ""
 }
 
 type ListenerTls struct {
@@ -9188,7 +9201,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"timeout_ms\x18\x04 \x01(\rR\ttimeoutMs\x12 \n" +
 	"\vunderscores\x18\x05 \x01(\bR\vunderscores\x12!\n" +
 	"\fstrict_names\x18\x06 \x01(\bR\vstrictNames\x12!\n" +
-	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\"\xb0\b\n" +
+	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\"\xca\b\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
@@ -9213,7 +9226,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05types\x18\x13 \x03(\v2$.proxelo.snapshot.v1.Http.TypesEntryR\x05types\x12\x1d\n" +
 	"\n" +
 	"types_only\x18\x14 \x01(\bR\ttypesOnly\x122\n" +
-	"\x15recursive_error_pages\x18\x15 \x01(\bR\x13recursiveErrorPages\x1a8\n" +
+	"\x15recursive_error_pages\x18\x15 \x01(\bR\x13recursiveErrorPages\x12\x18\n" +
+	"\aexpires\x18\x16 \x01(\tR\aexpires\x1a8\n" +
 	"\n" +
 	"TypesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
