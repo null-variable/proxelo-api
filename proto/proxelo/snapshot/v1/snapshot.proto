@@ -835,7 +835,7 @@ message Route {
   // Response bandwidth per request (nginx limit_rate). Unset: unlimited.
   Bandwidth bandwidth = 15;
   Compression compression = 16;
-  // Only for proxy actions. Unset: not cached.
+  // Only for proxy and gateway actions. Unset: not cached.
   Cache cache = 17;
   // Header and body filters of the route's responses. Unset: none.
   Filters filters = 18;
@@ -1266,6 +1266,10 @@ message GatewayAction {
   // the second $fastcgi_path_info (fastcgi_split_path_info). Empty: the
   // script name is $uri and the path info empty.
   string split_path_info = 7;
+  // FastCGI only: an upstream whose stderr, before the response head ends,
+  // contains one of these strings failed with an invalid response head
+  // (fastcgi_catch_stderr).
+  repeated string catch_stderr = 8;
 }
 
 message GatewayParam {
@@ -1459,7 +1463,9 @@ message ProxyAction {
   // client's framing (proxy_request_buffering off). Unset: it is read in
   // full first, kept in memory up to 16 KiB and in a temporary file beyond,
   // and sent with its Content-Length, which also lets a retry resend it.
-  // Only for proxy actions.
+  // For gateway actions the body goes as it arrives (FastCGI stdin
+  // records; uwsgi and SCGI, whose head carries the length, only a body of
+  // known length). Not for grpc and memcached actions.
   bool no_request_buffering = 23;
   // Each read of the upstream response goes to the client at once
   // (proxy_buffering off); an upstream X-Accel-Buffering: yes or no

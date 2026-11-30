@@ -4892,7 +4892,7 @@ type Route struct {
 	// Response bandwidth per request (nginx limit_rate). Unset: unlimited.
 	Bandwidth   *Bandwidth   `protobuf:"bytes,15,opt,name=bandwidth,proto3" json:"bandwidth,omitempty"`
 	Compression *Compression `protobuf:"bytes,16,opt,name=compression,proto3" json:"compression,omitempty"`
-	// Only for proxy actions. Unset: not cached.
+	// Only for proxy and gateway actions. Unset: not cached.
 	Cache *Cache `protobuf:"bytes,17,opt,name=cache,proto3" json:"cache,omitempty"`
 	// Header and body filters of the route's responses. Unset: none.
 	Filters *Filters `protobuf:"bytes,18,opt,name=filters,proto3" json:"filters,omitempty"`
@@ -7051,6 +7051,10 @@ type GatewayAction struct {
 	// the second $fastcgi_path_info (fastcgi_split_path_info). Empty: the
 	// script name is $uri and the path info empty.
 	SplitPathInfo string `protobuf:"bytes,7,opt,name=split_path_info,json=splitPathInfo,proto3" json:"split_path_info,omitempty"`
+	// FastCGI only: an upstream whose stderr, before the response head ends,
+	// contains one of these strings failed with an invalid response head
+	// (fastcgi_catch_stderr).
+	CatchStderr   []string `protobuf:"bytes,8,rep,name=catch_stderr,json=catchStderr,proto3" json:"catch_stderr,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7132,6 +7136,13 @@ func (x *GatewayAction) GetSplitPathInfo() string {
 		return x.SplitPathInfo
 	}
 	return ""
+}
+
+func (x *GatewayAction) GetCatchStderr() []string {
+	if x != nil {
+		return x.CatchStderr
+	}
+	return nil
 }
 
 type GatewayParam struct {
@@ -7888,7 +7899,9 @@ type ProxyAction struct {
 	// client's framing (proxy_request_buffering off). Unset: it is read in
 	// full first, kept in memory up to 16 KiB and in a temporary file beyond,
 	// and sent with its Content-Length, which also lets a retry resend it.
-	// Only for proxy actions.
+	// For gateway actions the body goes as it arrives (FastCGI stdin
+	// records; uwsgi and SCGI, whose head carries the length, only a body of
+	// known length). Not for grpc and memcached actions.
 	NoRequestBuffering bool `protobuf:"varint,23,opt,name=no_request_buffering,json=noRequestBuffering,proto3" json:"no_request_buffering,omitempty"`
 	// Each read of the upstream response goes to the client at once
 	// (proxy_buffering off); an upstream X-Accel-Buffering: yes or no
@@ -9579,7 +9592,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\agateway\x18\x04 \x01(\v2\".proxelo.snapshot.v1.GatewayActionH\x00R\agateway\x12D\n" +
 	"\tmemcached\x18\x05 \x01(\v2$.proxelo.snapshot.v1.MemcachedActionH\x00R\tmemcached\x125\n" +
 	"\x04grpc\x18\x06 \x01(\v2\x1f.proxelo.snapshot.v1.GrpcActionH\x00R\x04grpcB\x06\n" +
-	"\x04kind\"\xc3\x03\n" +
+	"\x04kind\"\xe6\x03\n" +
 	"\rGatewayAction\x12G\n" +
 	"\bprotocol\x18\x01 \x01(\x0e2+.proxelo.snapshot.v1.GatewayAction.ProtocolR\bprotocol\x126\n" +
 	"\x05proxy\x18\x02 \x01(\v2 .proxelo.snapshot.v1.ProxyActionR\x05proxy\x129\n" +
@@ -9587,7 +9600,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x14pass_request_headers\x18\x04 \x01(\bR\x12passRequestHeaders\x12#\n" +
 	"\rdocument_root\x18\x05 \x01(\tR\fdocumentRoot\x12\x14\n" +
 	"\x05index\x18\x06 \x01(\tR\x05index\x12&\n" +
-	"\x0fsplit_path_info\x18\a \x01(\tR\rsplitPathInfo\"a\n" +
+	"\x0fsplit_path_info\x18\a \x01(\tR\rsplitPathInfo\x12!\n" +
+	"\fcatch_stderr\x18\b \x03(\tR\vcatchStderr\"a\n" +
 	"\bProtocol\x12\x18\n" +
 	"\x14PROTOCOL_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10PROTOCOL_FASTCGI\x10\x01\x12\x12\n" +
