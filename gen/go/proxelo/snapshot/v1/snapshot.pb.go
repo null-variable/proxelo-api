@@ -4542,7 +4542,14 @@ type RewriteIf struct {
 	// ~* and !~*.
 	Caseless bool `protobuf:"varint,5,opt,name=caseless,proto3" json:"caseless,omitempty"`
 	// Run when the condition holds, then the directives after the if.
-	Then          []*Rewrite `protobuf:"bytes,6,rep,name=then,proto3" json:"then,omitempty"`
+	Then []*Rewrite `protobuf:"bytes,6,rep,name=then,proto3" json:"then,omitempty"`
+	// Index into Site.named_routes: the settings of an nginx if block in a
+	// location. When the condition holds the request continues with that
+	// route's action, policies, error pages and core settings (nginx swaps
+	// in the if's location configuration); its path match is not used. The
+	// control plane resolves what it inherits from the enclosing route.
+	// Only in route rewrites. Unset: the settings stay.
+	Route         *uint32 `protobuf:"varint,7,opt,name=route,proto3,oneof" json:"route,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4617,6 +4624,13 @@ func (x *RewriteIf) GetThen() []*Rewrite {
 		return x.Then
 	}
 	return nil
+}
+
+func (x *RewriteIf) GetRoute() uint32 {
+	if x != nil && x.Route != nil {
+		return *x.Route
+	}
+	return 0
 }
 
 // RewriteSet is nginx set.
@@ -9306,14 +9320,15 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"FLAG_BREAK\x10\x02\x12\x11\n" +
 	"\rFLAG_REDIRECT\x10\x03\x12\x12\n" +
 	"\x0eFLAG_PERMANENT\x10\x04B\x06\n" +
-	"\x04step\"\xcb\x02\n" +
+	"\x04step\"\xf0\x02\n" +
 	"\tRewriteIf\x121\n" +
 	"\x02op\x18\x01 \x01(\x0e2!.proxelo.snapshot.v1.RewriteIf.OpR\x02op\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x18\n" +
 	"\aoperand\x18\x03 \x01(\tR\aoperand\x12\x16\n" +
 	"\x06negate\x18\x04 \x01(\bR\x06negate\x12\x1a\n" +
 	"\bcaseless\x18\x05 \x01(\bR\bcaseless\x120\n" +
-	"\x04then\x18\x06 \x03(\v2\x1c.proxelo.snapshot.v1.RewriteR\x04then\"u\n" +
+	"\x04then\x18\x06 \x03(\v2\x1c.proxelo.snapshot.v1.RewriteR\x04then\x12\x19\n" +
+	"\x05route\x18\a \x01(\rH\x00R\x05route\x88\x01\x01\"u\n" +
 	"\x02Op\x12\x12\n" +
 	"\x0eOP_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bOP_EQUAL\x10\x01\x12\f\n" +
@@ -9321,7 +9336,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\aOP_FILE\x10\x03\x12\x10\n" +
 	"\fOP_DIRECTORY\x10\x04\x12\r\n" +
 	"\tOP_EXISTS\x10\x05\x12\x11\n" +
-	"\rOP_EXECUTABLE\x10\x06\"6\n" +
+	"\rOP_EXECUTABLE\x10\x06B\b\n" +
+	"\x06_route\"6\n" +
 	"\n" +
 	"RewriteSet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
@@ -10071,6 +10087,7 @@ func file_proxelo_snapshot_v1_snapshot_proto_init() {
 		(*Rewrite_Break)(nil),
 		(*Rewrite_Return)(nil),
 	}
+	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[29].OneofWrappers = []any{}
 	file_proxelo_snapshot_v1_snapshot_proto_msgTypes[31].OneofWrappers = []any{
 		(*ErrorPage_Uri)(nil),
 		(*ErrorPage_Named)(nil),

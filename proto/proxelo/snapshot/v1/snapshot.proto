@@ -741,6 +741,13 @@ message RewriteIf {
   bool caseless = 5;
   // Run when the condition holds, then the directives after the if.
   repeated Rewrite then = 6;
+  // Index into Site.named_routes: the settings of an nginx if block in a
+  // location. When the condition holds the request continues with that
+  // route's action, policies, error pages and core settings (nginx swaps
+  // in the if's location configuration); its path match is not used. The
+  // control plane resolves what it inherits from the enclosing route.
+  // Only in route rewrites. Unset: the settings stay.
+  optional uint32 route = 7;
 }
 
 // RewriteSet is nginx set.
