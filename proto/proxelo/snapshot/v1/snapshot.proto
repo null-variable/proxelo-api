@@ -1733,6 +1733,26 @@ enum NextUpstream {
   NEXT_UPSTREAM_NON_IDEMPOTENT = 11;
 }
 
+// LeastTime is nginx least_time's argument. Averages are exponentially
+// weighted over successful attempts; a target unpicked for longer than
+// fail_timeout has its average halved per elapsed fail_timeout + 1 s, and
+// averages are clustered by 20 ms and capped at 5 s.
+message LeastTime {
+  enum Metric {
+    // HTTP: the response head arrived; stream: the first upstream byte
+    // (nginx header, first_byte).
+    METRIC_UNSPECIFIED = 0;
+    // The whole response or session (last_byte).
+    METRIC_LAST_BYTE = 1;
+    // The connection was established (stream connect).
+    METRIC_CONNECT = 2;
+  }
+  Metric metric = 1;
+  // Requests still waiting for the metric count with their time so far
+  // (inflight).
+  bool inflight = 2;
+}
+
 message Upstream {
   enum Balancing {
     BALANCING_UNSPECIFIED = 0;
@@ -1755,6 +1775,10 @@ message Upstream {
     // The less loaded of two weighted random picks (nginx random two
     // least_conn).
     BALANCING_RANDOM_TWO = 7;
+    // Least estimated time: the average time of least_time's metric times
+    // the active requests plus one, relative to weight, ties by round robin
+    // (nginx least_time).
+    BALANCING_LEAST_TIME = 8;
   }
   repeated Target targets = 1;
   Balancing balancing = 2;
@@ -1797,6 +1821,9 @@ message Upstream {
   // DNS servers that resolve targets marked resolve (nginx resolver).
   // Unset: the system resolver.
   Resolver resolver = 18;
+  // With BALANCING_LEAST_TIME: what it measures. Unset: the header metric
+  // without inflight.
+  LeastTime least_time = 19;
 }
 
 // Resolver is nginx resolver and resolver_timeout.
