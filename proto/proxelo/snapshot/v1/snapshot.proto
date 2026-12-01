@@ -576,18 +576,13 @@ message Http {
   // A 301 or 302 to an MSIE client is a 200 page with a Refresh meta tag
   // (msie_refresh).
   bool msie_refresh = 31;
-  // SO_SNDLOWAT on client connections where the system has it (send_lowat).
-  // Zero: unset.
-  uint32 send_lowat = 32;
 }
 
-// SocketBuffers sets socket options on a connection; zero leaves the system
-// default. Where the system has no SO_SNDLOWAT for TCP (Linux), send_lowat
-// is ignored, as in nginx.
+// SocketBuffers sets SO_RCVBUF and SO_SNDBUF on a connection; zero leaves
+// the system default.
 message SocketBuffers {
   uint32 rcvbuf = 1;
   uint32 sndbuf = 2;
-  uint32 send_lowat = 3;
 }
 
 // SecureLink is nginx secure_link. With secret, $secure_link is the part of
@@ -1620,8 +1615,8 @@ message ProxyAction {
   // (proxy_pass_trailers), except hidden ones. Unset: dropped. Only for
   // proxy actions.
   bool pass_trailers = 26;
-  // Buffer sizes and send low-water mark of upstream connections
-  // (proxy_socket_rcvbuf, proxy_socket_sndbuf, proxy_send_lowat).
+  // Buffer sizes of upstream connections (proxy_socket_rcvbuf,
+  // proxy_socket_sndbuf).
   SocketBuffers socket = 27;
 }
 

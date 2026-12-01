@@ -3942,10 +3942,7 @@ type Http struct {
 	SecureLink *SecureLink `protobuf:"bytes,30,opt,name=secure_link,json=secureLink,proto3" json:"secure_link,omitempty"`
 	// A 301 or 302 to an MSIE client is a 200 page with a Refresh meta tag
 	// (msie_refresh).
-	MsieRefresh bool `protobuf:"varint,31,opt,name=msie_refresh,json=msieRefresh,proto3" json:"msie_refresh,omitempty"`
-	// SO_SNDLOWAT on client connections where the system has it (send_lowat).
-	// Zero: unset.
-	SendLowat     uint32 `protobuf:"varint,32,opt,name=send_lowat,json=sendLowat,proto3" json:"send_lowat,omitempty"`
+	MsieRefresh   bool `protobuf:"varint,31,opt,name=msie_refresh,json=msieRefresh,proto3" json:"msie_refresh,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4197,21 +4194,12 @@ func (x *Http) GetMsieRefresh() bool {
 	return false
 }
 
-func (x *Http) GetSendLowat() uint32 {
-	if x != nil {
-		return x.SendLowat
-	}
-	return 0
-}
-
-// SocketBuffers sets socket options on a connection; zero leaves the system
-// default. Where the system has no SO_SNDLOWAT for TCP (Linux), send_lowat
-// is ignored, as in nginx.
+// SocketBuffers sets SO_RCVBUF and SO_SNDBUF on a connection; zero leaves
+// the system default.
 type SocketBuffers struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Rcvbuf        uint32                 `protobuf:"varint,1,opt,name=rcvbuf,proto3" json:"rcvbuf,omitempty"`
 	Sndbuf        uint32                 `protobuf:"varint,2,opt,name=sndbuf,proto3" json:"sndbuf,omitempty"`
-	SendLowat     uint32                 `protobuf:"varint,3,opt,name=send_lowat,json=sendLowat,proto3" json:"send_lowat,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4256,13 +4244,6 @@ func (x *SocketBuffers) GetRcvbuf() uint32 {
 func (x *SocketBuffers) GetSndbuf() uint32 {
 	if x != nil {
 		return x.Sndbuf
-	}
-	return 0
-}
-
-func (x *SocketBuffers) GetSendLowat() uint32 {
-	if x != nil {
-		return x.SendLowat
 	}
 	return 0
 }
@@ -8592,8 +8573,8 @@ type ProxyAction struct {
 	// (proxy_pass_trailers), except hidden ones. Unset: dropped. Only for
 	// proxy actions.
 	PassTrailers bool `protobuf:"varint,26,opt,name=pass_trailers,json=passTrailers,proto3" json:"pass_trailers,omitempty"`
-	// Buffer sizes and send low-water mark of upstream connections
-	// (proxy_socket_rcvbuf, proxy_socket_sndbuf, proxy_send_lowat).
+	// Buffer sizes of upstream connections (proxy_socket_rcvbuf,
+	// proxy_socket_sndbuf).
 	Socket        *SocketBuffers `protobuf:"bytes,27,opt,name=socket,proto3" json:"socket,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -10036,7 +10017,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"timeout_ms\x18\x04 \x01(\rR\ttimeoutMs\x12 \n" +
 	"\vunderscores\x18\x05 \x01(\bR\vunderscores\x12!\n" +
 	"\fstrict_names\x18\x06 \x01(\bR\vstrictNames\x12!\n" +
-	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\"\x86\r\n" +
+	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\"\xe7\f\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
@@ -10072,19 +10053,15 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x10disable_symlinks\x18\x1d \x01(\v2$.proxelo.snapshot.v1.DisableSymlinksR\x0fdisableSymlinks\x12@\n" +
 	"\vsecure_link\x18\x1e \x01(\v2\x1f.proxelo.snapshot.v1.SecureLinkR\n" +
 	"secureLink\x12!\n" +
-	"\fmsie_refresh\x18\x1f \x01(\bR\vmsieRefresh\x12\x1d\n" +
-	"\n" +
-	"send_lowat\x18  \x01(\rR\tsendLowat\x1a8\n" +
+	"\fmsie_refresh\x18\x1f \x01(\bR\vmsieRefresh\x1a8\n" +
 	"\n" +
 	"TypesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\r\n" +
-	"\v_max_ranges\"^\n" +
+	"\v_max_ranges\"?\n" +
 	"\rSocketBuffers\x12\x16\n" +
 	"\x06rcvbuf\x18\x01 \x01(\rR\x06rcvbuf\x12\x16\n" +
-	"\x06sndbuf\x18\x02 \x01(\rR\x06sndbuf\x12\x1d\n" +
-	"\n" +
-	"send_lowat\x18\x03 \x01(\rR\tsendLowat\"J\n" +
+	"\x06sndbuf\x18\x02 \x01(\rR\x06sndbuf\"J\n" +
 	"\n" +
 	"SecureLink\x12\x12\n" +
 	"\x04link\x18\x01 \x01(\tR\x04link\x12\x10\n" +
