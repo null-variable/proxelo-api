@@ -8485,7 +8485,12 @@ type StaticAction struct {
 	// nginx alias: the first `alias` bytes of the path, the route's location
 	// prefix, are replaced by root, which is kept as written. A path shorter
 	// than that is 500. Zero: root + the whole path (nginx root).
-	Alias         uint32 `protobuf:"varint,9,opt,name=alias,proto3" json:"alias,omitempty"`
+	Alias uint32 `protobuf:"varint,9,opt,name=alias,proto3" json:"alias,omitempty"`
+	// nginx alias in a regex location: root is a template, expanded per
+	// request with the location's captures, and names the file itself. A
+	// file try_files finds is the expanded root followed by its name. alias
+	// is then zero.
+	AliasRegex    bool `protobuf:"varint,10,opt,name=alias_regex,json=aliasRegex,proto3" json:"alias_regex,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8581,6 +8586,13 @@ func (x *StaticAction) GetAlias() uint32 {
 		return x.Alias
 	}
 	return 0
+}
+
+func (x *StaticAction) GetAliasRegex() bool {
+	if x != nil {
+		return x.AliasRegex
+	}
+	return false
 }
 
 type Mp4 struct {
@@ -10940,7 +10952,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06status\x18\x03 \x01(\rH\x00R\x06status\x12\x16\n" +
 	"\x05named\x18\x04 \x01(\rH\x00R\x05namedB\n" +
 	"\n" +
-	"\bfallback\"\xd5\x02\n" +
+	"\bfallback\"\xf6\x02\n" +
 	"\fStaticAction\x12\x12\n" +
 	"\x04root\x18\x01 \x01(\tR\x04root\x12\x14\n" +
 	"\x05index\x18\x02 \x03(\tR\x05index\x12:\n" +
@@ -10950,7 +10962,10 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x03dav\x18\x06 \x01(\v2\x18.proxelo.snapshot.v1.DavR\x03dav\x12\x10\n" +
 	"\x03flv\x18\a \x01(\bR\x03flv\x12*\n" +
 	"\x03mp4\x18\b \x01(\v2\x18.proxelo.snapshot.v1.Mp4R\x03mp4\x12\x14\n" +
-	"\x05alias\x18\t \x01(\rR\x05alias\"U\n" +
+	"\x05alias\x18\t \x01(\rR\x05alias\x12\x1f\n" +
+	"\valias_regex\x18\n" +
+	" \x01(\bR\n" +
+	"aliasRegex\"U\n" +
 	"\x03Mp4\x12&\n" +
 	"\x0fmax_buffer_size\x18\x01 \x01(\rR\rmaxBufferSize\x12&\n" +
 	"\x0fstart_key_frame\x18\x02 \x01(\bR\rstartKeyFrame\"\xe8\x01\n" +

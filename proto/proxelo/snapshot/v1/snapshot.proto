@@ -1544,6 +1544,11 @@ message StaticAction {
   // prefix, are replaced by root, which is kept as written. A path shorter
   // than that is 500. Zero: root + the whole path (nginx root).
   uint32 alias = 9;
+  // nginx alias in a regex location: root is a template, expanded per
+  // request with the location's captures, and names the file itself. A
+  // file try_files finds is the expanded root followed by its name. alias
+  // is then zero.
+  bool alias_regex = 10;
 }
 
 message Mp4 {
