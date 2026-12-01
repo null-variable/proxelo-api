@@ -774,6 +774,9 @@ message ClientAuth {
   // PEM certificate revocation lists (ssl_crl). When set, every certificate
   // in the chain is checked against them.
   string crl = 4;
+  // PEM CA certificates that verify like ca but are not named in the
+  // request (ssl_trusted_certificate).
+  string trusted = 5;
 }
 
 message Site {

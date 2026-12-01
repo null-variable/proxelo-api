@@ -4829,7 +4829,10 @@ type ClientAuth struct {
 	Depth uint32 `protobuf:"varint,3,opt,name=depth,proto3" json:"depth,omitempty"`
 	// PEM certificate revocation lists (ssl_crl). When set, every certificate
 	// in the chain is checked against them.
-	Crl           string `protobuf:"bytes,4,opt,name=crl,proto3" json:"crl,omitempty"`
+	Crl string `protobuf:"bytes,4,opt,name=crl,proto3" json:"crl,omitempty"`
+	// PEM CA certificates that verify like ca but are not named in the
+	// request (ssl_trusted_certificate).
+	Trusted       string `protobuf:"bytes,5,opt,name=trusted,proto3" json:"trusted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4888,6 +4891,13 @@ func (x *ClientAuth) GetDepth() uint32 {
 func (x *ClientAuth) GetCrl() string {
 	if x != nil {
 		return x.Crl
+	}
+	return ""
+}
+
+func (x *ClientAuth) GetTrusted() string {
+	if x != nil {
+		return x.Trusted
 	}
 	return ""
 }
@@ -10590,13 +10600,14 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x0eVERSION_TLS1_1\x10\x02\x12\x12\n" +
 	"\x0eVERSION_TLS1_2\x10\x03\x12\x12\n" +
 	"\x0eVERSION_TLS1_3\x10\x04B\x16\n" +
-	"\x14_default_certificate\"\xda\x01\n" +
+	"\x14_default_certificate\"\xf4\x01\n" +
 	"\n" +
 	"ClientAuth\x128\n" +
 	"\x04mode\x18\x01 \x01(\x0e2$.proxelo.snapshot.v1.ClientAuth.ModeR\x04mode\x12\x0e\n" +
 	"\x02ca\x18\x02 \x01(\tR\x02ca\x12\x14\n" +
 	"\x05depth\x18\x03 \x01(\rR\x05depth\x12\x10\n" +
-	"\x03crl\x18\x04 \x01(\tR\x03crl\"Z\n" +
+	"\x03crl\x18\x04 \x01(\tR\x03crl\x12\x18\n" +
+	"\atrusted\x18\x05 \x01(\tR\atrusted\"Z\n" +
 	"\x04Mode\x12\x14\n" +
 	"\x10MODE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMODE_REQUIRE\x10\x01\x12\x11\n" +
