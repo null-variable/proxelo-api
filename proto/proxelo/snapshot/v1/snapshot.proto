@@ -578,6 +578,19 @@ message Http {
   // A 301 or 302 to an MSIE client is a 200 page with a Refresh meta tag
   // (msie_refresh).
   bool msie_refresh = 31;
+  // Proxy and gateway actions write the whole request body to a named
+  // temporary file, whose path is $request_body_file, and send it from
+  // there (client_body_in_file_only). Unset: the body is kept in memory up
+  // to 16 KiB and in an unnamed file beyond.
+  BodyInFile body_in_file = 32;
+}
+
+enum BodyInFile {
+  BODY_IN_FILE_UNSPECIFIED = 0;
+  // The file stays after the request.
+  BODY_IN_FILE_ON = 1;
+  // The file is removed when the request ends.
+  BODY_IN_FILE_CLEAN = 2;
 }
 
 // SocketBuffers sets SO_RCVBUF and SO_SNDBUF on a connection; zero leaves
@@ -791,6 +804,11 @@ message Site {
   // Fields sent after the body of responses made before a route is chosen
   // (add_trailer), as response_headers.
   repeated HeaderValue response_trailers = 18;
+  // Templates; when any expands to neither empty nor "0", the request body
+  // is read before the server's rewrites, checked against the site's
+  // max_body_size, and $request_body holds it from then on
+  // (client_body_early_read).
+  repeated string body_early_read = 19;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
