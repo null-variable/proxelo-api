@@ -565,6 +565,24 @@ message Http {
   // Symbolic links in the paths of files served (disable_symlinks). Unset:
   // followed.
   DisableSymlinks disable_symlinks = 29;
+  // How $secure_link and $secure_link_expires check a link (secure_link,
+  // secure_link_md5, secure_link_secret). Unset: both are empty.
+  SecureLink secure_link = 30;
+  // A 301 or 302 to an MSIE client is a 200 page with a Refresh meta tag
+  // (msie_refresh).
+  bool msie_refresh = 31;
+}
+
+// SecureLink is nginx secure_link. With secret, $secure_link is the part of
+// the URI after /<md5 hex>/ when that hex is MD5(part + secret). Otherwise
+// link is "<base64url MD5>[,<expires>]": $secure_link is "1" when the hash
+// is MD5(md5) and the link has not expired, "0" when it has, and empty when
+// the hash does not match; $secure_link_expires is the expires part.
+message SecureLink {
+  // Templates.
+  string link = 1;
+  string md5 = 2;
+  string secret = 3;
 }
 
 // DisableSymlinks is nginx disable_symlinks: how the static handlers, index,
@@ -1324,6 +1342,7 @@ message Action {
     MemcachedAction memcached = 5;
     GrpcAction grpc = 6;
     StubStatusAction stub_status = 7;
+    EmptyGifAction empty_gif = 8;
   }
 }
 
@@ -1331,6 +1350,10 @@ message Action {
 // counters of this process in nginx stub_status text form; other methods
 // get 405.
 message StubStatusAction {}
+
+// EmptyGifAction answers GET and HEAD with a 1x1 transparent GIF (nginx
+// empty_gif), last modified at a fixed time so conditional requests work.
+message EmptyGifAction {}
 
 // GatewayAction passes the request to an application server over FastCGI,
 // uwsgi or SCGI (nginx fastcgi_pass, uwsgi_pass, scgi_pass). The request
@@ -1383,6 +1406,9 @@ message MemcachedAction {
   ProxyAction proxy = 1;
   // Template, URI-escaped for memcached. Empty: $uri.
   string key = 2;
+  // A value whose flags share a bit with this is sent with
+  // Content-Encoding: gzip (memcached_gzip_flag). 0: none.
+  uint32 gzip_flag = 3;
 }
 
 // GrpcAction proxies over HTTP/2 without TLS (nginx grpc_pass grpc://),
