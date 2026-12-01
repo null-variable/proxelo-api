@@ -239,6 +239,8 @@ message Stream {
   // Buffer sizes of upstream connections (proxy_socket_rcvbuf,
   // proxy_socket_sndbuf).
   SocketBuffers upstream_socket = 25;
+  // Buffer sizes of accepted connections (listen rcvbuf=, sndbuf=).
+  SocketBuffers socket = 26;
 }
 
 message StreamRoute {
