@@ -733,6 +733,9 @@ message Site {
   // unrecognized_name alert (ssl_reject_handshake). On the listener's
   // default site this covers handshakes without SNI.
   bool reject_handshake = 17;
+  // Fields sent after the body of responses made before a route is chosen
+  // (add_trailer), as response_headers.
+  repeated HeaderValue response_trailers = 18;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
@@ -907,6 +910,11 @@ message Route {
   // Core settings of this route's requests, resolved by the control
   // plane. Unset: nginx's defaults.
   Http http = 21;
+  // Fields sent after the response body (add_trailer), resolved: the
+  // site's and parent routes' are already folded in. A response that has
+  // any to send for its status is chunked over HTTP/1.1, and the empty
+  // ones are left out; HTTP/1.0 clients get none.
+  repeated HeaderValue response_trailers = 22;
 }
 
 // Filters run on responses in nginx order: userid and charset on the head;
@@ -1542,6 +1550,10 @@ message ProxyAction {
   // hidden by default (proxy_hide_header and the like), also when the
   // response comes from the cache. Not for memcached actions.
   repeated string hide_headers = 25;
+  // The trailer fields of a chunked upstream response go on to the client
+  // (proxy_pass_trailers), except hidden ones. Unset: dropped. Only for
+  // proxy actions.
+  bool pass_trailers = 26;
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
