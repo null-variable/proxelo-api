@@ -1620,6 +1620,21 @@ message ProxyAction {
   // Buffer sizes of upstream connections (proxy_socket_rcvbuf,
   // proxy_socket_sndbuf).
   SocketBuffers socket = 27;
+  // Upstream 200 responses that arrive complete are saved to a file
+  // (proxy_store, fastcgi_store and the like). The upstream response is
+  // then read to its end also after the client went away. Not with a
+  // route cache. Only for proxy and gateway actions.
+  UpstreamStore store = 28;
+}
+
+message UpstreamStore {
+  // Template of the file path, expanded when the response head arrives.
+  // An empty expansion stores nothing. Missing directories are created.
+  // The file's modification time is the response's Last-Modified.
+  string path = 1;
+  // Permission bits of the file; directories created for it also get x
+  // where r is set (proxy_store_access). Zero: 0600.
+  uint32 access = 2;
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
