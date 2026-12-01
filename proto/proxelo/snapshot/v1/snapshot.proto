@@ -1955,6 +1955,11 @@ message Sticky {
     // The target is named by a template, e.g. a cookie the application
     // sets (nginx sticky route); its value is matched against Target.route.
     KIND_ROUTE = 2;
+    // The proxy learns sessions from the traffic (nginx sticky learn): an
+    // ID from create, such as a cookie the target sets, is remembered with
+    // the target that answered; a later request whose lookup value names a
+    // remembered session goes to that target.
+    KIND_LEARN = 3;
   }
   Kind kind = 1;
   // KIND_COOKIE: cookie name.
@@ -1971,6 +1976,21 @@ message Sticky {
   string same_site = 8;
   // KIND_ROUTE: templates tried in order; the first non-empty value wins.
   repeated string route = 9;
+  // KIND_LEARN: templates tried in order for the session ID a request
+  // carries; the first non-empty value is looked up.
+  repeated string lookup = 10;
+  // KIND_LEARN: templates tried in order, after the response, for a new
+  // session ID; the first non-empty value is stored. Without one, the
+  // lookup ID's session is refreshed.
+  repeated string create = 11;
+  // KIND_LEARN: a session unused this long is forgotten.
+  uint32 timeout_ms = 12;
+  // KIND_LEARN: learn when the response head arrives rather than after the
+  // whole response (nginx header).
+  bool learn_after_header = 13;
+  // KIND_LEARN: sessions kept at most; a new one past it replaces the one
+  // used longest ago.
+  uint32 max_sessions = 14;
 }
 
 message Target {

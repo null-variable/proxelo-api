@@ -1613,6 +1613,11 @@ const (
 	// The target is named by a template, e.g. a cookie the application
 	// sets (nginx sticky route); its value is matched against Target.route.
 	Sticky_KIND_ROUTE Sticky_Kind = 2
+	// The proxy learns sessions from the traffic (nginx sticky learn): an
+	// ID from create, such as a cookie the target sets, is remembered with
+	// the target that answered; a later request whose lookup value names a
+	// remembered session goes to that target.
+	Sticky_KIND_LEARN Sticky_Kind = 3
 )
 
 // Enum value maps for Sticky_Kind.
@@ -1621,11 +1626,13 @@ var (
 		0: "KIND_UNSPECIFIED",
 		1: "KIND_COOKIE",
 		2: "KIND_ROUTE",
+		3: "KIND_LEARN",
 	}
 	Sticky_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED": 0,
 		"KIND_COOKIE":      1,
 		"KIND_ROUTE":       2,
+		"KIND_LEARN":       3,
 	}
 )
 
@@ -10076,7 +10083,22 @@ type Sticky struct {
 	// KIND_COOKIE: SameSite attribute: "strict", "lax", "none" or empty.
 	SameSite string `protobuf:"bytes,8,opt,name=same_site,json=sameSite,proto3" json:"same_site,omitempty"`
 	// KIND_ROUTE: templates tried in order; the first non-empty value wins.
-	Route         []string `protobuf:"bytes,9,rep,name=route,proto3" json:"route,omitempty"`
+	Route []string `protobuf:"bytes,9,rep,name=route,proto3" json:"route,omitempty"`
+	// KIND_LEARN: templates tried in order for the session ID a request
+	// carries; the first non-empty value is looked up.
+	Lookup []string `protobuf:"bytes,10,rep,name=lookup,proto3" json:"lookup,omitempty"`
+	// KIND_LEARN: templates tried in order, after the response, for a new
+	// session ID; the first non-empty value is stored. Without one, the
+	// lookup ID's session is refreshed.
+	Create []string `protobuf:"bytes,11,rep,name=create,proto3" json:"create,omitempty"`
+	// KIND_LEARN: a session unused this long is forgotten.
+	TimeoutMs uint32 `protobuf:"varint,12,opt,name=timeout_ms,json=timeoutMs,proto3" json:"timeout_ms,omitempty"`
+	// KIND_LEARN: learn when the response head arrives rather than after the
+	// whole response (nginx header).
+	LearnAfterHeader bool `protobuf:"varint,13,opt,name=learn_after_header,json=learnAfterHeader,proto3" json:"learn_after_header,omitempty"`
+	// KIND_LEARN: sessions kept at most; a new one past it replaces the one
+	// used longest ago.
+	MaxSessions   uint32 `protobuf:"varint,14,opt,name=max_sessions,json=maxSessions,proto3" json:"max_sessions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10172,6 +10194,41 @@ func (x *Sticky) GetRoute() []string {
 		return x.Route
 	}
 	return nil
+}
+
+func (x *Sticky) GetLookup() []string {
+	if x != nil {
+		return x.Lookup
+	}
+	return nil
+}
+
+func (x *Sticky) GetCreate() []string {
+	if x != nil {
+		return x.Create
+	}
+	return nil
+}
+
+func (x *Sticky) GetTimeoutMs() uint32 {
+	if x != nil {
+		return x.TimeoutMs
+	}
+	return 0
+}
+
+func (x *Sticky) GetLearnAfterHeader() bool {
+	if x != nil {
+		return x.LearnAfterHeader
+	}
+	return false
+}
+
+func (x *Sticky) GetMaxSessions() uint32 {
+	if x != nil {
+		return x.MaxSessions
+	}
+	return 0
 }
 
 type Target struct {
@@ -11173,7 +11230,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\bKIND_TCP\x10\x02\"1\n" +
 	"\vStatusRange\x12\x12\n" +
 	"\x04from\x18\x01 \x01(\rR\x04from\x12\x0e\n" +
-	"\x02to\x18\x02 \x01(\rR\x02to\"\xc5\x02\n" +
+	"\x02to\x18\x02 \x01(\rR\x02to\"\xf5\x03\n" +
 	"\x06Sticky\x124\n" +
 	"\x04kind\x18\x01 \x01(\x0e2 .proxelo.snapshot.v1.Sticky.KindR\x04kind\x12\x16\n" +
 	"\x06cookie\x18\x02 \x01(\tR\x06cookie\x12\x1a\n" +
@@ -11183,12 +11240,21 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\thttp_only\x18\x06 \x01(\bR\bhttpOnly\x12\x16\n" +
 	"\x06secure\x18\a \x01(\bR\x06secure\x12\x1b\n" +
 	"\tsame_site\x18\b \x01(\tR\bsameSite\x12\x14\n" +
-	"\x05route\x18\t \x03(\tR\x05route\"=\n" +
+	"\x05route\x18\t \x03(\tR\x05route\x12\x16\n" +
+	"\x06lookup\x18\n" +
+	" \x03(\tR\x06lookup\x12\x16\n" +
+	"\x06create\x18\v \x03(\tR\x06create\x12\x1d\n" +
+	"\n" +
+	"timeout_ms\x18\f \x01(\rR\ttimeoutMs\x12,\n" +
+	"\x12learn_after_header\x18\r \x01(\bR\x10learnAfterHeader\x12!\n" +
+	"\fmax_sessions\x18\x0e \x01(\rR\vmaxSessions\"M\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vKIND_COOKIE\x10\x01\x12\x0e\n" +
 	"\n" +
-	"KIND_ROUTE\x10\x02\"\x87\x02\n" +
+	"KIND_ROUTE\x10\x02\x12\x0e\n" +
+	"\n" +
+	"KIND_LEARN\x10\x03\"\x87\x02\n" +
 	"\x06Target\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x16\n" +
 	"\x06weight\x18\x02 \x01(\rR\x06weight\x12\x16\n" +
