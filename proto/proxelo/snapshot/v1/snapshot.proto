@@ -814,6 +814,9 @@ message Site {
   // max_body_size, and $request_body holds it from then on
   // (client_body_early_read).
   repeated string body_early_read = 19;
+  // What the site's requests that end outside any route do afterwards
+  // (post_action). Unset: nothing.
+  PostAction post_action = 20;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
@@ -993,6 +996,25 @@ message Route {
   // any to send for its status is chunked over HTTP/1.1, and the empty
   // ones are left out; HTTP/1.0 clients get none.
   repeated HeaderValue response_trailers = 22;
+  // Once the response is done, the request is served again for another
+  // URI or a named route with its answer dropped (nginx post_action).
+  // Unset: nothing.
+  PostAction post_action = 23;
+}
+
+// PostAction is nginx post_action: after the response, even one the client
+// left, the request is made again with its method and headers, and the
+// answer is read and dropped. A request body goes along when it was read
+// and kept in memory. The repeat has no access log nor post action of its
+// own. Not after a closed connection (return 444).
+message PostAction {
+  oneof target {
+    // A path; the arguments are dropped.
+    string uri = 1;
+    // Index into Site.named_routes, which sees the request's URI and
+    // arguments.
+    uint32 named = 2;
+  }
 }
 
 // Filters run on responses in nginx order: userid and charset on the head;
