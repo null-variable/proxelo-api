@@ -308,8 +308,12 @@ message LookupGeo {
 }
 
 message LookupGeoEntry {
+  // A CIDR or address; with ranges, "start-end" IPv4 addresses.
   string cidr = 1;
   string value = 2;
+  // nginx geo delete: removes the network, or with ranges the range, an
+  // earlier entry added; entries apply in order.
+  bool delete = 3;
 }
 
 // LookupSplit is nginx split_clients: the source's MurmurHash2 picks a part

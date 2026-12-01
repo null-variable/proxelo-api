@@ -3003,9 +3003,13 @@ func (x *LookupGeo) GetProxyRecursive() bool {
 }
 
 type LookupGeoEntry struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Cidr          string                 `protobuf:"bytes,1,opt,name=cidr,proto3" json:"cidr,omitempty"`
-	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A CIDR or address; with ranges, "start-end" IPv4 addresses.
+	Cidr  string `protobuf:"bytes,1,opt,name=cidr,proto3" json:"cidr,omitempty"`
+	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// nginx geo delete: removes the network, or with ranges the range, an
+	// earlier entry added; entries apply in order.
+	Delete        bool `protobuf:"varint,3,opt,name=delete,proto3" json:"delete,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3052,6 +3056,13 @@ func (x *LookupGeoEntry) GetValue() string {
 		return x.Value
 	}
 	return ""
+}
+
+func (x *LookupGeoEntry) GetDelete() bool {
+	if x != nil {
+		return x.Delete
+	}
+	return false
 }
 
 // LookupSplit is nginx split_clients: the source's MurmurHash2 picks a part
@@ -10391,10 +10402,11 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\adefault\x18\x02 \x01(\tR\adefault\x12\x16\n" +
 	"\x06ranges\x18\x03 \x01(\bR\x06ranges\x12\x18\n" +
 	"\aproxies\x18\x04 \x03(\tR\aproxies\x12'\n" +
-	"\x0fproxy_recursive\x18\x05 \x01(\bR\x0eproxyRecursive\":\n" +
+	"\x0fproxy_recursive\x18\x05 \x01(\bR\x0eproxyRecursive\"R\n" +
 	"\x0eLookupGeoEntry\x12\x12\n" +
 	"\x04cidr\x18\x01 \x01(\tR\x04cidr\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"I\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +
+	"\x06delete\x18\x03 \x01(\bR\x06delete\"I\n" +
 	"\vLookupSplit\x12:\n" +
 	"\x05parts\x18\x01 \x03(\v2$.proxelo.snapshot.v1.LookupSplitPartR\x05parts\"J\n" +
 	"\x0fLookupSplitPart\x12!\n" +
