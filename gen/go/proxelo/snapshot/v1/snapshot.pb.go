@@ -2923,11 +2923,18 @@ func (x *LookupMapEntry) GetValue() string {
 // by longest prefix. A source that is not an address matches
 // 255.255.255.255.
 type LookupGeo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Entries       []*LookupGeoEntry      `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
-	Default       string                 `protobuf:"bytes,2,opt,name=default,proto3" json:"default,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Entries []*LookupGeoEntry      `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	Default string                 `protobuf:"bytes,2,opt,name=default,proto3" json:"default,omitempty"`
+	// nginx geo ranges: the entries are IPv4 only, and an IPv6 address that
+	// is not IPv4-mapped looks up as 255.255.255.255.
+	Ranges bool `protobuf:"varint,3,opt,name=ranges,proto3" json:"ranges,omitempty"`
+	// nginx geo proxy: from these CIDRs the address is the one
+	// X-Forwarded-For reports, the last unless proxy_recursive.
+	Proxies        []string `protobuf:"bytes,4,rep,name=proxies,proto3" json:"proxies,omitempty"`
+	ProxyRecursive bool     `protobuf:"varint,5,opt,name=proxy_recursive,json=proxyRecursive,proto3" json:"proxy_recursive,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *LookupGeo) Reset() {
@@ -2972,6 +2979,27 @@ func (x *LookupGeo) GetDefault() string {
 		return x.Default
 	}
 	return ""
+}
+
+func (x *LookupGeo) GetRanges() bool {
+	if x != nil {
+		return x.Ranges
+	}
+	return false
+}
+
+func (x *LookupGeo) GetProxies() []string {
+	if x != nil {
+		return x.Proxies
+	}
+	return nil
+}
+
+func (x *LookupGeo) GetProxyRecursive() bool {
+	if x != nil {
+		return x.ProxyRecursive
+	}
+	return false
 }
 
 type LookupGeoEntry struct {
@@ -10357,10 +10385,13 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"KIND_EXACT\x10\x01\x12\x0e\n" +
 	"\n" +
 	"KIND_REGEX\x10\x02\x12\x11\n" +
-	"\rKIND_REGEX_CI\x10\x03\"d\n" +
+	"\rKIND_REGEX_CI\x10\x03\"\xbf\x01\n" +
 	"\tLookupGeo\x12=\n" +
 	"\aentries\x18\x01 \x03(\v2#.proxelo.snapshot.v1.LookupGeoEntryR\aentries\x12\x18\n" +
-	"\adefault\x18\x02 \x01(\tR\adefault\":\n" +
+	"\adefault\x18\x02 \x01(\tR\adefault\x12\x16\n" +
+	"\x06ranges\x18\x03 \x01(\bR\x06ranges\x12\x18\n" +
+	"\aproxies\x18\x04 \x03(\tR\aproxies\x12'\n" +
+	"\x0fproxy_recursive\x18\x05 \x01(\bR\x0eproxyRecursive\":\n" +
 	"\x0eLookupGeoEntry\x12\x12\n" +
 	"\x04cidr\x18\x01 \x01(\tR\x04cidr\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\"I\n" +
