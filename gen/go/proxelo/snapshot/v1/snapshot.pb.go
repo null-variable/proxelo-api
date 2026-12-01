@@ -4007,7 +4007,12 @@ type Http struct {
 	// temporary file, whose path is $request_body_file, and send it from
 	// there (client_body_in_file_only). Unset: the body is kept in memory up
 	// to 16 KiB and in an unnamed file beyond.
-	BodyInFile    BodyInFile `protobuf:"varint,32,opt,name=body_in_file,json=bodyInFile,proto3,enum=proxelo.snapshot.v1.BodyInFile" json:"body_in_file,omitempty"`
+	BodyInFile BodyInFile `protobuf:"varint,32,opt,name=body_in_file,json=bodyInFile,proto3,enum=proxelo.snapshot.v1.BodyInFile" json:"body_in_file,omitempty"`
+	// Templates; when any expands to neither empty nor "0", a 103 Early
+	// Hints from a proxy action's upstream goes on to the client, less the
+	// hidden headers (early_hints). Unset: 103 responses are dropped. Only
+	// for the main request of an HTTP/1.1, HTTP/2 or HTTP/3 client.
+	EarlyHints    []string `protobuf:"bytes,33,rep,name=early_hints,json=earlyHints,proto3" json:"early_hints,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4264,6 +4269,13 @@ func (x *Http) GetBodyInFile() BodyInFile {
 		return x.BodyInFile
 	}
 	return BodyInFile_BODY_IN_FILE_UNSPECIFIED
+}
+
+func (x *Http) GetEarlyHints() []string {
+	if x != nil {
+		return x.EarlyHints
+	}
+	return nil
 }
 
 // SocketBuffers sets SO_RCVBUF and SO_SNDBUF on a connection; zero leaves
@@ -10171,7 +10183,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"timeout_ms\x18\x04 \x01(\rR\ttimeoutMs\x12 \n" +
 	"\vunderscores\x18\x05 \x01(\bR\vunderscores\x12!\n" +
 	"\fstrict_names\x18\x06 \x01(\bR\vstrictNames\x12!\n" +
-	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\"\xaa\r\n" +
+	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\"\xcb\r\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
@@ -10209,7 +10221,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"secureLink\x12!\n" +
 	"\fmsie_refresh\x18\x1f \x01(\bR\vmsieRefresh\x12A\n" +
 	"\fbody_in_file\x18  \x01(\x0e2\x1f.proxelo.snapshot.v1.BodyInFileR\n" +
-	"bodyInFile\x1a8\n" +
+	"bodyInFile\x12\x1f\n" +
+	"\vearly_hints\x18! \x03(\tR\n" +
+	"earlyHints\x1a8\n" +
 	"\n" +
 	"TypesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +

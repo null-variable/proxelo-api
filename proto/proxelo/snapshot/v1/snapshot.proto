@@ -583,6 +583,11 @@ message Http {
   // there (client_body_in_file_only). Unset: the body is kept in memory up
   // to 16 KiB and in an unnamed file beyond.
   BodyInFile body_in_file = 32;
+  // Templates; when any expands to neither empty nor "0", a 103 Early
+  // Hints from a proxy action's upstream goes on to the client, less the
+  // hidden headers (early_hints). Unset: 103 responses are dropped. Only
+  // for the main request of an HTTP/1.1, HTTP/2 or HTTP/3 client.
+  repeated string early_hints = 33;
 }
 
 enum BodyInFile {
