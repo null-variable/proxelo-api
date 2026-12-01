@@ -562,6 +562,29 @@ message Http {
   // Which Referer values make $invalid_referer empty (valid_referers).
   // Unset: every request is valid.
   Referers valid_referers = 28;
+  // Symbolic links in the paths of files served (disable_symlinks). Unset:
+  // followed.
+  DisableSymlinks disable_symlinks = 29;
+}
+
+// DisableSymlinks is nginx disable_symlinks: how the static handlers, index,
+// try_files and the file tests of if open a path. A refused link answers
+// 403 (or fails the test).
+message DisableSymlinks {
+  enum Mode {
+    // Links are followed.
+    MODE_UNSPECIFIED = 0;
+    // Any link in the path is refused (on).
+    MODE_ON = 1;
+    // A link is refused unless it and its target have the same owner
+    // (if_not_owner).
+    MODE_IF_NOT_OWNER = 2;
+  }
+  Mode mode = 1;
+  // Template of the leading part of the path that is not checked (from=),
+  // such as $document_root. It applies when the path starts with it at a
+  // component boundary; the path equal to it is not checked at all.
+  string from = 2;
 }
 
 // Referers is nginx valid_referers. A Referer that is not http:// or
