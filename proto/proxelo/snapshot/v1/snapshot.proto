@@ -466,7 +466,7 @@ message RequestHead {
   // Head size at most; a longer request line gets 414, longer headers
   // 400. Zero: 32k (large_client_header_buffers 4 8k).
   uint32 max_size = 2;
-  // Header lines at most, 400 beyond; the codec caps it at 100. Zero: 100.
+  // Header lines at most, 400 beyond. Zero: 1000.
   uint32 max_headers = 3;
   // Reading the head, between two reads. Zero: 60 s.
   uint32 timeout_ms = 4;
@@ -479,6 +479,10 @@ message RequestHead {
   bool strict_names = 6;
   // Adjacent slashes in the path stay as sent (merge_slashes off).
   bool keep_slashes = 7;
+  // One line with its ending at most, as nginx fits each in one large
+  // buffer: a longer request line gets 414, a longer header line 400.
+  // Zero: 8k (large_client_header_buffers 4 8k).
+  uint32 line_size = 8;
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -1338,6 +1342,9 @@ message Compression {
   bool http10 = 11;
   // PCRE2 pattern; requests whose User-Agent matches are not encoded.
   string disable = 12;
+  // Requests from MSIE 4 to 6 before SP2 are not encoded (gzip_disable
+  // msie6), told from the User-Agent as nginx does.
+  bool disable_msie6 = 13;
 }
 
 // Bandwidth throttles the response body of one request (nginx limit_rate and

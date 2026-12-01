@@ -3868,7 +3868,7 @@ type RequestHead struct {
 	// Head size at most; a longer request line gets 414, longer headers
 	// 400. Zero: 32k (large_client_header_buffers 4 8k).
 	MaxSize uint32 `protobuf:"varint,2,opt,name=max_size,json=maxSize,proto3" json:"max_size,omitempty"`
-	// Header lines at most, 400 beyond; the codec caps it at 100. Zero: 100.
+	// Header lines at most, 400 beyond. Zero: 1000.
 	MaxHeaders uint32 `protobuf:"varint,3,opt,name=max_headers,json=maxHeaders,proto3" json:"max_headers,omitempty"`
 	// Reading the head, between two reads. Zero: 60 s.
 	TimeoutMs uint32 `protobuf:"varint,4,opt,name=timeout_ms,json=timeoutMs,proto3" json:"timeout_ms,omitempty"`
@@ -3880,7 +3880,11 @@ type RequestHead struct {
 	// (ignore_invalid_headers off).
 	StrictNames bool `protobuf:"varint,6,opt,name=strict_names,json=strictNames,proto3" json:"strict_names,omitempty"`
 	// Adjacent slashes in the path stay as sent (merge_slashes off).
-	KeepSlashes   bool `protobuf:"varint,7,opt,name=keep_slashes,json=keepSlashes,proto3" json:"keep_slashes,omitempty"`
+	KeepSlashes bool `protobuf:"varint,7,opt,name=keep_slashes,json=keepSlashes,proto3" json:"keep_slashes,omitempty"`
+	// One line with its ending at most, as nginx fits each in one large
+	// buffer: a longer request line gets 414, a longer header line 400.
+	// Zero: 8k (large_client_header_buffers 4 8k).
+	LineSize      uint32 `protobuf:"varint,8,opt,name=line_size,json=lineSize,proto3" json:"line_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3962,6 +3966,13 @@ func (x *RequestHead) GetKeepSlashes() bool {
 		return x.KeepSlashes
 	}
 	return false
+}
+
+func (x *RequestHead) GetLineSize() uint32 {
+	if x != nil {
+		return x.LineSize
+	}
+	return 0
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -7388,7 +7399,10 @@ type Compression struct {
 	// Also encode HTTP/1.0 responses (gzip_http_version 1.0).
 	Http10 bool `protobuf:"varint,11,opt,name=http10,proto3" json:"http10,omitempty"`
 	// PCRE2 pattern; requests whose User-Agent matches are not encoded.
-	Disable       string `protobuf:"bytes,12,opt,name=disable,proto3" json:"disable,omitempty"`
+	Disable string `protobuf:"bytes,12,opt,name=disable,proto3" json:"disable,omitempty"`
+	// Requests from MSIE 4 to 6 before SP2 are not encoded (gzip_disable
+	// msie6), told from the User-Agent as nginx does.
+	DisableMsie6  bool `protobuf:"varint,13,opt,name=disable_msie6,json=disableMsie6,proto3" json:"disable_msie6,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7505,6 +7519,13 @@ func (x *Compression) GetDisable() string {
 		return x.Disable
 	}
 	return ""
+}
+
+func (x *Compression) GetDisableMsie6() bool {
+	if x != nil {
+		return x.DisableMsie6
+	}
+	return false
 }
 
 // Bandwidth throttles the response body of one request (nginx limit_rate and
@@ -10410,7 +10431,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\xf1\x01\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\x8e\x02\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -10421,7 +10442,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"timeout_ms\x18\x04 \x01(\rR\ttimeoutMs\x12 \n" +
 	"\vunderscores\x18\x05 \x01(\bR\vunderscores\x12!\n" +
 	"\fstrict_names\x18\x06 \x01(\bR\vstrictNames\x12!\n" +
-	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\"\xcb\r\n" +
+	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\x12\x1b\n" +
+	"\tline_size\x18\b \x01(\rR\blineSize\"\xcb\r\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
@@ -10758,7 +10780,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x11session_timeout_s\x18\a \x01(\rR\x0fsessionTimeoutS\x12\x1d\n" +
 	"\n" +
 	"logout_uri\x18\b \x01(\tR\tlogoutUri\x12&\n" +
-	"\x0fpost_logout_uri\x18\t \x01(\tR\rpostLogoutUri\"\xdb\x06\n" +
+	"\x0fpost_logout_uri\x18\t \x01(\tR\rpostLogoutUri\"\x80\a\n" +
 	"\vCompression\x12G\n" +
 	"\tencodings\x18\x01 \x03(\x0e2).proxelo.snapshot.v1.Compression.EncodingR\tencodings\x12\x14\n" +
 	"\x05types\x18\x02 \x03(\tR\x05types\x12\x1d\n" +
@@ -10775,7 +10797,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06gunzip\x18\n" +
 	" \x01(\bR\x06gunzip\x12\x16\n" +
 	"\x06http10\x18\v \x01(\bR\x06http10\x12\x18\n" +
-	"\adisable\x18\f \x01(\tR\adisable\"_\n" +
+	"\adisable\x18\f \x01(\tR\adisable\x12#\n" +
+	"\rdisable_msie6\x18\r \x01(\bR\fdisableMsie6\"_\n" +
 	"\bEncoding\x12\x18\n" +
 	"\x14ENCODING_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rENCODING_GZIP\x10\x01\x12\x13\n" +
