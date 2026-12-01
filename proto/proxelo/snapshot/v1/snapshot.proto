@@ -236,6 +236,9 @@ message Stream {
   // Trusted proxies, as CIDRs or addresses, whose PROXY protocol source
   // replaces the client address (nginx stream set_real_ip_from).
   repeated string real_ip_from = 24;
+  // Buffer sizes of upstream connections (proxy_socket_rcvbuf,
+  // proxy_socket_sndbuf).
+  SocketBuffers upstream_socket = 25;
 }
 
 message StreamRoute {
@@ -435,6 +438,8 @@ message Listener {
   // Streams an HTTP/2 connection may have open at once
   // (http2_max_concurrent_streams). Zero: 128.
   uint32 http2_max_concurrent_streams = 13;
+  // Buffer sizes of accepted connections (listen rcvbuf=, sndbuf=).
+  SocketBuffers socket = 14;
 }
 
 // SoKeepalive is SO_KEEPALIVE with optional TCP_KEEPIDLE, TCP_KEEPINTVL and
@@ -571,6 +576,18 @@ message Http {
   // A 301 or 302 to an MSIE client is a 200 page with a Refresh meta tag
   // (msie_refresh).
   bool msie_refresh = 31;
+  // SO_SNDLOWAT on client connections where the system has it (send_lowat).
+  // Zero: unset.
+  uint32 send_lowat = 32;
+}
+
+// SocketBuffers sets socket options on a connection; zero leaves the system
+// default. Where the system has no SO_SNDLOWAT for TCP (Linux), send_lowat
+// is ignored, as in nginx.
+message SocketBuffers {
+  uint32 rcvbuf = 1;
+  uint32 sndbuf = 2;
+  uint32 send_lowat = 3;
 }
 
 // SecureLink is nginx secure_link. With secret, $secure_link is the part of
@@ -1603,6 +1620,9 @@ message ProxyAction {
   // (proxy_pass_trailers), except hidden ones. Unset: dropped. Only for
   // proxy actions.
   bool pass_trailers = 26;
+  // Buffer sizes and send low-water mark of upstream connections
+  // (proxy_socket_rcvbuf, proxy_socket_sndbuf, proxy_send_lowat).
+  SocketBuffers socket = 27;
 }
 
 // HeaderRewrite replaces a header value that matches pattern; a Set-Cookie
