@@ -395,6 +395,17 @@ message AccessLog {
   // Template; a request it expands to "" or "0" for is not logged
   // (access_log if=). Empty: every request.
   string condition = 5;
+  // Lines collect in a buffer of this many bytes per file, written when the
+  // next line does not fit, when flush_ms passed since the first line in
+  // it, and on reopen and exit (access_log buffer=). Zero: each line is
+  // written as its request finishes.
+  uint32 buffer_size = 6;
+  // Milliseconds a buffered line waits at most (access_log flush=). Zero:
+  // until the buffer is full.
+  uint32 flush_ms = 7;
+  // Each write is one gzip member at this level, 1 to 9 (access_log gzip).
+  // Zero: uncompressed.
+  uint32 gzip_level = 8;
 }
 
 // HeaderOps changes a header list: remove first, then set, then add.

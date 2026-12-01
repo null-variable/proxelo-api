@@ -3456,7 +3456,18 @@ type AccessLog struct {
 	EscapeNone bool `protobuf:"varint,4,opt,name=escape_none,json=escapeNone,proto3" json:"escape_none,omitempty"`
 	// Template; a request it expands to "" or "0" for is not logged
 	// (access_log if=). Empty: every request.
-	Condition     string `protobuf:"bytes,5,opt,name=condition,proto3" json:"condition,omitempty"`
+	Condition string `protobuf:"bytes,5,opt,name=condition,proto3" json:"condition,omitempty"`
+	// Lines collect in a buffer of this many bytes per file, written when the
+	// next line does not fit, when flush_ms passed since the first line in
+	// it, and on reopen and exit (access_log buffer=). Zero: each line is
+	// written as its request finishes.
+	BufferSize uint32 `protobuf:"varint,6,opt,name=buffer_size,json=bufferSize,proto3" json:"buffer_size,omitempty"`
+	// Milliseconds a buffered line waits at most (access_log flush=). Zero:
+	// until the buffer is full.
+	FlushMs uint32 `protobuf:"varint,7,opt,name=flush_ms,json=flushMs,proto3" json:"flush_ms,omitempty"`
+	// Each write is one gzip member at this level, 1 to 9 (access_log gzip).
+	// Zero: uncompressed.
+	GzipLevel     uint32 `protobuf:"varint,8,opt,name=gzip_level,json=gzipLevel,proto3" json:"gzip_level,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3524,6 +3535,27 @@ func (x *AccessLog) GetCondition() string {
 		return x.Condition
 	}
 	return ""
+}
+
+func (x *AccessLog) GetBufferSize() uint32 {
+	if x != nil {
+		return x.BufferSize
+	}
+	return 0
+}
+
+func (x *AccessLog) GetFlushMs() uint32 {
+	if x != nil {
+		return x.FlushMs
+	}
+	return 0
+}
+
+func (x *AccessLog) GetGzipLevel() uint32 {
+	if x != nil {
+		return x.GzipLevel
+	}
+	return 0
 }
 
 // HeaderOps changes a header list: remove first, then set, then add.
@@ -10455,7 +10487,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tchain_pem\x18\x02 \x01(\tR\bchainPem\x12\x17\n" +
 	"\akey_pem\x18\x03 \x01(\tR\x06keyPem\x12#\n" +
-	"\rocsp_response\x18\x04 \x01(\fR\focspResponse\"\x97\x01\n" +
+	"\rocsp_response\x18\x04 \x01(\fR\focspResponse\"\xf2\x01\n" +
 	"\tAccessLog\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06format\x18\x02 \x01(\tR\x06format\x12\x1f\n" +
@@ -10463,7 +10495,12 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"escapeJson\x12\x1f\n" +
 	"\vescape_none\x18\x04 \x01(\bR\n" +
 	"escapeNone\x12\x1c\n" +
-	"\tcondition\x18\x05 \x01(\tR\tcondition\"\x8b\x01\n" +
+	"\tcondition\x18\x05 \x01(\tR\tcondition\x12\x1f\n" +
+	"\vbuffer_size\x18\x06 \x01(\rR\n" +
+	"bufferSize\x12\x19\n" +
+	"\bflush_ms\x18\a \x01(\rR\aflushMs\x12\x1d\n" +
+	"\n" +
+	"gzip_level\x18\b \x01(\rR\tgzipLevel\"\x8b\x01\n" +
 	"\tHeaderOps\x122\n" +
 	"\x03set\x18\x01 \x03(\v2 .proxelo.snapshot.v1.HeaderValueR\x03set\x122\n" +
 	"\x03add\x18\x02 \x03(\v2 .proxelo.snapshot.v1.HeaderValueR\x03add\x12\x16\n" +
