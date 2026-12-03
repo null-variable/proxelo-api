@@ -377,6 +377,9 @@ message Certificate {
   // DER OCSP response stapled when the client asks for status
   // (ssl_stapling with ssl_stapling_file). Empty: none.
   bytes ocsp_response = 4;
+  // Passphrases tried in order when key_pem is encrypted
+  // (ssl_password_file). Empty: the key is not encrypted.
+  repeated string key_passwords = 5;
 }
 
 // AccessLog is one nginx access_log with its log_format.
@@ -760,6 +763,15 @@ message ListenerTls {
   // files: the first encrypts, all decrypt. Empty: OpenSSL's random key,
   // new with each snapshot, as nginx's is with each reload.
   repeated bytes session_ticket_keys = 13;
+  // OpenSSL configuration commands applied in order after the other
+  // settings (ssl_conf_command).
+  repeated ConfCommand conf_commands = 14;
+}
+
+// One OpenSSL SSL_CONF_cmd name and value, as nginx ssl_conf_command.
+message ConfCommand {
+  string name = 1;
+  string value = 2;
 }
 
 // ClientAuth requests a client certificate and checks it against ca. Like
@@ -1907,6 +1919,12 @@ message UpstreamTls {
   // Do a full handshake on every connection (proxy_ssl_session_reuse off).
   // Otherwise each target's last session is resumed.
   bool no_session_reuse = 12;
+  // Protocols offered by ALPN, in order (stream proxy_ssl_alpn). Empty:
+  // none, or h2 alone for gRPC.
+  repeated string alpn = 13;
+  // OpenSSL configuration commands applied in order after the other
+  // settings (proxy_ssl_conf_command).
+  repeated ConfCommand conf_commands = 14;
 }
 
 // Active health checks run by every node against every target. A target
