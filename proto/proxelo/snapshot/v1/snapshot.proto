@@ -268,6 +268,18 @@ message Stream {
   // snapshot, to hand the connection to instead of proxying (pass). The
   // listener takes it as if it had accepted it.
   string pass = 34;
+  // See Listener.fast_open, deferred and multipath (nginx listen fastopen=,
+  // deferred, multipath); TCP only.
+  uint32 fast_open = 35;
+  bool deferred = 36;
+  bool multipath = 37;
+  // With tls: the protocols the server accepts by ALPN, in its order of
+  // preference; a client offering none of them fails the handshake (stream
+  // ssl_alpn). Empty: ALPN is not answered.
+  repeated string alpn = 38;
+  // With tls: every handshake fails with an unrecognized_name alert, so no
+  // certificate is needed (stream ssl_reject_handshake).
+  bool reject_handshake = 39;
 }
 
 message StreamRoute {
@@ -494,6 +506,14 @@ message Listener {
   uint32 http2_max_concurrent_streams = 13;
   // Buffer sizes of accepted connections (listen rcvbuf=, sndbuf=).
   SocketBuffers socket = 14;
+  // TCP Fast Open queue length (nginx listen fastopen=); 0: off. On macOS
+  // any non-zero value turns it on.
+  uint32 fast_open = 15;
+  // Linux: accept only once the client has sent data (nginx listen
+  // deferred, TCP_DEFER_ACCEPT); ignored elsewhere.
+  bool deferred = 16;
+  // Linux: listen with Multipath TCP (nginx listen multipath).
+  bool multipath = 17;
 }
 
 // SoKeepalive is SO_KEEPALIVE with optional TCP_KEEPIDLE, TCP_KEEPINTVL and
@@ -1519,6 +1539,9 @@ message GatewayAction {
   // contains one of these strings failed with an invalid response head
   // (fastcgi_catch_stderr).
   repeated string catch_stderr = 8;
+  // uwsgi only: bytes sent after the parameters, before the body
+  // (uwsgi_string).
+  string uwsgi_string = 9;
 }
 
 message GatewayParam {

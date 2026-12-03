@@ -2435,9 +2435,21 @@ type Stream struct {
 	// Template of an address of a TCP stream or HTTP listener of this
 	// snapshot, to hand the connection to instead of proxying (pass). The
 	// listener takes it as if it had accepted it.
-	Pass          string `protobuf:"bytes,34,opt,name=pass,proto3" json:"pass,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Pass string `protobuf:"bytes,34,opt,name=pass,proto3" json:"pass,omitempty"`
+	// See Listener.fast_open, deferred and multipath (nginx listen fastopen=,
+	// deferred, multipath); TCP only.
+	FastOpen  uint32 `protobuf:"varint,35,opt,name=fast_open,json=fastOpen,proto3" json:"fast_open,omitempty"`
+	Deferred  bool   `protobuf:"varint,36,opt,name=deferred,proto3" json:"deferred,omitempty"`
+	Multipath bool   `protobuf:"varint,37,opt,name=multipath,proto3" json:"multipath,omitempty"`
+	// With tls: the protocols the server accepts by ALPN, in its order of
+	// preference; a client offering none of them fails the handshake (stream
+	// ssl_alpn). Empty: ALPN is not answered.
+	Alpn []string `protobuf:"bytes,38,rep,name=alpn,proto3" json:"alpn,omitempty"`
+	// With tls: every handshake fails with an unrecognized_name alert, so no
+	// certificate is needed (stream ssl_reject_handshake).
+	RejectHandshake bool `protobuf:"varint,39,opt,name=reject_handshake,json=rejectHandshake,proto3" json:"reject_handshake,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Stream) Reset() {
@@ -2706,6 +2718,41 @@ func (x *Stream) GetPass() string {
 		return x.Pass
 	}
 	return ""
+}
+
+func (x *Stream) GetFastOpen() uint32 {
+	if x != nil {
+		return x.FastOpen
+	}
+	return 0
+}
+
+func (x *Stream) GetDeferred() bool {
+	if x != nil {
+		return x.Deferred
+	}
+	return false
+}
+
+func (x *Stream) GetMultipath() bool {
+	if x != nil {
+		return x.Multipath
+	}
+	return false
+}
+
+func (x *Stream) GetAlpn() []string {
+	if x != nil {
+		return x.Alpn
+	}
+	return nil
+}
+
+func (x *Stream) GetRejectHandshake() bool {
+	if x != nil {
+		return x.RejectHandshake
+	}
+	return false
 }
 
 type StreamRoute struct {
@@ -3822,7 +3869,15 @@ type Listener struct {
 	// (http2_max_concurrent_streams). Zero: 128.
 	Http2MaxConcurrentStreams uint32 `protobuf:"varint,13,opt,name=http2_max_concurrent_streams,json=http2MaxConcurrentStreams,proto3" json:"http2_max_concurrent_streams,omitempty"`
 	// Buffer sizes of accepted connections (listen rcvbuf=, sndbuf=).
-	Socket        *SocketBuffers `protobuf:"bytes,14,opt,name=socket,proto3" json:"socket,omitempty"`
+	Socket *SocketBuffers `protobuf:"bytes,14,opt,name=socket,proto3" json:"socket,omitempty"`
+	// TCP Fast Open queue length (nginx listen fastopen=); 0: off. On macOS
+	// any non-zero value turns it on.
+	FastOpen uint32 `protobuf:"varint,15,opt,name=fast_open,json=fastOpen,proto3" json:"fast_open,omitempty"`
+	// Linux: accept only once the client has sent data (nginx listen
+	// deferred, TCP_DEFER_ACCEPT); ignored elsewhere.
+	Deferred bool `protobuf:"varint,16,opt,name=deferred,proto3" json:"deferred,omitempty"`
+	// Linux: listen with Multipath TCP (nginx listen multipath).
+	Multipath     bool `protobuf:"varint,17,opt,name=multipath,proto3" json:"multipath,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3953,6 +4008,27 @@ func (x *Listener) GetSocket() *SocketBuffers {
 		return x.Socket
 	}
 	return nil
+}
+
+func (x *Listener) GetFastOpen() uint32 {
+	if x != nil {
+		return x.FastOpen
+	}
+	return 0
+}
+
+func (x *Listener) GetDeferred() bool {
+	if x != nil {
+		return x.Deferred
+	}
+	return false
+}
+
+func (x *Listener) GetMultipath() bool {
+	if x != nil {
+		return x.Multipath
+	}
+	return false
 }
 
 // SoKeepalive is SO_KEEPALIVE with optional TCP_KEEPIDLE, TCP_KEEPINTVL and
@@ -8231,7 +8307,10 @@ type GatewayAction struct {
 	// FastCGI only: an upstream whose stderr, before the response head ends,
 	// contains one of these strings failed with an invalid response head
 	// (fastcgi_catch_stderr).
-	CatchStderr   []string `protobuf:"bytes,8,rep,name=catch_stderr,json=catchStderr,proto3" json:"catch_stderr,omitempty"`
+	CatchStderr []string `protobuf:"bytes,8,rep,name=catch_stderr,json=catchStderr,proto3" json:"catch_stderr,omitempty"`
+	// uwsgi only: bytes sent after the parameters, before the body
+	// (uwsgi_string).
+	UwsgiString   string `protobuf:"bytes,9,opt,name=uwsgi_string,json=uwsgiString,proto3" json:"uwsgi_string,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8320,6 +8399,13 @@ func (x *GatewayAction) GetCatchStderr() []string {
 		return x.CatchStderr
 	}
 	return nil
+}
+
+func (x *GatewayAction) GetUwsgiString() string {
+	if x != nil {
+		return x.UwsgiString
+	}
+	return ""
 }
 
 type GatewayParam struct {
@@ -10620,8 +10706,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"CacheValid\x12\x1a\n" +
 	"\bstatuses\x18\x01 \x03(\rR\bstatuses\x12\x10\n" +
 	"\x03any\x18\x02 \x01(\bR\x03any\x12\x18\n" +
-	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xf2\n" +
-	"\n" +
+	"\aseconds\x18\x03 \x01(\rR\aseconds\"\x88\f\n" +
 	"\x06Stream\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x10\n" +
@@ -10667,7 +10752,12 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04sets\x18  \x03(\v2\x1f.proxelo.snapshot.v1.RewriteSetR\x04sets\x12$\n" +
 	"\vreturn_text\x18! \x01(\tH\x02R\n" +
 	"returnText\x88\x01\x01\x12\x12\n" +
-	"\x04pass\x18\" \x01(\tR\x04passB\r\n" +
+	"\x04pass\x18\" \x01(\tR\x04pass\x12\x1b\n" +
+	"\tfast_open\x18# \x01(\rR\bfastOpen\x12\x1a\n" +
+	"\bdeferred\x18$ \x01(\bR\bdeferred\x12\x1c\n" +
+	"\tmultipath\x18% \x01(\bR\tmultipath\x12\x12\n" +
+	"\x04alpn\x18& \x03(\tR\x04alpn\x12)\n" +
+	"\x10reject_handshake\x18' \x01(\bR\x0frejectHandshakeB\r\n" +
 	"\v_access_logB\f\n" +
 	"\n" +
 	"_responsesB\x0e\n" +
@@ -10755,7 +10845,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\vHeaderValue\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +
-	"\x06always\x18\x03 \x01(\bR\x06always\"\xc4\x04\n" +
+	"\x06always\x18\x03 \x01(\bR\x06always\"\x9b\x05\n" +
 	"\bListener\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x1d\n" +
 	"\n" +
@@ -10773,7 +10863,10 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\n" +
 	"dual_stack\x18\f \x01(\bR\tdualStack\x12?\n" +
 	"\x1chttp2_max_concurrent_streams\x18\r \x01(\rR\x19http2MaxConcurrentStreams\x12:\n" +
-	"\x06socket\x18\x0e \x01(\v2\".proxelo.snapshot.v1.SocketBuffersR\x06socketB\x0f\n" +
+	"\x06socket\x18\x0e \x01(\v2\".proxelo.snapshot.v1.SocketBuffersR\x06socket\x12\x1b\n" +
+	"\tfast_open\x18\x0f \x01(\rR\bfastOpen\x12\x1a\n" +
+	"\bdeferred\x18\x10 \x01(\bR\bdeferred\x12\x1c\n" +
+	"\tmultipath\x18\x11 \x01(\bR\tmultipathB\x0f\n" +
 	"\r_default_site\"i\n" +
 	"\vSoKeepalive\x12\x0e\n" +
 	"\x02on\x18\x01 \x01(\bR\x02on\x12\x15\n" +
@@ -11215,7 +11308,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tempty_gif\x18\b \x01(\v2#.proxelo.snapshot.v1.EmptyGifActionH\x00R\bemptyGifB\x06\n" +
 	"\x04kind\"\x12\n" +
 	"\x10StubStatusAction\"\x10\n" +
-	"\x0eEmptyGifAction\"\xe6\x03\n" +
+	"\x0eEmptyGifAction\"\x89\x04\n" +
 	"\rGatewayAction\x12G\n" +
 	"\bprotocol\x18\x01 \x01(\x0e2+.proxelo.snapshot.v1.GatewayAction.ProtocolR\bprotocol\x126\n" +
 	"\x05proxy\x18\x02 \x01(\v2 .proxelo.snapshot.v1.ProxyActionR\x05proxy\x129\n" +
@@ -11224,7 +11317,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\rdocument_root\x18\x05 \x01(\tR\fdocumentRoot\x12\x14\n" +
 	"\x05index\x18\x06 \x01(\tR\x05index\x12&\n" +
 	"\x0fsplit_path_info\x18\a \x01(\tR\rsplitPathInfo\x12!\n" +
-	"\fcatch_stderr\x18\b \x03(\tR\vcatchStderr\"a\n" +
+	"\fcatch_stderr\x18\b \x03(\tR\vcatchStderr\x12!\n" +
+	"\fuwsgi_string\x18\t \x01(\tR\vuwsgiString\"a\n" +
 	"\bProtocol\x12\x18\n" +
 	"\x14PROTOCOL_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10PROTOCOL_FASTCGI\x10\x01\x12\x12\n" +
