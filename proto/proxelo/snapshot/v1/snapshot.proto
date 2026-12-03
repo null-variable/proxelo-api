@@ -37,8 +37,9 @@ message Snapshot {
   // bytes are not part of the snapshot: the control plane sends them on
   // the distribution stream (WasmChunk) before a snapshot that needs them.
   repeated WasmModule wasm_modules = 13;
-  // Variables of nginx set (Rewrite.set), by name without "$". Templates
-  // may use them; one has no value until a set runs in the request.
+  // Variables of nginx set (Rewrite.set and Stream.sets), by name without
+  // "$". Templates may use them; one has no value until a set runs in the
+  // request or session.
   repeated string variables = 14;
 }
 
@@ -241,6 +242,32 @@ message Stream {
   SocketBuffers upstream_socket = 25;
   // Buffer sizes of accepted connections (listen rcvbuf=, sndbuf=).
   SocketBuffers socket = 26;
+  // Template of the local address of upstream connections, an IP address
+  // with an optional port (proxy_bind); an empty expansion or one that is
+  // not an address lets the system choose. Empty: the system chooses.
+  string bind = 27;
+  // Templates of bytes per second read from the client and from the
+  // upstream (proxy_upload_rate, proxy_download_rate), a size such as
+  // "10k". Empty or zero: no limit.
+  string upload_rate = 28;
+  string download_rate = 29;
+  // UDP: datagrams from the client that make a session (proxy_requests);
+  // with responses set, the session ends once each got its responses.
+  // Zero: one session per client address until the timeout.
+  uint32 requests = 30;
+  // TCP: a side's end of data is passed on to the other and the session
+  // ends when both sides ended (proxy_half_close). False: it ends when
+  // either does.
+  bool half_close = 31;
+  // Runs before the routes, in order (set).
+  repeated RewriteSet sets = 32;
+  // Sends the template's expansion to the client and closes instead of
+  // proxying (return). An empty expansion closes at once.
+  optional string return_text = 33;
+  // Template of an address of a TCP stream or HTTP listener of this
+  // snapshot, to hand the connection to instead of proxying (pass). The
+  // listener takes it as if it had accepted it.
+  string pass = 34;
 }
 
 message StreamRoute {
