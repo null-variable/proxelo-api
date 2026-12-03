@@ -4906,9 +4906,22 @@ type ListenerTls struct {
 	CertificateCompression bool `protobuf:"varint,15,opt,name=certificate_compression,json=certificateCompression,proto3" json:"certificate_compression,omitempty"`
 	// Fetch OCSP responses for certificates without ocsp_response and staple
 	// them (ssl_stapling on). Unset: no fetching.
-	Stapling      *Stapling `protobuf:"bytes,16,opt,name=stapling,proto3" json:"stapling,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Stapling *Stapling `protobuf:"bytes,16,opt,name=stapling,proto3" json:"stapling,omitempty"`
+	// TLS 1.3 0-RTT: requests a resuming client sends before the handshake
+	// ends are accepted, up to 16 KiB, and see $ssl_early_data "1"
+	// (ssl_early_data). HTTP listeners only.
+	EarlyData bool `protobuf:"varint,17,opt,name=early_data,json=earlyData,proto3" json:"early_data,omitempty"`
+	// PEM ECH private keys with their configurations; the first one's are
+	// sent as retry configurations (ssl_ech_file). Ignored, with a warning,
+	// when OpenSSL has no ECH.
+	EchKeys []string `protobuf:"bytes,18,rep,name=ech_keys,json=echKeys,proto3" json:"ech_keys,omitempty"`
+	// Sessions resumable by ID are kept in the cache with this name, shared
+	// by every listener and stream naming it and kept across snapshots;
+	// session_cache_size is its size (ssl_session_cache shared:NAME).
+	// Empty: a cache per listener.
+	SessionCacheName string `protobuf:"bytes,19,opt,name=session_cache_name,json=sessionCacheName,proto3" json:"session_cache_name,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListenerTls) Reset() {
@@ -5051,6 +5064,27 @@ func (x *ListenerTls) GetStapling() *Stapling {
 		return x.Stapling
 	}
 	return nil
+}
+
+func (x *ListenerTls) GetEarlyData() bool {
+	if x != nil {
+		return x.EarlyData
+	}
+	return false
+}
+
+func (x *ListenerTls) GetEchKeys() []string {
+	if x != nil {
+		return x.EchKeys
+	}
+	return nil
+}
+
+func (x *ListenerTls) GetSessionCacheName() string {
+	if x != nil {
+		return x.SessionCacheName
+	}
+	return ""
 }
 
 // Stapling fetches OCSP responses for a listener's certificates: on the
@@ -11127,7 +11161,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05hosts\x18\x03 \x03(\tR\x05hosts\x12\x14\n" +
 	"\x05regex\x18\x04 \x03(\tR\x05regex\x12\x1d\n" +
 	"\n" +
-	"host_regex\x18\x05 \x03(\tR\thostRegex\"\xc1\a\n" +
+	"host_regex\x18\x05 \x03(\tR\thostRegex\"\xa9\b\n" +
 	"\vListenerTls\x12I\n" +
 	"\vmin_version\x18\x01 \x01(\x0e2(.proxelo.snapshot.v1.ListenerTls.VersionR\n" +
 	"minVersion\x12\x18\n" +
@@ -11148,7 +11182,11 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x13session_ticket_keys\x18\r \x03(\fR\x11sessionTicketKeys\x12E\n" +
 	"\rconf_commands\x18\x0e \x03(\v2 .proxelo.snapshot.v1.ConfCommandR\fconfCommands\x127\n" +
 	"\x17certificate_compression\x18\x0f \x01(\bR\x16certificateCompression\x129\n" +
-	"\bstapling\x18\x10 \x01(\v2\x1d.proxelo.snapshot.v1.StaplingR\bstapling\"r\n" +
+	"\bstapling\x18\x10 \x01(\v2\x1d.proxelo.snapshot.v1.StaplingR\bstapling\x12\x1d\n" +
+	"\n" +
+	"early_data\x18\x11 \x01(\bR\tearlyData\x12\x19\n" +
+	"\bech_keys\x18\x12 \x03(\tR\aechKeys\x12,\n" +
+	"\x12session_cache_name\x18\x13 \x01(\tR\x10sessionCacheName\"r\n" +
 	"\aVersion\x12\x17\n" +
 	"\x13VERSION_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eVERSION_TLS1_0\x10\x01\x12\x12\n" +

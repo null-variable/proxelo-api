@@ -819,6 +819,19 @@ message ListenerTls {
   // Fetch OCSP responses for certificates without ocsp_response and staple
   // them (ssl_stapling on). Unset: no fetching.
   Stapling stapling = 16;
+  // TLS 1.3 0-RTT: requests a resuming client sends before the handshake
+  // ends are accepted, up to 16 KiB, and see $ssl_early_data "1"
+  // (ssl_early_data). HTTP listeners only.
+  bool early_data = 17;
+  // PEM ECH private keys with their configurations; the first one's are
+  // sent as retry configurations (ssl_ech_file). Ignored, with a warning,
+  // when OpenSSL has no ECH.
+  repeated string ech_keys = 18;
+  // Sessions resumable by ID are kept in the cache with this name, shared
+  // by every listener and stream naming it and kept across snapshots;
+  // session_cache_size is its size (ssl_session_cache shared:NAME).
+  // Empty: a cache per listener.
+  string session_cache_name = 19;
 }
 
 // Stapling fetches OCSP responses for a listener's certificates: on the
