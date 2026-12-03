@@ -813,6 +813,26 @@ message ListenerTls {
   // OpenSSL configuration commands applied in order after the other
   // settings (ssl_conf_command).
   repeated ConfCommand conf_commands = 14;
+  // Send certificates compressed to clients that support it, with every
+  // algorithm OpenSSL has (ssl_certificate_compression).
+  bool certificate_compression = 15;
+  // Fetch OCSP responses for certificates without ocsp_response and staple
+  // them (ssl_stapling on). Unset: no fetching.
+  Stapling stapling = 16;
+}
+
+// Stapling fetches OCSP responses for a listener's certificates: on the
+// first handshake that needs one, then before it expires.
+message Stapling {
+  // http:// URL of the responder. Empty: the certificate's AIA one
+  // (ssl_stapling_responder).
+  string responder = 1;
+  // Verify responses against trusted and the certificate chain
+  // (ssl_stapling_verify).
+  bool verify = 2;
+  // PEM CA certificates for finding the issuer and verifying responses
+  // (ssl_trusted_certificate).
+  string trusted = 3;
 }
 
 // One OpenSSL SSL_CONF_cmd name and value, as nginx ssl_conf_command.
@@ -847,6 +867,25 @@ message ClientAuth {
   // PEM CA certificates that verify like ca but are not named in the
   // request (ssl_trusted_certificate).
   string trusted = 5;
+  // Check verified client certificates with OCSP (ssl_ocsp). Unset: no.
+  ClientOcsp ocsp = 6;
+}
+
+// ClientOcsp checks client certificates with their OCSP responders after
+// the handshake; a revoked or unknown certificate, or a failed check, fails
+// verification.
+message ClientOcsp {
+  // Only the client certificate, not its intermediates (ssl_ocsp leaf).
+  bool leaf = 1;
+  // http:// URL of the responder. Empty: each certificate's AIA one
+  // (ssl_ocsp_responder).
+  string responder = 2;
+  // Answers are kept, until their next update or for an hour, in the
+  // cache with this name, shared and kept across snapshots
+  // (ssl_ocsp_cache shared:NAME). Empty: no cache.
+  string cache = 3;
+  // Entries in the cache.
+  uint32 cache_size = 4;
 }
 
 message Site {
