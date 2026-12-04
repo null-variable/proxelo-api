@@ -1758,6 +1758,9 @@ message Mp4 {
   // Start at the key frame before ?start= and drop the frames before the
   // requested time from presentation (mp4_start_key_frame).
   bool start_key_frame = 2;
+  // Bytes read at a time while looking for the moov atom; a larger moov is
+  // read whole up to max_buffer_size (mp4_buffer_size). Zero: 512 KiB.
+  uint32 buffer_size = 3;
 }
 
 // Autoindex is nginx autoindex with its format, time zone and sizes.

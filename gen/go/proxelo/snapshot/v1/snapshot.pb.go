@@ -9553,6 +9553,9 @@ type Mp4 struct {
 	// Start at the key frame before ?start= and drop the frames before the
 	// requested time from presentation (mp4_start_key_frame).
 	StartKeyFrame bool `protobuf:"varint,2,opt,name=start_key_frame,json=startKeyFrame,proto3" json:"start_key_frame,omitempty"`
+	// Bytes read at a time while looking for the moov atom; a larger moov is
+	// read whole up to max_buffer_size (mp4_buffer_size). Zero: 512 KiB.
+	BufferSize    uint32 `protobuf:"varint,3,opt,name=buffer_size,json=bufferSize,proto3" json:"buffer_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9599,6 +9602,13 @@ func (x *Mp4) GetStartKeyFrame() bool {
 		return x.StartKeyFrame
 	}
 	return false
+}
+
+func (x *Mp4) GetBufferSize() uint32 {
+	if x != nil {
+		return x.BufferSize
+	}
+	return 0
 }
 
 // Autoindex is nginx autoindex with its format, time zone and sizes.
@@ -12096,10 +12106,12 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05alias\x18\t \x01(\rR\x05alias\x12\x1f\n" +
 	"\valias_regex\x18\n" +
 	" \x01(\bR\n" +
-	"aliasRegex\"U\n" +
+	"aliasRegex\"v\n" +
 	"\x03Mp4\x12&\n" +
 	"\x0fmax_buffer_size\x18\x01 \x01(\rR\rmaxBufferSize\x12&\n" +
-	"\x0fstart_key_frame\x18\x02 \x01(\bR\rstartKeyFrame\"\xe8\x01\n" +
+	"\x0fstart_key_frame\x18\x02 \x01(\bR\rstartKeyFrame\x12\x1f\n" +
+	"\vbuffer_size\x18\x03 \x01(\rR\n" +
+	"bufferSize\"\xe8\x01\n" +
 	"\tAutoindex\x12=\n" +
 	"\x06format\x18\x01 \x01(\x0e2%.proxelo.snapshot.v1.Autoindex.FormatR\x06format\x12\x1c\n" +
 	"\tlocaltime\x18\x02 \x01(\bR\tlocaltime\x12)\n" +
