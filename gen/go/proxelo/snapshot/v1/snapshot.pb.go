@@ -6993,7 +6993,8 @@ type ImageFilter struct {
 	// Progressive JPEG and interlaced PNG and GIF output
 	// (image_filter_interlace).
 	Interlace bool `protobuf:"varint,9,opt,name=interlace,proto3" json:"interlace,omitempty"`
-	// image_filter_buffer. Zero: 1 MiB.
+	// image_filter_buffer: the longest body taken. Zero refuses every
+	// body; the control plane sends nginx's 1 MiB default.
 	BufferSize    uint64 `protobuf:"varint,10,opt,name=buffer_size,json=bufferSize,proto3" json:"buffer_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

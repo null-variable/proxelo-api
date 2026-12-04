@@ -1272,7 +1272,8 @@ message ImageFilter {
   // Progressive JPEG and interlaced PNG and GIF output
   // (image_filter_interlace).
   bool interlace = 9;
-  // image_filter_buffer. Zero: 1 MiB.
+  // image_filter_buffer: the longest body taken. Zero refuses every
+  // body; the control plane sends nginx's 1 MiB default.
   uint64 buffer_size = 10;
 }
 
