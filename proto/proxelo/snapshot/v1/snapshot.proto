@@ -1550,6 +1550,7 @@ message Action {
     GrpcAction grpc = 6;
     StubStatusAction stub_status = 7;
     EmptyGifAction empty_gif = 8;
+    TunnelAction tunnel = 9;
   }
 }
 
@@ -1619,6 +1620,18 @@ message MemcachedAction {
   // A value whose flags share a bit with this is sent with
   // Content-Encoding: gzip (memcached_gzip_flag). 0: none.
   uint32 gzip_flag = 3;
+}
+
+// TunnelAction answers an HTTP/1.1 CONNECT with 200 once the upstream
+// connection is made, then relays bytes both ways until either side ends
+// (nginx tunnel_pass). Other methods get 405. A site with a tunnel accepts
+// CONNECT; others answer it 405, as nginx allow_connect.
+message TunnelAction {
+  // Upstream, target (host:port, nginx's default being $host:$request_port),
+  // connect, send and read timeouts, next_upstream error, timeout and off,
+  // tries and their time, bind, socket_keepalive and socket buffers, as for
+  // proxy; the rest is not used.
+  ProxyAction proxy = 1;
 }
 
 // GrpcAction proxies over HTTP/2 without TLS (nginx grpc_pass grpc://),
