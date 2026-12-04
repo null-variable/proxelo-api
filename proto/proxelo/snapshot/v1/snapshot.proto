@@ -307,6 +307,7 @@ message Lookup {
     LookupMap map = 3;
     LookupGeo geo = 4;
     LookupSplit split = 5;
+    LookupJson json = 6;
   }
 }
 
@@ -371,6 +372,24 @@ message LookupSplitPart {
   // most 10000.
   uint32 basis_points = 1;
   string value = 2;
+}
+
+// LookupJson is nginx json_set: the source is parsed as JSON and the value
+// at path is the variable, a string unescaped and any other value, an
+// object or array included, as its JSON text. Not found, an invalid or
+// too deep document, or an empty source: the variable is not found.
+message LookupJson {
+  // Object keys and array indexes from the root, in order.
+  repeated LookupJsonStep path = 1;
+  // Nesting allowed (nginx json_max_depth). 0: 32.
+  uint32 max_depth = 2;
+}
+
+message LookupJsonStep {
+  oneof step {
+    string key = 1;
+    uint32 index = 2;
+  }
 }
 
 // RateZone is a leaky bucket per key, as nginx limit_req.
@@ -669,6 +688,42 @@ message Http {
   // hidden headers (early_hints). Unset: 103 responses are dropped. Only
   // for the main request of an HTTP/1.1, HTTP/2 or HTTP/3 client.
   repeated string early_hints = 33;
+  // nginx modern_browser, ancient_browser and their values, for
+  // $modern_browser and $ancient_browser. Unset: neither is set by a list
+  // and both values are "1"; every User-Agent is then ancient.
+  Browsers browsers = 34;
+}
+
+// Browsers sorts a request into modern or ancient by its User-Agent, as
+// nginx's browser module: the listed modern browsers are checked first (in
+// nginx's order: Opera, MSIE, Gecko, Safari, Konqueror), then Netscape 4
+// and the ancient substrings; what is left is modern only with unlisted.
+message Browsers {
+  repeated ModernBrowser modern = 1;
+  // modern_browser unlisted.
+  bool modern_unlisted = 2;
+  // Substrings of an ancient User-Agent.
+  repeated string ancient = 3;
+  // ancient_browser netscape4: Mozilla/1 to Mozilla/4.
+  bool netscape4 = 4;
+  // $modern_browser and $ancient_browser when they apply. Unset: "1".
+  optional string modern_value = 5;
+  optional string ancient_value = 6;
+}
+
+message ModernBrowser {
+  enum Name {
+    NAME_UNSPECIFIED = 0;
+    NAME_OPERA = 1;
+    NAME_MSIE = 2;
+    NAME_GECKO = 3;
+    NAME_SAFARI = 4;
+    NAME_KONQUEROR = 5;
+  }
+  Name name = 1;
+  // The lowest modern version, as nginx scales it: each dotted part, up to
+  // four, in two digits after the first ("10.5" is 10050000).
+  uint32 version = 2;
 }
 
 enum BodyInFile {
