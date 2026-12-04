@@ -288,6 +288,11 @@ message StreamRoute {
   repeated HostMatch server_names = 1;
   // Index into Snapshot.upstreams.
   uint32 upstream = 2;
+  // A target chosen per session (stream proxy_pass with variables): a
+  // template of host:port, matched against upstream hosts and resolved
+  // like ProxyAction.target with the resolver of upstream, which must be
+  // dynamic. Empty: upstream's targets.
+  string target = 3;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
@@ -1821,6 +1826,13 @@ message ProxyAction {
   // then read to its end also after the client went away. Not with a
   // route cache. Only for proxy and gateway actions.
   UpstreamStore store = 28;
+  // A target chosen per request (nginx proxy_pass with variables): a
+  // template of host[:port], optionally followed by the URI to request
+  // instead of the client's. The expanded host picks the non-dynamic
+  // upstream whose host it equals, case-insensitively; otherwise it is
+  // resolved with the resolver of upstream, which must be dynamic, and
+  // requested on port 80, or 443 with its TLS. Empty: upstream's targets.
+  string target = 29;
 }
 
 message UpstreamStore {
@@ -1975,6 +1987,10 @@ message Upstream {
   // With BALANCING_LEAST_TIME: what it measures. Unset: the header metric
   // without inflight.
   LeastTime least_time = 19;
+  // No fixed targets: proxy actions and stream routes with a target name
+  // them per request, resolved with resolver. The upstream gives the
+  // settings: TLS, keepalive and the resolver.
+  bool dynamic = 20;
 }
 
 // Resolver is nginx resolver and resolver_timeout.

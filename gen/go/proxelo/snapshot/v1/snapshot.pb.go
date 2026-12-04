@@ -2761,7 +2761,12 @@ type StreamRoute struct {
 	// session, with or without a name.
 	ServerNames []*HostMatch `protobuf:"bytes,1,rep,name=server_names,json=serverNames,proto3" json:"server_names,omitempty"`
 	// Index into Snapshot.upstreams.
-	Upstream      uint32 `protobuf:"varint,2,opt,name=upstream,proto3" json:"upstream,omitempty"`
+	Upstream uint32 `protobuf:"varint,2,opt,name=upstream,proto3" json:"upstream,omitempty"`
+	// A target chosen per session (stream proxy_pass with variables): a
+	// template of host:port, matched against upstream hosts and resolved
+	// like ProxyAction.target with the resolver of upstream, which must be
+	// dynamic. Empty: upstream's targets.
+	Target        string `protobuf:"bytes,3,opt,name=target,proto3" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2808,6 +2813,13 @@ func (x *StreamRoute) GetUpstream() uint32 {
 		return x.Upstream
 	}
 	return 0
+}
+
+func (x *StreamRoute) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
 }
 
 // Lookup defines the variable $name: source is expanded per request and
@@ -9418,7 +9430,14 @@ type ProxyAction struct {
 	// (proxy_store, fastcgi_store and the like). The upstream response is
 	// then read to its end also after the client went away. Not with a
 	// route cache. Only for proxy and gateway actions.
-	Store         *UpstreamStore `protobuf:"bytes,28,opt,name=store,proto3" json:"store,omitempty"`
+	Store *UpstreamStore `protobuf:"bytes,28,opt,name=store,proto3" json:"store,omitempty"`
+	// A target chosen per request (nginx proxy_pass with variables): a
+	// template of host[:port], optionally followed by the URI to request
+	// instead of the client's. The expanded host picks the non-dynamic
+	// upstream whose host it equals, case-insensitively; otherwise it is
+	// resolved with the resolver of upstream, which must be dynamic, and
+	// requested on port 80, or 443 with its TLS. Empty: upstream's targets.
+	Target        string `protobuf:"bytes,29,opt,name=target,proto3" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9647,6 +9666,13 @@ func (x *ProxyAction) GetStore() *UpstreamStore {
 		return x.Store
 	}
 	return nil
+}
+
+func (x *ProxyAction) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
 }
 
 type UpstreamStore struct {
@@ -9938,7 +9964,11 @@ type Upstream struct {
 	Resolver *Resolver `protobuf:"bytes,18,opt,name=resolver,proto3" json:"resolver,omitempty"`
 	// With BALANCING_LEAST_TIME: what it measures. Unset: the header metric
 	// without inflight.
-	LeastTime     *LeastTime `protobuf:"bytes,19,opt,name=least_time,json=leastTime,proto3" json:"least_time,omitempty"`
+	LeastTime *LeastTime `protobuf:"bytes,19,opt,name=least_time,json=leastTime,proto3" json:"least_time,omitempty"`
+	// No fixed targets: proxy actions and stream routes with a target name
+	// them per request, resolved with resolver. The upstream gives the
+	// settings: TLS, keepalive and the resolver.
+	Dynamic       bool `protobuf:"varint,20,opt,name=dynamic,proto3" json:"dynamic,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10104,6 +10134,13 @@ func (x *Upstream) GetLeastTime() *LeastTime {
 		return x.LeastTime
 	}
 	return nil
+}
+
+func (x *Upstream) GetDynamic() bool {
+	if x != nil {
+		return x.Dynamic
+	}
+	return false
 }
 
 // Resolver is nginx resolver and resolver_timeout.
@@ -10970,10 +11007,11 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\v_access_logB\f\n" +
 	"\n" +
 	"_responsesB\x0e\n" +
-	"\f_return_text\"l\n" +
+	"\f_return_text\"\x84\x01\n" +
 	"\vStreamRoute\x12A\n" +
 	"\fserver_names\x18\x01 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\vserverNames\x12\x1a\n" +
-	"\bupstream\x18\x02 \x01(\rR\bupstream\"\xde\x01\n" +
+	"\bupstream\x18\x02 \x01(\rR\bupstream\x12\x16\n" +
+	"\x06target\x18\x03 \x01(\tR\x06target\"\xde\x01\n" +
 	"\x06Lookup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x122\n" +
@@ -11607,7 +11645,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04move\x18\x05 \x01(\bR\x04move\x12/\n" +
 	"\x14create_full_put_path\x18\x06 \x01(\bR\x11createFullPutPath\x12(\n" +
 	"\x10min_delete_depth\x18\a \x01(\rR\x0eminDeleteDepth\x12\x16\n" +
-	"\x06access\x18\b \x01(\rR\x06access\"\x93\n" +
+	"\x06access\x18\b \x01(\rR\x06access\"\xab\n" +
 	"\n" +
 	"\vProxyAction\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12,\n" +
@@ -11639,7 +11677,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\fhide_headers\x18\x19 \x03(\tR\vhideHeaders\x12#\n" +
 	"\rpass_trailers\x18\x1a \x01(\bR\fpassTrailers\x12:\n" +
 	"\x06socket\x18\x1b \x01(\v2\".proxelo.snapshot.v1.SocketBuffersR\x06socket\x128\n" +
-	"\x05store\x18\x1c \x01(\v2\".proxelo.snapshot.v1.UpstreamStoreR\x05storeB\a\n" +
+	"\x05store\x18\x1c \x01(\v2\".proxelo.snapshot.v1.UpstreamStoreR\x05store\x12\x16\n" +
+	"\x06target\x18\x1d \x01(\tR\x06targetB\a\n" +
 	"\x05_body\";\n" +
 	"\rUpstreamStore\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
@@ -11664,7 +11703,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06Metric\x12\x16\n" +
 	"\x12METRIC_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10METRIC_LAST_BYTE\x10\x01\x12\x12\n" +
-	"\x0eMETRIC_CONNECT\x10\x02\"\xc3\b\n" +
+	"\x0eMETRIC_CONNECT\x10\x02\"\xdd\b\n" +
 	"\bUpstream\x125\n" +
 	"\atargets\x18\x01 \x03(\v2\x1b.proxelo.snapshot.v1.TargetR\atargets\x12E\n" +
 	"\tbalancing\x18\x02 \x01(\x0e2'.proxelo.snapshot.v1.Upstream.BalancingR\tbalancing\x12%\n" +
@@ -11689,7 +11728,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"discovered\x129\n" +
 	"\bresolver\x18\x12 \x01(\v2\x1d.proxelo.snapshot.v1.ResolverR\bresolver\x12=\n" +
 	"\n" +
-	"least_time\x18\x13 \x01(\v2\x1e.proxelo.snapshot.v1.LeastTimeR\tleastTime\"\xef\x01\n" +
+	"least_time\x18\x13 \x01(\v2\x1e.proxelo.snapshot.v1.LeastTimeR\tleastTime\x12\x18\n" +
+	"\adynamic\x18\x14 \x01(\bR\adynamic\"\xef\x01\n" +
 	"\tBalancing\x12\x19\n" +
 	"\x15BALANCING_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15BALANCING_ROUND_ROBIN\x10\x01\x12\x18\n" +
