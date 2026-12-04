@@ -1228,6 +1228,52 @@ message Filters {
   Addition addition = 3;
   Charset charset = 4;
   Userid userid = 5;
+  ImageFilter image = 6;
+}
+
+// nginx image_filter, last among the body filters: a whole JPEG, GIF, PNG
+// or WebP response (up to buffer_size bytes) is read, checked, measured,
+// resized, cropped or rotated with libgd as nginx does, and sent again.
+// Answers that are not such an image get 415, which error_page can take.
+message ImageFilter {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    // image_filter test: images pass as they are; anything else is 415.
+    MODE_TEST = 1;
+    // image_filter size: the image's width, height and type as JSON;
+    // anything else gets "{}".
+    MODE_SIZE = 2;
+    // image_filter rotate alone.
+    MODE_ROTATE = 3;
+    // image_filter resize, then rotate when angle is set.
+    MODE_RESIZE = 4;
+    // image_filter crop, then rotate when angle is set.
+    MODE_CROP = 5;
+  }
+  Mode mode = 1;
+  // Templates for resize and crop: the largest width and height in
+  // pixels, "-" for any. Expanding to anything else but a positive number
+  // answers 415.
+  string width = 2;
+  string height = 3;
+  // Template; 90, 180 or 270 degrees counterclockwise, or empty for none.
+  // Another value answers 415 in rotate mode and turns rotation off
+  // otherwise.
+  string angle = 4;
+  // Templates; empty: 75 (image_filter_jpeg_quality) and 80
+  // (image_filter_webp_quality). Not a positive number: 415.
+  string jpeg_quality = 5;
+  string webp_quality = 6;
+  // Template; empty: no sharpening (image_filter_sharpen), in percent.
+  string sharpen = 7;
+  // Palette images lose their transparent color
+  // (image_filter_transparency off).
+  bool no_transparency = 8;
+  // Progressive JPEG and interlaced PNG and GIF output
+  // (image_filter_interlace).
+  bool interlace = 9;
+  // image_filter_buffer. Zero: 1 MiB.
+  uint64 buffer_size = 10;
 }
 
 // nginx sub_filter. Matching is case-insensitive.
