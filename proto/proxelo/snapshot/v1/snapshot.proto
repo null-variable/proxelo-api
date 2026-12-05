@@ -538,6 +538,28 @@ message Listener {
   bool deferred = 16;
   // Linux: listen with Multipath TCP (nginx listen multipath).
   bool multipath = 17;
+  // QUIC settings of the HTTP/3 side (nginx ngx_http_v3_module). Unset:
+  // nginx's defaults.
+  Quic quic = 18;
+}
+
+// Quic is how an HTTP/3 listener runs QUIC.
+message Quic {
+  // Also take the hq-interop protocol: HTTP/1.x and HTTP/0.9 requests as
+  // they are on TCP, one per stream (http3_hq).
+  bool hq = 1;
+  // Flow control credit per stream (http3_stream_buffer_size); the
+  // connection gets this times the streams it may open. Zero: 64 KiB.
+  uint64 stream_buffer_size = 2;
+  // Validate client addresses with a Retry packet before a handshake
+  // (quic_retry).
+  bool retry = 3;
+  // Send with segmentation offload where the system has it (quic_gso).
+  bool gso = 4;
+  // Secret that address validation and stateless reset tokens derive from,
+  // so tokens survive restarts and are shared by servers (quic_host_key).
+  // Empty: random at start.
+  bytes host_key = 5;
 }
 
 // SoKeepalive is SO_KEEPALIVE with optional TCP_KEEPIDLE, TCP_KEEPINTVL and
