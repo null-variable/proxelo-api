@@ -3068,8 +3068,8 @@ type Mail struct {
 	Backlog   uint32        `protobuf:"varint,4,opt,name=backlog,proto3" json:"backlog,omitempty"`
 	DualStack bool          `protobuf:"varint,5,opt,name=dual_stack,json=dualStack,proto3" json:"dual_stack,omitempty"`
 	Protocol  Mail_Protocol `protobuf:"varint,6,opt,name=protocol,proto3,enum=proxelo.snapshot.v1.Mail_Protocol" json:"protocol,omitempty"`
-	// TLS from the first byte (nginx listen ssl) or after STARTTLS: either
-	// needs tls.default_certificate.
+	// The certificates for ssl and STARTTLS; tls.default_certificate is
+	// required with either.
 	Tls      *ListenerTls  `protobuf:"bytes,7,opt,name=tls,proto3" json:"tls,omitempty"`
 	Starttls Mail_StartTls `protobuf:"varint,8,opt,name=starttls,proto3,enum=proxelo.snapshot.v1.Mail_StartTls" json:"starttls,omitempty"`
 	// The name in greetings and SMTP EHLO to the server (nginx
@@ -3123,8 +3123,11 @@ type Mail struct {
 	RealIpFrom []string `protobuf:"bytes,27,rep,name=real_ip_from,json=realIpFrom,proto3" json:"real_ip_from,omitempty"`
 	// Name lookups of SMTP clients and HELO (nginx resolver); none:
 	// [UNAVAILABLE].
-	Resolver      *Resolver    `protobuf:"bytes,28,opt,name=resolver,proto3" json:"resolver,omitempty"`
-	SoKeepalive   *SoKeepalive `protobuf:"bytes,29,opt,name=so_keepalive,json=soKeepalive,proto3" json:"so_keepalive,omitempty"`
+	Resolver    *Resolver    `protobuf:"bytes,28,opt,name=resolver,proto3" json:"resolver,omitempty"`
+	SoKeepalive *SoKeepalive `protobuf:"bytes,29,opt,name=so_keepalive,json=soKeepalive,proto3" json:"so_keepalive,omitempty"`
+	// TLS from the first byte (nginx listen ssl). STARTTLS is not offered
+	// on such a connection.
+	Ssl           bool `protobuf:"varint,30,opt,name=ssl,proto3" json:"ssl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3360,6 +3363,13 @@ func (x *Mail) GetSoKeepalive() *SoKeepalive {
 		return x.SoKeepalive
 	}
 	return nil
+}
+
+func (x *Mail) GetSsl() bool {
+	if x != nil {
+		return x.Ssl
+	}
+	return false
 }
 
 type StreamRoute struct {
@@ -12246,7 +12256,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\v_access_logB\f\n" +
 	"\n" +
 	"_responsesB\x0e\n" +
-	"\f_return_text\"\xcb\f\n" +
+	"\f_return_text\"\xdd\f\n" +
 	"\x04Mail\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x1d\n" +
@@ -12284,7 +12294,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\freal_ip_from\x18\x1b \x03(\tR\n" +
 	"realIpFrom\x129\n" +
 	"\bresolver\x18\x1c \x01(\v2\x1d.proxelo.snapshot.v1.ResolverR\bresolver\x12C\n" +
-	"\fso_keepalive\x18\x1d \x01(\v2 .proxelo.snapshot.v1.SoKeepaliveR\vsoKeepalive\"]\n" +
+	"\fso_keepalive\x18\x1d \x01(\v2 .proxelo.snapshot.v1.SoKeepaliveR\vsoKeepalive\x12\x10\n" +
+	"\x03ssl\x18\x1e \x01(\bR\x03ssl\"]\n" +
 	"\bProtocol\x12\x18\n" +
 	"\x14PROTOCOL_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rPROTOCOL_POP3\x10\x01\x12\x11\n" +

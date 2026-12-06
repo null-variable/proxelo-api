@@ -323,8 +323,8 @@ message Mail {
   uint32 backlog = 4;
   bool dual_stack = 5;
   Protocol protocol = 6;
-  // TLS from the first byte (nginx listen ssl) or after STARTTLS: either
-  // needs tls.default_certificate.
+  // The certificates for ssl and STARTTLS; tls.default_certificate is
+  // required with either.
   ListenerTls tls = 7;
   StartTls starttls = 8;
   // The name in greetings and SMTP EHLO to the server (nginx
@@ -380,6 +380,9 @@ message Mail {
   // [UNAVAILABLE].
   Resolver resolver = 28;
   SoKeepalive so_keepalive = 29;
+  // TLS from the first byte (nginx listen ssl). STARTTLS is not offered
+  // on such a connection.
+  bool ssl = 30;
 }
 
 message StreamRoute {
