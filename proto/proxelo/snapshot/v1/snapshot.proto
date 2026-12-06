@@ -29,6 +29,10 @@ message Snapshot {
   // L4 proxies (nginx stream server blocks). Their addresses differ from
   // the listeners' for TCP.
   repeated Stream streams = 11;
+  // Mail proxies (nginx mail server blocks): POP3, IMAP or SMTP sessions
+  // authenticated through an HTTP auth server, then relayed to the mail
+  // server it names.
+  repeated Mail mails = 15;
   // Response caches (nginx proxy_cache_path), referenced by index from
   // Route.cache. Entries on disk and the index carry over snapshots by zone
   // ID while the path stays the same.
@@ -280,6 +284,102 @@ message Stream {
   // With tls: every handshake fails with an unrecognized_name alert, so no
   // certificate is needed (stream ssl_reject_handshake).
   bool reject_handshake = 39;
+}
+
+// A mail proxy server (nginx mail server block).
+message Mail {
+  enum Protocol {
+    PROTOCOL_UNSPECIFIED = 0;
+    PROTOCOL_POP3 = 1;
+    PROTOCOL_IMAP = 2;
+    PROTOCOL_SMTP = 3;
+  }
+  // Authentication methods offered to clients (nginx pop3_auth, imap_auth,
+  // smtp_auth). PLAIN covers POP3 USER/PASS, IMAP LOGIN and SASL PLAIN.
+  enum AuthMethod {
+    AUTH_METHOD_UNSPECIFIED = 0;
+    AUTH_METHOD_PLAIN = 1;
+    AUTH_METHOD_LOGIN = 2;
+    AUTH_METHOD_APOP = 3;
+    AUTH_METHOD_CRAM_MD5 = 4;
+    AUTH_METHOD_EXTERNAL = 5;
+    // SMTP: relay without authentication.
+    AUTH_METHOD_NONE = 6;
+  }
+  // nginx starttls.
+  enum StartTls {
+    // off.
+    START_TLS_UNSPECIFIED = 0;
+    // Offer STARTTLS/STLS.
+    START_TLS_ON = 1;
+    // Offer it and refuse to authenticate before it.
+    START_TLS_ONLY = 2;
+  }
+  // Control plane resource ID.
+  string id = 1;
+  // host:port.
+  string address = 2;
+  bool reuse_port = 3;
+  uint32 backlog = 4;
+  bool dual_stack = 5;
+  Protocol protocol = 6;
+  // TLS from the first byte (nginx listen ssl) or after STARTTLS: either
+  // needs tls.default_certificate.
+  ListenerTls tls = 7;
+  StartTls starttls = 8;
+  // The name in greetings and SMTP EHLO to the server (nginx
+  // server_name). Empty: the host name.
+  string server_name = 9;
+  // http://host[:port]/path of the auth server (nginx auth_http).
+  string auth_http = 10;
+  // 0: 60s (nginx auth_http_timeout).
+  uint32 auth_http_timeout_ms = 11;
+  // Extra request headers to the auth server (nginx auth_http_header);
+  // values are literal.
+  repeated HeaderValue auth_http_headers = 12;
+  // Send the client certificate to the auth server (nginx
+  // auth_http_pass_client_cert).
+  bool auth_http_pass_client_cert = 13;
+  // Capability lines replacing the defaults (nginx pop3_capabilities,
+  // imap_capabilities, smtp_capabilities). Empty: nginx's.
+  repeated string capabilities = 14;
+  repeated AuthMethod auth_methods = 15;
+  // Bytes buffered for a client command (nginx imap_client_buffer,
+  // smtp_client_buffer). 0: 4k.
+  uint32 client_buffer = 16;
+  // Wait before the SMTP greeting; a client that speaks first is refused
+  // (nginx smtp_greeting_delay).
+  uint32 greeting_delay_ms = 17;
+  // Time to wait for a client command, and for the mail server during
+  // login (nginx timeout). 0: 60s.
+  uint32 timeout_ms = 18;
+  // Protocol errors before the connection closes (nginx max_errors).
+  // 0: 5.
+  uint32 max_errors = 19;
+  // Buffer for relaying once logged in (nginx proxy_buffer). 0: 4k.
+  uint32 proxy_buffer = 20;
+  // Idle time of a relayed session (nginx proxy_timeout). 0: 24h.
+  uint32 proxy_timeout_ms = 21;
+  // Pass the mail server's error text to the client (nginx
+  // proxy_pass_error_message).
+  bool pass_error_message = 22;
+  // SMTP: send XCLIENT with the client's address and login (nginx
+  // xclient). Default on, so the field is its negation.
+  bool no_xclient = 23;
+  // SMTP: log in to the server with AUTH PLAIN (nginx proxy_smtp_auth).
+  bool smtp_auth = 24;
+  // Send a PROXY protocol v1 header to the mail server (nginx
+  // proxy_protocol).
+  bool proxy_protocol = 25;
+  // Read a PROXY protocol header first (nginx listen proxy_protocol).
+  bool accept_proxy_protocol = 26;
+  // Addresses whose PROXY protocol header names the client (nginx
+  // set_real_ip_from).
+  repeated string real_ip_from = 27;
+  // Name lookups of SMTP clients and HELO (nginx resolver); none:
+  // [UNAVAILABLE].
+  Resolver resolver = 28;
+  SoKeepalive so_keepalive = 29;
 }
 
 message StreamRoute {
