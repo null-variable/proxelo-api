@@ -250,6 +250,9 @@ message Stream {
   // with an optional port (proxy_bind); an empty expansion or one that is
   // not an address lets the system choose. Empty: the system chooses.
   string bind = 27;
+  // The local address may be any, such as the client's (proxy_bind ...
+  // transparent): IP_TRANSPARENT on Linux, which needs CAP_NET_ADMIN.
+  bool bind_transparent = 41;
   // Templates of bytes per second read from the client and from the
   // upstream (proxy_upload_rate, proxy_download_rate), a size such as
   // "10k". Empty or zero: no limit.
@@ -2107,6 +2110,9 @@ message ProxyAction {
   // with an optional port (proxy_bind); an empty expansion lets the system
   // choose. Empty: the system chooses. Not for grpc actions.
   string bind = 18;
+  // The local address may be any, such as the client's (proxy_bind ...
+  // transparent): IP_TRANSPARENT on Linux, which needs CAP_NET_ADMIN.
+  bool bind_transparent = 30;
   // No other target is tried once this long has passed since the first
   // one (proxy_next_upstream_timeout). Zero: no limit.
   uint32 next_upstream_timeout_ms = 19;

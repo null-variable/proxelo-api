@@ -2806,6 +2806,9 @@ type Stream struct {
 	// with an optional port (proxy_bind); an empty expansion or one that is
 	// not an address lets the system choose. Empty: the system chooses.
 	Bind string `protobuf:"bytes,27,opt,name=bind,proto3" json:"bind,omitempty"`
+	// The local address may be any, such as the client's (proxy_bind ...
+	// transparent): IP_TRANSPARENT on Linux, which needs CAP_NET_ADMIN.
+	BindTransparent bool `protobuf:"varint,41,opt,name=bind_transparent,json=bindTransparent,proto3" json:"bind_transparent,omitempty"`
 	// Templates of bytes per second read from the client and from the
 	// upstream (proxy_upload_rate, proxy_download_rate), a size such as
 	// "10k". Empty or zero: no limit.
@@ -3064,6 +3067,13 @@ func (x *Stream) GetBind() string {
 		return x.Bind
 	}
 	return ""
+}
+
+func (x *Stream) GetBindTransparent() bool {
+	if x != nil {
+		return x.BindTransparent
+	}
+	return false
 }
 
 func (x *Stream) GetUploadRate() string {
@@ -11047,6 +11057,9 @@ type ProxyAction struct {
 	// with an optional port (proxy_bind); an empty expansion lets the system
 	// choose. Empty: the system chooses. Not for grpc actions.
 	Bind string `protobuf:"bytes,18,opt,name=bind,proto3" json:"bind,omitempty"`
+	// The local address may be any, such as the client's (proxy_bind ...
+	// transparent): IP_TRANSPARENT on Linux, which needs CAP_NET_ADMIN.
+	BindTransparent bool `protobuf:"varint,30,opt,name=bind_transparent,json=bindTransparent,proto3" json:"bind_transparent,omitempty"`
 	// No other target is tried once this long has passed since the first
 	// one (proxy_next_upstream_timeout). Zero: no limit.
 	NextUpstreamTimeoutMs uint32 `protobuf:"varint,19,opt,name=next_upstream_timeout_ms,json=nextUpstreamTimeoutMs,proto3" json:"next_upstream_timeout_ms,omitempty"`
@@ -11254,6 +11267,13 @@ func (x *ProxyAction) GetBind() string {
 		return x.Bind
 	}
 	return ""
+}
+
+func (x *ProxyAction) GetBindTransparent() bool {
+	if x != nil {
+		return x.BindTransparent
+	}
+	return false
 }
 
 func (x *ProxyAction) GetNextUpstreamTimeoutMs() uint32 {
@@ -12611,7 +12631,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"CacheValid\x12\x1a\n" +
 	"\bstatuses\x18\x01 \x03(\rR\bstatuses\x12\x10\n" +
 	"\x03any\x18\x02 \x01(\bR\x03any\x12\x18\n" +
-	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xb4\f\n" +
+	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xdf\f\n" +
 	"\x06Stream\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x10\n" +
@@ -12647,7 +12667,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"realIpFrom\x12K\n" +
 	"\x0fupstream_socket\x18\x19 \x01(\v2\".proxelo.snapshot.v1.SocketBuffersR\x0eupstreamSocket\x12:\n" +
 	"\x06socket\x18\x1a \x01(\v2\".proxelo.snapshot.v1.SocketBuffersR\x06socket\x12\x12\n" +
-	"\x04bind\x18\x1b \x01(\tR\x04bind\x12\x1f\n" +
+	"\x04bind\x18\x1b \x01(\tR\x04bind\x12)\n" +
+	"\x10bind_transparent\x18) \x01(\bR\x0fbindTransparent\x12\x1f\n" +
 	"\vupload_rate\x18\x1c \x01(\tR\n" +
 	"uploadRate\x12#\n" +
 	"\rdownload_rate\x18\x1d \x01(\tR\fdownloadRate\x12\x1a\n" +
@@ -13463,7 +13484,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04move\x18\x05 \x01(\bR\x04move\x12/\n" +
 	"\x14create_full_put_path\x18\x06 \x01(\bR\x11createFullPutPath\x12(\n" +
 	"\x10min_delete_depth\x18\a \x01(\rR\x0eminDeleteDepth\x12\x16\n" +
-	"\x06access\x18\b \x01(\rR\x06access\"\xab\n" +
+	"\x06access\x18\b \x01(\rR\x06access\"\xd6\n" +
 	"\n" +
 	"\vProxyAction\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12,\n" +
@@ -13485,7 +13506,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x0fno_request_body\x18\x10 \x01(\bR\rnoRequestBody\x12\x1d\n" +
 	"\n" +
 	"limit_rate\x18\x11 \x01(\x04R\tlimitRate\x12\x12\n" +
-	"\x04bind\x18\x12 \x01(\tR\x04bind\x127\n" +
+	"\x04bind\x18\x12 \x01(\tR\x04bind\x12)\n" +
+	"\x10bind_transparent\x18\x1e \x01(\bR\x0fbindTransparent\x127\n" +
 	"\x18next_upstream_timeout_ms\x18\x13 \x01(\rR\x15nextUpstreamTimeoutMs\x12)\n" +
 	"\x10socket_keepalive\x18\x14 \x01(\bR\x0fsocketKeepalive\x12!\n" +
 	"\fforce_ranges\x18\x15 \x01(\bR\vforceRanges\x12.\n" +
