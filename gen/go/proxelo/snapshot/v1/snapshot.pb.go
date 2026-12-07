@@ -2673,8 +2673,8 @@ type Stream struct {
 	ConnLimits []uint32 `protobuf:"varint,10,rep,packed,name=conn_limits,json=connLimits,proto3" json:"conn_limits,omitempty"`
 	// Index into Snapshot.access_logs, written when a session ends.
 	AccessLog *uint32 `protobuf:"varint,11,opt,name=access_log,json=accessLog,proto3,oneof" json:"access_log,omitempty"`
-	// Send a PROXY protocol v1 header to the upstream first (nginx
-	// proxy_protocol on). TCP only.
+	// Send a PROXY protocol header to the upstream first (nginx
+	// proxy_protocol on): v1, or v2 with proxy_protocol_v2. TCP only.
 	ProxyProtocol bool `protobuf:"varint,12,opt,name=proxy_protocol,json=proxyProtocol,proto3" json:"proxy_protocol,omitempty"`
 	// 0: 60s (nginx proxy_connect_timeout).
 	ConnectTimeoutMs uint32 `protobuf:"varint,13,opt,name=connect_timeout_ms,json=connectTimeoutMs,proto3" json:"connect_timeout_ms,omitempty"`
@@ -2750,6 +2750,9 @@ type Stream struct {
 	// With tls: every handshake fails with an unrecognized_name alert, so no
 	// certificate is needed (stream ssl_reject_handshake).
 	RejectHandshake bool `protobuf:"varint,39,opt,name=reject_handshake,json=rejectHandshake,proto3" json:"reject_handshake,omitempty"`
+	// Send PROXY protocol v2 instead of v1 (nginx proxy_protocol v2), with
+	// the client's TLS details and a CRC32C. Needs proxy_protocol.
+	ProxyProtocolV2 bool `protobuf:"varint,40,opt,name=proxy_protocol_v2,json=proxyProtocolV2,proto3" json:"proxy_protocol_v2,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -3053,6 +3056,13 @@ func (x *Stream) GetAlpn() []string {
 func (x *Stream) GetRejectHandshake() bool {
 	if x != nil {
 		return x.RejectHandshake
+	}
+	return false
+}
+
+func (x *Stream) GetProxyProtocolV2() bool {
+	if x != nil {
+		return x.ProxyProtocolV2
 	}
 	return false
 }
@@ -12201,7 +12211,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"CacheValid\x12\x1a\n" +
 	"\bstatuses\x18\x01 \x03(\rR\bstatuses\x12\x10\n" +
 	"\x03any\x18\x02 \x01(\bR\x03any\x12\x18\n" +
-	"\aseconds\x18\x03 \x01(\rR\aseconds\"\x88\f\n" +
+	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xb4\f\n" +
 	"\x06Stream\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x10\n" +
@@ -12252,7 +12262,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\bdeferred\x18$ \x01(\bR\bdeferred\x12\x1c\n" +
 	"\tmultipath\x18% \x01(\bR\tmultipath\x12\x12\n" +
 	"\x04alpn\x18& \x03(\tR\x04alpn\x12)\n" +
-	"\x10reject_handshake\x18' \x01(\bR\x0frejectHandshakeB\r\n" +
+	"\x10reject_handshake\x18' \x01(\bR\x0frejectHandshake\x12*\n" +
+	"\x11proxy_protocol_v2\x18( \x01(\bR\x0fproxyProtocolV2B\r\n" +
 	"\v_access_logB\f\n" +
 	"\n" +
 	"_responsesB\x0e\n" +

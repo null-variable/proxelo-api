@@ -207,8 +207,8 @@ message Stream {
   repeated uint32 conn_limits = 10;
   // Index into Snapshot.access_logs, written when a session ends.
   optional uint32 access_log = 11;
-  // Send a PROXY protocol v1 header to the upstream first (nginx
-  // proxy_protocol on). TCP only.
+  // Send a PROXY protocol header to the upstream first (nginx
+  // proxy_protocol on): v1, or v2 with proxy_protocol_v2. TCP only.
   bool proxy_protocol = 12;
   // 0: 60s (nginx proxy_connect_timeout).
   uint32 connect_timeout_ms = 13;
@@ -284,6 +284,9 @@ message Stream {
   // With tls: every handshake fails with an unrecognized_name alert, so no
   // certificate is needed (stream ssl_reject_handshake).
   bool reject_handshake = 39;
+  // Send PROXY protocol v2 instead of v1 (nginx proxy_protocol v2), with
+  // the client's TLS details and a CRC32C. Needs proxy_protocol.
+  bool proxy_protocol_v2 = 40;
 }
 
 // A mail proxy server (nginx mail server block).

@@ -13,6 +13,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build_client(true)
         .build_server(true)
         .build_transport(false)
+        // Snapshots are large; the deprecated inline variant would size the
+        // whole oneof.
+        .boxed(".proxelo.distrib.v1.SyncResponse.kind.snapshot")
         .compile_fds(fds)?;
     println!("cargo:rerun-if-changed={}", root.display());
     Ok(())
