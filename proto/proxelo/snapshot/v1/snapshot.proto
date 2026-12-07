@@ -1398,6 +1398,42 @@ message Filters {
   Charset charset = 4;
   Userid userid = 5;
   ImageFilter image = 6;
+  Xslt xslt = 7;
+}
+
+// nginx xslt_stylesheet: a response whose type is listed is parsed as XML
+// with libxml2, transformed by each stylesheet in turn with libxslt and
+// sent as the last one's output says. A document that is not well-formed,
+// a failed transform or an empty result fail the response with 500.
+message Xslt {
+  // The stylesheets, applied in order.
+  repeated XsltSheet sheets = 1;
+  // xslt_param and xslt_string_param, for every stylesheet.
+  repeated XsltParam params = 2;
+  // Response types transformed, lowercase; "*" for all. Empty: text/xml.
+  repeated string types = 3;
+  // The external subset of every document (xml_entities); empty: none.
+  string entities = 4;
+  // Entities may have system identifiers (xml_external_entities on).
+  bool external_entities = 5;
+  // Keep Last-Modified and a weak ETag (xslt_last_modified on).
+  bool last_modified = 6;
+}
+
+message XsltSheet {
+  // The stylesheet file, read when the snapshot is applied.
+  string path = 1;
+  // Templates of name=value pairs separated by ':', values URL-escaped,
+  // given as XPath expressions after the shared parameters.
+  repeated string params = 2;
+}
+
+message XsltParam {
+  string name = 1;
+  // A template.
+  string value = 2;
+  // xslt_string_param: the value is a string, not an XPath expression.
+  bool string = 3;
 }
 
 // nginx image_filter, last among the body filters: a whole JPEG, GIF, PNG
