@@ -414,6 +414,7 @@ message Lookup {
     LookupGeo geo = 4;
     LookupSplit split = 5;
     LookupJson json = 6;
+    LookupGeoip geoip = 7;
   }
 }
 
@@ -484,6 +485,46 @@ message LookupSplitPart {
 // at path is the variable, a string unescaped and any other value, an
 // object or array included, as its JSON text. Not found, an invalid or
 // too deep document, or an empty source: the variable is not found.
+// nginx geoip_country, geoip_city and geoip_org: a field of the record a
+// MaxMind DB (.mmdb) file holds for the client address, or for the source
+// when set. Nothing is found for an address the database lacks, an IPv6
+// address in an IPv4 database, or a field the record lacks.
+message LookupGeoip {
+  // The .mmdb file, read when the snapshot is applied.
+  string path = 1;
+  enum Field {
+    FIELD_UNSPECIFIED = 0;
+    // country.iso_code.
+    FIELD_COUNTRY_CODE = 1;
+    // The ISO 3166 alpha-3 code of country.iso_code.
+    FIELD_COUNTRY_CODE3 = 2;
+    // country.names.en.
+    FIELD_COUNTRY_NAME = 3;
+    // continent.code.
+    FIELD_CONTINENT_CODE = 4;
+    // subdivisions[0].iso_code and subdivisions[0].names.en.
+    FIELD_REGION = 5;
+    FIELD_REGION_NAME = 6;
+    // city.names.en.
+    FIELD_CITY = 7;
+    // postal.code.
+    FIELD_POSTAL_CODE = 8;
+    // location.latitude and location.longitude with four decimals.
+    FIELD_LATITUDE = 9;
+    FIELD_LONGITUDE = 10;
+    // location.metro_code.
+    FIELD_DMA_CODE = 11;
+    // The first of autonomous_system_organization, isp, organization and
+    // domain.
+    FIELD_ORG = 12;
+  }
+  Field field = 2;
+  // From these CIDRs the address is the one X-Forwarded-For reports, the
+  // last unless proxy_recursive (nginx geoip_proxy). HTTP only.
+  repeated string proxies = 3;
+  bool proxy_recursive = 4;
+}
+
 message LookupJson {
   // Object keys and array indexes from the root, in order.
   repeated LookupJsonStep path = 1;
