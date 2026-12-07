@@ -7766,7 +7766,7 @@ type Xslt struct {
 	Sheets []*XsltSheet `protobuf:"bytes,1,rep,name=sheets,proto3" json:"sheets,omitempty"`
 	// xslt_param and xslt_string_param, for every stylesheet.
 	Params []*XsltParam `protobuf:"bytes,2,rep,name=params,proto3" json:"params,omitempty"`
-	// Response types transformed, lowercase; "*" for all. Empty: text/xml.
+	// Response types transformed besides text/xml, lowercase; "*" for all.
 	Types []string `protobuf:"bytes,3,rep,name=types,proto3" json:"types,omitempty"`
 	// The external subset of every document (xml_entities); empty: none.
 	Entities string `protobuf:"bytes,4,opt,name=entities,proto3" json:"entities,omitempty"`

@@ -1410,7 +1410,7 @@ message Xslt {
   repeated XsltSheet sheets = 1;
   // xslt_param and xslt_string_param, for every stylesheet.
   repeated XsltParam params = 2;
-  // Response types transformed, lowercase; "*" for all. Empty: text/xml.
+  // Response types transformed besides text/xml, lowercase; "*" for all.
   repeated string types = 3;
   // The external subset of every document (xml_entities); empty: none.
   string entities = 4;
