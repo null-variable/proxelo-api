@@ -2846,8 +2846,12 @@ type Stream struct {
 	// Send PROXY protocol v2 instead of v1 (nginx proxy_protocol v2), with
 	// the client's TLS details and a CRC32C. Needs proxy_protocol.
 	ProxyProtocolV2 bool `protobuf:"varint,40,opt,name=proxy_protocol_v2,json=proxyProtocolV2,proto3" json:"proxy_protocol_v2,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Node IDs of the proxies that serve this; empty: every proxy. Others
+	// do not bind its address, so nodes may give one address different
+	// settings.
+	Nodes         []string `protobuf:"bytes,42,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Stream) Reset() {
@@ -3167,6 +3171,13 @@ func (x *Stream) GetProxyProtocolV2() bool {
 	return false
 }
 
+func (x *Stream) GetNodes() []string {
+	if x != nil {
+		return x.Nodes
+	}
+	return nil
+}
+
 // A mail proxy server (nginx mail server block).
 type Mail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3237,7 +3248,11 @@ type Mail struct {
 	SoKeepalive *SoKeepalive `protobuf:"bytes,29,opt,name=so_keepalive,json=soKeepalive,proto3" json:"so_keepalive,omitempty"`
 	// TLS from the first byte (nginx listen ssl). STARTTLS is not offered
 	// on such a connection.
-	Ssl           bool `protobuf:"varint,30,opt,name=ssl,proto3" json:"ssl,omitempty"`
+	Ssl bool `protobuf:"varint,30,opt,name=ssl,proto3" json:"ssl,omitempty"`
+	// Node IDs of the proxies that serve this; empty: every proxy. Others
+	// do not bind its address, so nodes may give one address different
+	// settings.
+	Nodes         []string `protobuf:"bytes,31,rep,name=nodes,proto3" json:"nodes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3480,6 +3495,13 @@ func (x *Mail) GetSsl() bool {
 		return x.Ssl
 	}
 	return false
+}
+
+func (x *Mail) GetNodes() []string {
+	if x != nil {
+		return x.Nodes
+	}
+	return nil
 }
 
 type StreamRoute struct {
@@ -4866,7 +4888,11 @@ type Listener struct {
 	Multipath bool `protobuf:"varint,17,opt,name=multipath,proto3" json:"multipath,omitempty"`
 	// QUIC settings of the HTTP/3 side (nginx ngx_http_v3_module). Unset:
 	// nginx's defaults.
-	Quic          *Quic `protobuf:"bytes,18,opt,name=quic,proto3" json:"quic,omitempty"`
+	Quic *Quic `protobuf:"bytes,18,opt,name=quic,proto3" json:"quic,omitempty"`
+	// Node IDs of the proxies that serve this; empty: every proxy. Others
+	// do not bind its address, so nodes may give one address different
+	// settings.
+	Nodes         []string `protobuf:"bytes,19,rep,name=nodes,proto3" json:"nodes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5023,6 +5049,13 @@ func (x *Listener) GetMultipath() bool {
 func (x *Listener) GetQuic() *Quic {
 	if x != nil {
 		return x.Quic
+	}
+	return nil
+}
+
+func (x *Listener) GetNodes() []string {
+	if x != nil {
+		return x.Nodes
 	}
 	return nil
 }
@@ -12631,7 +12664,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"CacheValid\x12\x1a\n" +
 	"\bstatuses\x18\x01 \x03(\rR\bstatuses\x12\x10\n" +
 	"\x03any\x18\x02 \x01(\bR\x03any\x12\x18\n" +
-	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xdf\f\n" +
+	"\aseconds\x18\x03 \x01(\rR\aseconds\"\xf5\f\n" +
 	"\x06Stream\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x10\n" +
@@ -12684,11 +12717,12 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tmultipath\x18% \x01(\bR\tmultipath\x12\x12\n" +
 	"\x04alpn\x18& \x03(\tR\x04alpn\x12)\n" +
 	"\x10reject_handshake\x18' \x01(\bR\x0frejectHandshake\x12*\n" +
-	"\x11proxy_protocol_v2\x18( \x01(\bR\x0fproxyProtocolV2B\r\n" +
+	"\x11proxy_protocol_v2\x18( \x01(\bR\x0fproxyProtocolV2\x12\x14\n" +
+	"\x05nodes\x18* \x03(\tR\x05nodesB\r\n" +
 	"\v_access_logB\f\n" +
 	"\n" +
 	"_responsesB\x0e\n" +
-	"\f_return_text\"\xdd\f\n" +
+	"\f_return_text\"\xf3\f\n" +
 	"\x04Mail\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x1d\n" +
@@ -12727,7 +12761,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"realIpFrom\x129\n" +
 	"\bresolver\x18\x1c \x01(\v2\x1d.proxelo.snapshot.v1.ResolverR\bresolver\x12C\n" +
 	"\fso_keepalive\x18\x1d \x01(\v2 .proxelo.snapshot.v1.SoKeepaliveR\vsoKeepalive\x12\x10\n" +
-	"\x03ssl\x18\x1e \x01(\bR\x03ssl\"]\n" +
+	"\x03ssl\x18\x1e \x01(\bR\x03ssl\x12\x14\n" +
+	"\x05nodes\x18\x1f \x03(\tR\x05nodes\"]\n" +
 	"\bProtocol\x12\x18\n" +
 	"\x14PROTOCOL_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rPROTOCOL_POP3\x10\x01\x12\x11\n" +
@@ -12861,7 +12896,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\vHeaderValue\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +
-	"\x06always\x18\x03 \x01(\bR\x06always\"\xca\x05\n" +
+	"\x06always\x18\x03 \x01(\bR\x06always\"\xe0\x05\n" +
 	"\bListener\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x1d\n" +
 	"\n" +
@@ -12883,7 +12918,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tfast_open\x18\x0f \x01(\rR\bfastOpen\x12\x1a\n" +
 	"\bdeferred\x18\x10 \x01(\bR\bdeferred\x12\x1c\n" +
 	"\tmultipath\x18\x11 \x01(\bR\tmultipath\x12-\n" +
-	"\x04quic\x18\x12 \x01(\v2\x19.proxelo.snapshot.v1.QuicR\x04quicB\x0f\n" +
+	"\x04quic\x18\x12 \x01(\v2\x19.proxelo.snapshot.v1.QuicR\x04quic\x12\x14\n" +
+	"\x05nodes\x18\x13 \x03(\tR\x05nodesB\x0f\n" +
 	"\r_default_site\"\x87\x01\n" +
 	"\x04Quic\x12\x0e\n" +
 	"\x02hq\x18\x01 \x01(\bR\x02hq\x12,\n" +

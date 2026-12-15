@@ -290,6 +290,10 @@ message Stream {
   // Send PROXY protocol v2 instead of v1 (nginx proxy_protocol v2), with
   // the client's TLS details and a CRC32C. Needs proxy_protocol.
   bool proxy_protocol_v2 = 40;
+  // Node IDs of the proxies that serve this; empty: every proxy. Others
+  // do not bind its address, so nodes may give one address different
+  // settings.
+  repeated string nodes = 42;
 }
 
 // A mail proxy server (nginx mail server block).
@@ -389,6 +393,10 @@ message Mail {
   // TLS from the first byte (nginx listen ssl). STARTTLS is not offered
   // on such a connection.
   bool ssl = 30;
+  // Node IDs of the proxies that serve this; empty: every proxy. Others
+  // do not bind its address, so nodes may give one address different
+  // settings.
+  repeated string nodes = 31;
 }
 
 message StreamRoute {
@@ -691,6 +699,10 @@ message Listener {
   // QUIC settings of the HTTP/3 side (nginx ngx_http_v3_module). Unset:
   // nginx's defaults.
   Quic quic = 18;
+  // Node IDs of the proxies that serve this; empty: every proxy. Others
+  // do not bind its address, so nodes may give one address different
+  // settings.
+  repeated string nodes = 19;
 }
 
 // Quic is how an HTTP/3 listener runs QUIC.
