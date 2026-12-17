@@ -1609,6 +1609,16 @@ message Mirror {
   repeated string uris = 1;
   // The original body goes along (mirror_request_body).
   bool request_body = 2;
+  // Named routes the copy starts in, with the original's own URI.
+  repeated MirrorRoute routes = 3;
+}
+
+message MirrorRoute {
+  // Index in Site.named_routes.
+  uint32 named = 1;
+  // Share of requests copied, in hundredths of a percent (0-10000).
+  // Unset: every request.
+  optional uint32 basis_points = 2;
 }
 
 // Access holds the nginx preaccess and access phase settings of a route,
@@ -2174,6 +2184,13 @@ message ProxyAction {
   // resolved with the resolver of upstream, which must be dynamic, and
   // requested on port 80, or 443 with its TLS. Empty: upstream's targets.
   string target = 29;
+  // Each try must have its whole response within this long of its start.
+  // Past it the request ends: with 504 while nothing went to the client,
+  // else by closing the connection. Zero: no limit.
+  uint32 response_timeout_ms = 31;
+  // The same for the whole request, from its arrival, across tries. Zero:
+  // no limit.
+  uint32 request_timeout_ms = 32;
 }
 
 message UpstreamStore {
