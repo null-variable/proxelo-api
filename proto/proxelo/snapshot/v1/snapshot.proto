@@ -182,7 +182,8 @@ message CacheValid {
 message Stream {
   // Control plane resource ID.
   string id = 1;
-  // host:port.
+  // host:port. Empty: bound nowhere; a TLS listener's passthrough reaches
+  // it.
   string address = 2;
   // UDP instead of TCP: datagrams from one client address form a session.
   bool udp = 3;
@@ -703,6 +704,13 @@ message Listener {
   // do not bind its address, so nodes may give one address different
   // settings.
   repeated string nodes = 19;
+  // TLS listeners: index into Snapshot.streams of a TCP stream with
+  // ssl_preread. Before the handshake the ClientHello is read without
+  // consuming it; when one of that stream's routes matches its SNI name,
+  // the stream serves the connection as if it had accepted it (TLS
+  // passthrough), otherwise TLS terminates here. The stream usually has
+  // no address of its own.
+  optional uint32 passthrough = 20;
 }
 
 // Quic is how an HTTP/3 listener runs QUIC.

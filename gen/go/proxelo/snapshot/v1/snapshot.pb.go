@@ -2738,7 +2738,8 @@ type Stream struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Control plane resource ID.
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// host:port.
+	// host:port. Empty: bound nowhere; a TLS listener's passthrough reaches
+	// it.
 	Address string `protobuf:"bytes,2,opt,name=address,proto3" json:"address,omitempty"`
 	// UDP instead of TCP: datagrams from one client address form a session.
 	Udp       bool   `protobuf:"varint,3,opt,name=udp,proto3" json:"udp,omitempty"`
@@ -4892,7 +4893,14 @@ type Listener struct {
 	// Node IDs of the proxies that serve this; empty: every proxy. Others
 	// do not bind its address, so nodes may give one address different
 	// settings.
-	Nodes         []string `protobuf:"bytes,19,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	Nodes []string `protobuf:"bytes,19,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	// TLS listeners: index into Snapshot.streams of a TCP stream with
+	// ssl_preread. Before the handshake the ClientHello is read without
+	// consuming it; when one of that stream's routes matches its SNI name,
+	// the stream serves the connection as if it had accepted it (TLS
+	// passthrough), otherwise TLS terminates here. The stream usually has
+	// no address of its own.
+	Passthrough   *uint32 `protobuf:"varint,20,opt,name=passthrough,proto3,oneof" json:"passthrough,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5058,6 +5066,13 @@ func (x *Listener) GetNodes() []string {
 		return x.Nodes
 	}
 	return nil
+}
+
+func (x *Listener) GetPassthrough() uint32 {
+	if x != nil && x.Passthrough != nil {
+		return *x.Passthrough
+	}
+	return 0
 }
 
 // Quic is how an HTTP/3 listener runs QUIC.
@@ -12981,7 +12996,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\vHeaderValue\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +
-	"\x06always\x18\x03 \x01(\bR\x06always\"\xe0\x05\n" +
+	"\x06always\x18\x03 \x01(\bR\x06always\"\x97\x06\n" +
 	"\bListener\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x1d\n" +
 	"\n" +
@@ -13004,8 +13019,10 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\bdeferred\x18\x10 \x01(\bR\bdeferred\x12\x1c\n" +
 	"\tmultipath\x18\x11 \x01(\bR\tmultipath\x12-\n" +
 	"\x04quic\x18\x12 \x01(\v2\x19.proxelo.snapshot.v1.QuicR\x04quic\x12\x14\n" +
-	"\x05nodes\x18\x13 \x03(\tR\x05nodesB\x0f\n" +
-	"\r_default_site\"\x87\x01\n" +
+	"\x05nodes\x18\x13 \x03(\tR\x05nodes\x12%\n" +
+	"\vpassthrough\x18\x14 \x01(\rH\x01R\vpassthrough\x88\x01\x01B\x0f\n" +
+	"\r_default_siteB\x0e\n" +
+	"\f_passthrough\"\x87\x01\n" +
 	"\x04Quic\x12\x0e\n" +
 	"\x02hq\x18\x01 \x01(\bR\x02hq\x12,\n" +
 	"\x12stream_buffer_size\x18\x02 \x01(\x04R\x10streamBufferSize\x12\x14\n" +
