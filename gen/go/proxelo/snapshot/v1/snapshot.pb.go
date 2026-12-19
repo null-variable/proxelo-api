@@ -11445,8 +11445,14 @@ type ProxyAction struct {
 	RetryBackoffMs uint32 `protobuf:"varint,33,opt,name=retry_backoff_ms,json=retryBackoffMs,proto3" json:"retry_backoff_ms,omitempty"`
 	// Zero: ten times retry_backoff_ms.
 	RetryMaxBackoffMs uint32 `protobuf:"varint,34,opt,name=retry_max_backoff_ms,json=retryMaxBackoffMs,proto3" json:"retry_max_backoff_ms,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Request hedging: when the first try of a request without a body that
+	// may be retried has no response head after this long, the same request
+	// goes to another target too, and the response head that arrives first
+	// wins; the other connection is closed. It takes a retry of the circuit
+	// breaker. HTTP upstreams only. Zero: none.
+	HedgeDelayMs  uint32 `protobuf:"varint,35,opt,name=hedge_delay_ms,json=hedgeDelayMs,proto3" json:"hedge_delay_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ProxyAction) Reset() {
@@ -11713,6 +11719,13 @@ func (x *ProxyAction) GetRetryBackoffMs() uint32 {
 func (x *ProxyAction) GetRetryMaxBackoffMs() uint32 {
 	if x != nil {
 		return x.RetryMaxBackoffMs
+	}
+	return 0
+}
+
+func (x *ProxyAction) GetHedgeDelayMs() uint32 {
+	if x != nil {
+		return x.HedgeDelayMs
 	}
 	return 0
 }
@@ -14339,7 +14352,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04move\x18\x05 \x01(\bR\x04move\x12/\n" +
 	"\x14create_full_put_path\x18\x06 \x01(\bR\x11createFullPutPath\x12(\n" +
 	"\x10min_delete_depth\x18\a \x01(\rR\x0eminDeleteDepth\x12\x16\n" +
-	"\x06access\x18\b \x01(\rR\x06access\"\x8f\f\n" +
+	"\x06access\x18\b \x01(\rR\x06access\"\xb5\f\n" +
 	"\vProxyAction\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12,\n" +
 	"\x12connect_timeout_ms\x18\x02 \x01(\rR\x10connectTimeoutMs\x12&\n" +
@@ -14376,7 +14389,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x13response_timeout_ms\x18\x1f \x01(\rR\x11responseTimeoutMs\x12,\n" +
 	"\x12request_timeout_ms\x18  \x01(\rR\x10requestTimeoutMs\x12(\n" +
 	"\x10retry_backoff_ms\x18! \x01(\rR\x0eretryBackoffMs\x12/\n" +
-	"\x14retry_max_backoff_ms\x18\" \x01(\rR\x11retryMaxBackoffMsB\a\n" +
+	"\x14retry_max_backoff_ms\x18\" \x01(\rR\x11retryMaxBackoffMs\x12$\n" +
+	"\x0ehedge_delay_ms\x18# \x01(\rR\fhedgeDelayMsB\a\n" +
 	"\x05_body\";\n" +
 	"\rUpstreamStore\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +

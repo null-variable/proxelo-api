@@ -2252,6 +2252,12 @@ message ProxyAction {
   uint32 retry_backoff_ms = 33;
   // Zero: ten times retry_backoff_ms.
   uint32 retry_max_backoff_ms = 34;
+  // Request hedging: when the first try of a request without a body that
+  // may be retried has no response head after this long, the same request
+  // goes to another target too, and the response head that arrives first
+  // wins; the other connection is closed. It takes a retry of the circuit
+  // breaker. HTTP upstreams only. Zero: none.
+  uint32 hedge_delay_ms = 35;
 }
 
 message UpstreamStore {
