@@ -45,6 +45,8 @@ message Snapshot {
   // "$". Templates may use them; one has no value until a set runs in the
   // request or session.
   repeated string variables = 14;
+  // OpenTelemetry trace exporters that sites and routes name by index.
+  repeated Tracer tracers = 16;
 }
 
 // WasmModule names a module by the SHA-256 of its bytes.
@@ -605,6 +607,27 @@ message Certificate {
 }
 
 // AccessLog is one nginx access_log with its log_format.
+// Tracer records a span for each request and sends them to an
+// OpenTelemetry collector over OTLP/HTTP (JSON). A request with a W3C
+// traceparent header continues its trace; one without starts a new trace.
+// The upstream request carries traceparent with the span's ID either way.
+message Tracer {
+  // OTLP/HTTP traces endpoint, such as http://collector:4318/v1/traces.
+  string endpoint = 1;
+  // service.name of the spans. Empty: "proxelo".
+  string service_name = 2;
+  // Share of new traces recorded, in basis points; a request whose
+  // traceparent says sampled is always recorded. Zero: none, so only
+  // sampled parents are. 10000: all.
+  uint32 sample_basis_points = 3;
+  // Extra headers sent to the collector, such as an API key.
+  repeated HeaderValue headers = 4;
+  // Spans waiting to be sent at most; more are dropped. Zero: 2048.
+  uint32 queue_size = 5;
+  // Spans are sent at least this often. Zero: 5 s.
+  uint32 flush_ms = 6;
+}
+
 message AccessLog {
   // "stdout", "stderr" or an absolute file path, opened for appending.
   string path = 1;
@@ -1209,6 +1232,9 @@ message Site {
   // What the site's requests that end outside any route do afterwards
   // (post_action). Unset: nothing.
   PostAction post_action = 20;
+  // Index into Snapshot.tracers for requests that end before a route is
+  // chosen. Unset: not traced.
+  optional uint32 tracer = 21;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
@@ -1395,6 +1421,8 @@ message Route {
   // Delays or fails a share of the requests that reach the route's content,
   // for testing how clients cope. Unset: none.
   Fault fault = 24;
+  // Index into Snapshot.tracers. Unset: not traced.
+  optional uint32 tracer = 25;
 }
 
 // Fault injection (Envoy fault filter), decided once per request, not for
