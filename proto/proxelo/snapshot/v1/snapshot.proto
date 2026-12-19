@@ -2434,6 +2434,31 @@ message CircuitBreaker {
   uint32 retry_budget_percent = 3;
   // Zero: 3.
   uint32 min_retry_concurrency = 4;
+  // Requests in progress at most, found from their latency rather than
+  // set (Envoy adaptive concurrency). Unset: none.
+  AdaptiveConcurrency adaptive = 5;
+}
+
+// AdaptiveConcurrency adjusts an upstream's limit on requests in progress
+// by the gradient of its latency: each interval_ms the limit becomes
+// limit * min_rtt / sample_rtt plus headroom, where min_rtt is the lowest
+// latency seen in the last min_rtt_window_ms and sample_rtt the
+// percentile latency of the interval, within min_limit and max_limit. A
+// request over the limit gets 503 at once, like max_requests.
+message AdaptiveConcurrency {
+  // Zero: 100 ms.
+  uint32 interval_ms = 1;
+  // Zero: 30 s.
+  uint32 min_rtt_window_ms = 2;
+  // Percentile of the interval's latencies, 1 to 100. Zero: 90.
+  uint32 percentile = 3;
+  // Zero: 3.
+  uint32 min_limit = 4;
+  // Zero: 1000.
+  uint32 max_limit = 5;
+  // Latency allowed above min_rtt before the limit shrinks, in percent.
+  // Zero: 10 (Envoy's buffer).
+  uint32 tolerance_percent = 6;
 }
 
 // OutlierDetection takes a target out after errors in a row, or after an
