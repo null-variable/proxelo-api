@@ -2397,11 +2397,19 @@ message CircuitBreaker {
   // without waiting in the queue. Zero: no limit.
   uint32 max_requests = 1;
   // Retries in progress at most; a request that would retry over it ends
-  // with what its last try got. Zero: no limit.
+  // with what its last try got. Zero: no limit. Ignored with
+  // retry_budget_percent.
   uint32 max_retries = 2;
+  // Retries in progress at most as a share of the requests in progress, in
+  // percent (Envoy retry budget), but at least min_retry_concurrency. Zero:
+  // max_retries applies instead.
+  uint32 retry_budget_percent = 3;
+  // Zero: 3.
+  uint32 min_retry_concurrency = 4;
 }
 
-// OutlierDetection takes a target out after errors in a row: for
+// OutlierDetection takes a target out after errors in a row, or after an
+// interval in which it erred much more than the others: for
 // base_ejection_ms times the number of times it was taken out, at most
 // max_ejection_ms. An error is a connection failure, a timeout or a 5xx
 // response; a gateway error is a connection failure, a timeout, 502, 503 or
@@ -2421,6 +2429,41 @@ message OutlierDetection {
   // Share of the targets out at once at most, in percent; at least one may
   // always be. Zero: 10.
   uint32 max_ejection_percent = 5;
+  // Every interval_ms, targets are judged by their success rate over it.
+  // Unset: not judged.
+  OutlierSuccessRate success_rate = 6;
+  // Every interval_ms, targets are judged by their share of errors over it.
+  // Unset: not judged.
+  OutlierFailurePercentage failure_percentage = 7;
+  // How long the success rate and failure percentage are counted over.
+  // Zero: 10 s.
+  uint32 interval_ms = 8;
+}
+
+// OutlierSuccessRate takes out a target whose success rate is below the
+// mean of the targets' rates minus stdev_factor standard deviations, among
+// targets with request_volume requests in the interval, when there are at
+// least minimum_hosts of them (Envoy success rate ejection).
+message OutlierSuccessRate {
+  // Zero: 5.
+  uint32 minimum_hosts = 1;
+  // Zero: 100.
+  uint32 request_volume = 2;
+  // In thousandths. Zero: 1900 (1.9).
+  uint32 stdev_factor = 3;
+}
+
+// OutlierFailurePercentage takes out a target with at least threshold
+// percent errors, among targets with request_volume requests in the
+// interval, when there are at least minimum_hosts of them (Envoy failure
+// percentage ejection).
+message OutlierFailurePercentage {
+  // Percent, at most 100. Zero: 85.
+  uint32 threshold = 1;
+  // Zero: 5.
+  uint32 minimum_hosts = 2;
+  // Zero: 50.
+  uint32 request_volume = 3;
 }
 
 // Resolver is nginx resolver and resolver_timeout.
