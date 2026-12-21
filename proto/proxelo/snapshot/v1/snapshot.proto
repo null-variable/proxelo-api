@@ -1703,6 +1703,40 @@ message Access {
   // nginx limit_except: requests whose method is not listed (GET includes
   // HEAD) use limit_except.access instead of this access. Unset: none.
   LimitExcept limit_except = 11;
+  // A rate limit service shared by every proxy decides, after the rate and
+  // connection limits. Unset: none.
+  GlobalRateLimit global_rate_limit = 12;
+}
+
+// GlobalRateLimit asks an Envoy rate limit service
+// (envoy.service.ratelimit.v3.RateLimitService/ShouldRateLimit, gRPC over
+// HTTP/2) about each request, once per request. OVER_LIMIT answers with
+// status and the service's response headers; a failed or late call lets
+// the request through unless failure_mode_deny.
+message GlobalRateLimit {
+  // Index into Snapshot.upstreams: the service, over h2c, or HTTP/2 over
+  // TLS when the upstream has tls.
+  uint32 upstream = 1;
+  string domain = 2;
+  // Sent in order; one with an entry whose value expands to "" is left
+  // out, and with none left the service is not asked.
+  repeated RateLimitDescriptor descriptors = 3;
+  // For the whole call, connecting included. 0: 20 ms.
+  uint32 timeout_ms = 4;
+  // A failed or late call answers 500 instead of letting the request pass.
+  bool failure_mode_deny = 5;
+  // Answer when over the limit. 0: 429.
+  uint32 status = 6;
+}
+
+message RateLimitDescriptor {
+  repeated RateLimitEntry entries = 1;
+}
+
+message RateLimitEntry {
+  string key = 1;
+  // Template.
+  string value = 2;
 }
 
 message LimitExcept {
