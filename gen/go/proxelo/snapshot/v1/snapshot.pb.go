@@ -12029,8 +12029,13 @@ type Upstream struct {
 	// Targets ejected after errors in a row (Envoy outlier detection).
 	// Unset: none.
 	OutlierDetection *OutlierDetection `protobuf:"bytes,22,opt,name=outlier_detection,json=outlierDetection,proto3" json:"outlier_detection,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Round robin, least_conn and least_time take only targets in the
+	// proxy's own zone (its --zone) while one of them is available, and the
+	// others otherwise (Kubernetes PreferClose). Random, hash methods and
+	// sticky sessions ignore zones; so does a proxy without a zone.
+	PreferZone    bool `protobuf:"varint,23,opt,name=prefer_zone,json=preferZone,proto3" json:"prefer_zone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Upstream) Reset() {
@@ -12215,6 +12220,13 @@ func (x *Upstream) GetOutlierDetection() *OutlierDetection {
 		return x.OutlierDetection
 	}
 	return nil
+}
+
+func (x *Upstream) GetPreferZone() bool {
+	if x != nil {
+		return x.PreferZone
+	}
+	return false
 }
 
 // CircuitBreaker caps what an upstream takes at once, on every node by
@@ -13277,7 +13289,10 @@ type Target struct {
 	// system resolver, which gives none); at least 1 s.
 	ResolveIntervalMs uint32 `protobuf:"varint,8,opt,name=resolve_interval_ms,json=resolveIntervalMs,proto3" json:"resolve_interval_ms,omitempty"`
 	// Sticky route value naming this target (nginx server route=).
-	Route         string `protobuf:"bytes,9,opt,name=route,proto3" json:"route,omitempty"`
+	Route string `protobuf:"bytes,9,opt,name=route,proto3" json:"route,omitempty"`
+	// Zone of the target, such as a Kubernetes topology.kubernetes.io/zone,
+	// for prefer_zone.
+	Zone          string `protobuf:"bytes,10,opt,name=zone,proto3" json:"zone,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -13371,6 +13386,13 @@ func (x *Target) GetResolveIntervalMs() uint32 {
 func (x *Target) GetRoute() string {
 	if x != nil {
 		return x.Route
+	}
+	return ""
+}
+
+func (x *Target) GetZone() string {
+	if x != nil {
+		return x.Zone
 	}
 	return ""
 }
@@ -14415,7 +14437,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06Metric\x12\x16\n" +
 	"\x12METRIC_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10METRIC_LAST_BYTE\x10\x01\x12\x12\n" +
-	"\x0eMETRIC_CONNECT\x10\x02\"\xff\t\n" +
+	"\x0eMETRIC_CONNECT\x10\x02\"\xa0\n" +
+	"\n" +
 	"\bUpstream\x125\n" +
 	"\atargets\x18\x01 \x03(\v2\x1b.proxelo.snapshot.v1.TargetR\atargets\x12E\n" +
 	"\tbalancing\x18\x02 \x01(\x0e2'.proxelo.snapshot.v1.Upstream.BalancingR\tbalancing\x12%\n" +
@@ -14443,7 +14466,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"least_time\x18\x13 \x01(\v2\x1e.proxelo.snapshot.v1.LeastTimeR\tleastTime\x12\x18\n" +
 	"\adynamic\x18\x14 \x01(\bR\adynamic\x12L\n" +
 	"\x0fcircuit_breaker\x18\x15 \x01(\v2#.proxelo.snapshot.v1.CircuitBreakerR\x0ecircuitBreaker\x12R\n" +
-	"\x11outlier_detection\x18\x16 \x01(\v2%.proxelo.snapshot.v1.OutlierDetectionR\x10outlierDetection\"\xef\x01\n" +
+	"\x11outlier_detection\x18\x16 \x01(\v2%.proxelo.snapshot.v1.OutlierDetectionR\x10outlierDetection\x12\x1f\n" +
+	"\vprefer_zone\x18\x17 \x01(\bR\n" +
+	"preferZone\"\xef\x01\n" +
 	"\tBalancing\x12\x19\n" +
 	"\x15BALANCING_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15BALANCING_ROUND_ROBIN\x10\x01\x12\x18\n" +
@@ -14560,7 +14585,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\n" +
 	"KIND_ROUTE\x10\x02\x12\x0e\n" +
 	"\n" +
-	"KIND_LEARN\x10\x03\"\x87\x02\n" +
+	"KIND_LEARN\x10\x03\"\x9b\x02\n" +
 	"\x06Target\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x16\n" +
 	"\x06weight\x18\x02 \x01(\rR\x06weight\x12\x16\n" +
@@ -14570,7 +14595,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\rslow_start_ms\x18\x06 \x01(\rR\vslowStartMs\x12\x18\n" +
 	"\aresolve\x18\a \x01(\bR\aresolve\x12.\n" +
 	"\x13resolve_interval_ms\x18\b \x01(\rR\x11resolveIntervalMs\x12\x14\n" +
-	"\x05route\x18\t \x01(\tR\x05route*W\n" +
+	"\x05route\x18\t \x01(\tR\x05route\x12\x12\n" +
+	"\x04zone\x18\n" +
+	" \x01(\tR\x04zone*W\n" +
 	"\n" +
 	"BodyInFile\x12\x1c\n" +
 	"\x18BODY_IN_FILE_UNSPECIFIED\x10\x00\x12\x13\n" +

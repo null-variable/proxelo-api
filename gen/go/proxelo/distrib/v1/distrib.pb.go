@@ -330,7 +330,10 @@ type DiscoveredTargets struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	UpstreamId string                 `protobuf:"bytes,1,opt,name=upstream_id,json=upstreamId,proto3" json:"upstream_id,omitempty"`
 	// host:port, an IP address with a port.
-	Addresses     []string `protobuf:"bytes,2,rep,name=addresses,proto3" json:"addresses,omitempty"`
+	Addresses []string `protobuf:"bytes,2,rep,name=addresses,proto3" json:"addresses,omitempty"`
+	// Zone of an address, for the upstream's prefer_zone; addresses without
+	// a known zone are absent.
+	Zones         map[string]string `protobuf:"bytes,3,rep,name=zones,proto3" json:"zones,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -375,6 +378,13 @@ func (x *DiscoveredTargets) GetUpstreamId() string {
 func (x *DiscoveredTargets) GetAddresses() []string {
 	if x != nil {
 		return x.Addresses
+	}
+	return nil
+}
+
+func (x *DiscoveredTargets) GetZones() map[string]string {
+	if x != nil {
+		return x.Zones
 	}
 	return nil
 }
@@ -1647,11 +1657,16 @@ const file_proxelo_distrib_v1_distrib_proto_rawDesc = "" +
 	"\n" +
 	"discovered\x18\a \x01(\v2%.proxelo.distrib.v1.DiscoveredTargetsH\x00R\n" +
 	"discoveredB\x06\n" +
-	"\x04kind\"R\n" +
+	"\x04kind\"\xd4\x01\n" +
 	"\x11DiscoveredTargets\x12\x1f\n" +
 	"\vupstream_id\x18\x01 \x01(\tR\n" +
 	"upstreamId\x12\x1c\n" +
-	"\taddresses\x18\x02 \x03(\tR\taddresses\"\x86\x01\n" +
+	"\taddresses\x18\x02 \x03(\tR\taddresses\x12F\n" +
+	"\x05zones\x18\x03 \x03(\v20.proxelo.distrib.v1.DiscoveredTargets.ZonesEntryR\x05zones\x1a8\n" +
+	"\n" +
+	"ZonesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x86\x01\n" +
 	"\x05Purge\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\tR\x06zoneId\x12\x12\n" +
@@ -1766,7 +1781,7 @@ func file_proxelo_distrib_v1_distrib_proto_rawDescGZIP() []byte {
 	return file_proxelo_distrib_v1_distrib_proto_rawDescData
 }
 
-var file_proxelo_distrib_v1_distrib_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_proxelo_distrib_v1_distrib_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_proxelo_distrib_v1_distrib_proto_goTypes = []any{
 	(*SyncRequest)(nil),       // 0: proxelo.distrib.v1.SyncRequest
 	(*SyncResponse)(nil),      // 1: proxelo.distrib.v1.SyncResponse
@@ -1787,7 +1802,8 @@ var file_proxelo_distrib_v1_distrib_proto_goTypes = []any{
 	(*RouteStats)(nil),        // 16: proxelo.distrib.v1.RouteStats
 	(*TargetStats)(nil),       // 17: proxelo.distrib.v1.TargetStats
 	(*Ack)(nil),               // 18: proxelo.distrib.v1.Ack
-	(*v1.Snapshot)(nil),       // 19: proxelo.snapshot.v1.Snapshot
+	nil,                       // 19: proxelo.distrib.v1.DiscoveredTargets.ZonesEntry
+	(*v1.Snapshot)(nil),       // 20: proxelo.snapshot.v1.Snapshot
 }
 var file_proxelo_distrib_v1_distrib_proto_depIdxs = []int32{
 	12, // 0: proxelo.distrib.v1.SyncRequest.hello:type_name -> proxelo.distrib.v1.Hello
@@ -1795,26 +1811,27 @@ var file_proxelo_distrib_v1_distrib_proto_depIdxs = []int32{
 	14, // 2: proxelo.distrib.v1.SyncRequest.stats:type_name -> proxelo.distrib.v1.Stats
 	6,  // 3: proxelo.distrib.v1.SyncRequest.tap_events:type_name -> proxelo.distrib.v1.TapEvents
 	4,  // 4: proxelo.distrib.v1.SyncRequest.purge_done:type_name -> proxelo.distrib.v1.PurgeDone
-	19, // 5: proxelo.distrib.v1.SyncResponse.snapshot:type_name -> proxelo.snapshot.v1.Snapshot
+	20, // 5: proxelo.distrib.v1.SyncResponse.snapshot:type_name -> proxelo.snapshot.v1.Snapshot
 	9,  // 6: proxelo.distrib.v1.SyncResponse.challenges:type_name -> proxelo.distrib.v1.Challenges
 	5,  // 7: proxelo.distrib.v1.SyncResponse.tap:type_name -> proxelo.distrib.v1.TapFilter
 	3,  // 8: proxelo.distrib.v1.SyncResponse.purge:type_name -> proxelo.distrib.v1.Purge
 	13, // 9: proxelo.distrib.v1.SyncResponse.wasm_chunk:type_name -> proxelo.distrib.v1.WasmChunk
 	2,  // 10: proxelo.distrib.v1.SyncResponse.discovered:type_name -> proxelo.distrib.v1.DiscoveredTargets
-	7,  // 11: proxelo.distrib.v1.TapEvents.events:type_name -> proxelo.distrib.v1.TapEvent
-	8,  // 12: proxelo.distrib.v1.TapEvent.headers:type_name -> proxelo.distrib.v1.TapHeader
-	10, // 13: proxelo.distrib.v1.Challenges.http01:type_name -> proxelo.distrib.v1.HttpChallenge
-	11, // 14: proxelo.distrib.v1.Challenges.tls_alpn01:type_name -> proxelo.distrib.v1.TlsAlpnChallenge
-	15, // 15: proxelo.distrib.v1.Stats.sites:type_name -> proxelo.distrib.v1.SiteStats
-	16, // 16: proxelo.distrib.v1.Stats.routes:type_name -> proxelo.distrib.v1.RouteStats
-	17, // 17: proxelo.distrib.v1.Stats.targets:type_name -> proxelo.distrib.v1.TargetStats
-	0,  // 18: proxelo.distrib.v1.DistributionService.Sync:input_type -> proxelo.distrib.v1.SyncRequest
-	1,  // 19: proxelo.distrib.v1.DistributionService.Sync:output_type -> proxelo.distrib.v1.SyncResponse
-	19, // [19:20] is the sub-list for method output_type
-	18, // [18:19] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	19, // 11: proxelo.distrib.v1.DiscoveredTargets.zones:type_name -> proxelo.distrib.v1.DiscoveredTargets.ZonesEntry
+	7,  // 12: proxelo.distrib.v1.TapEvents.events:type_name -> proxelo.distrib.v1.TapEvent
+	8,  // 13: proxelo.distrib.v1.TapEvent.headers:type_name -> proxelo.distrib.v1.TapHeader
+	10, // 14: proxelo.distrib.v1.Challenges.http01:type_name -> proxelo.distrib.v1.HttpChallenge
+	11, // 15: proxelo.distrib.v1.Challenges.tls_alpn01:type_name -> proxelo.distrib.v1.TlsAlpnChallenge
+	15, // 16: proxelo.distrib.v1.Stats.sites:type_name -> proxelo.distrib.v1.SiteStats
+	16, // 17: proxelo.distrib.v1.Stats.routes:type_name -> proxelo.distrib.v1.RouteStats
+	17, // 18: proxelo.distrib.v1.Stats.targets:type_name -> proxelo.distrib.v1.TargetStats
+	0,  // 19: proxelo.distrib.v1.DistributionService.Sync:input_type -> proxelo.distrib.v1.SyncRequest
+	1,  // 20: proxelo.distrib.v1.DistributionService.Sync:output_type -> proxelo.distrib.v1.SyncResponse
+	20, // [20:21] is the sub-list for method output_type
+	19, // [19:20] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_proxelo_distrib_v1_distrib_proto_init() }
@@ -1844,7 +1861,7 @@ func file_proxelo_distrib_v1_distrib_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxelo_distrib_v1_distrib_proto_rawDesc), len(file_proxelo_distrib_v1_distrib_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

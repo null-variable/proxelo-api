@@ -47,6 +47,9 @@ message DiscoveredTargets {
   string upstream_id = 1;
   // host:port, an IP address with a port.
   repeated string addresses = 2;
+  // Zone of an address, for the upstream's prefer_zone; addresses without
+  // a known zone are absent.
+  map<string, string> zones = 3;
 }
 
 // Purge removes cache entries of one zone. An entry goes when any of keys,

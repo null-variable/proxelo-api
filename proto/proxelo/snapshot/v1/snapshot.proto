@@ -2421,6 +2421,11 @@ message Upstream {
   // Targets ejected after errors in a row (Envoy outlier detection).
   // Unset: none.
   OutlierDetection outlier_detection = 22;
+  // Round robin, least_conn and least_time take only targets in the
+  // proxy's own zone (its --zone) while one of them is available, and the
+  // others otherwise (Kubernetes PreferClose). Random, hash methods and
+  // sticky sessions ignore zones; so does a proxy without a zone.
+  bool prefer_zone = 23;
 }
 
 // CircuitBreaker caps what an upstream takes at once, on every node by
@@ -2683,4 +2688,7 @@ message Target {
   uint32 resolve_interval_ms = 8;
   // Sticky route value naming this target (nginx server route=).
   string route = 9;
+  // Zone of the target, such as a Kubernetes topology.kubernetes.io/zone,
+  // for prefer_zone.
+  string zone = 10;
 }
