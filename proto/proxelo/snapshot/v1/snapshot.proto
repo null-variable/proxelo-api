@@ -2710,6 +2710,12 @@ message UpstreamTls {
   // OpenSSL configuration commands applied in order after the other
   // settings (proxy_ssl_conf_command).
   repeated ConfCommand conf_commands = 14;
+  // With either list set, the target's certificate must have one of these
+  // names among its subject alternative names, and server_name is only sent
+  // as SNI. A DNS name also matches a certificate's wildcard for it. Need
+  // verify.
+  repeated string verify_dns_names = 15;
+  repeated string verify_uris = 16;
 }
 
 // Active health checks run by every node against every target. A target

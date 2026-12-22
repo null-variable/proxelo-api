@@ -13362,9 +13362,15 @@ type UpstreamTls struct {
 	Alpn []string `protobuf:"bytes,13,rep,name=alpn,proto3" json:"alpn,omitempty"`
 	// OpenSSL configuration commands applied in order after the other
 	// settings (proxy_ssl_conf_command).
-	ConfCommands  []*ConfCommand `protobuf:"bytes,14,rep,name=conf_commands,json=confCommands,proto3" json:"conf_commands,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ConfCommands []*ConfCommand `protobuf:"bytes,14,rep,name=conf_commands,json=confCommands,proto3" json:"conf_commands,omitempty"`
+	// With either list set, the target's certificate must have one of these
+	// names among its subject alternative names, and server_name is only sent
+	// as SNI. A DNS name also matches a certificate's wildcard for it. Need
+	// verify.
+	VerifyDnsNames []string `protobuf:"bytes,15,rep,name=verify_dns_names,json=verifyDnsNames,proto3" json:"verify_dns_names,omitempty"`
+	VerifyUris     []string `protobuf:"bytes,16,rep,name=verify_uris,json=verifyUris,proto3" json:"verify_uris,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UpstreamTls) Reset() {
@@ -13491,6 +13497,20 @@ func (x *UpstreamTls) GetAlpn() []string {
 func (x *UpstreamTls) GetConfCommands() []*ConfCommand {
 	if x != nil {
 		return x.ConfCommands
+	}
+	return nil
+}
+
+func (x *UpstreamTls) GetVerifyDnsNames() []string {
+	if x != nil {
+		return x.VerifyDnsNames
+	}
+	return nil
+}
+
+func (x *UpstreamTls) GetVerifyUris() []string {
+	if x != nil {
+		return x.VerifyUris
 	}
 	return nil
 }
@@ -15149,7 +15169,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\ano_ipv4\x18\x03 \x01(\bR\x06noIpv4\x12\x17\n" +
 	"\ano_ipv6\x18\x04 \x01(\bR\x06noIpv6\x12\x1d\n" +
 	"\n" +
-	"timeout_ms\x18\x05 \x01(\rR\ttimeoutMs\"\xa0\x04\n" +
+	"timeout_ms\x18\x05 \x01(\rR\ttimeoutMs\"\xeb\x04\n" +
 	"\vUpstreamTls\x12\x1f\n" +
 	"\vserver_name\x18\x01 \x01(\tR\n" +
 	"serverName\x12\x10\n" +
@@ -15168,7 +15188,10 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x03crl\x18\v \x01(\tR\x03crl\x12(\n" +
 	"\x10no_session_reuse\x18\f \x01(\bR\x0enoSessionReuse\x12\x12\n" +
 	"\x04alpn\x18\r \x03(\tR\x04alpn\x12E\n" +
-	"\rconf_commands\x18\x0e \x03(\v2 .proxelo.snapshot.v1.ConfCommandR\fconfCommandsB\x0e\n" +
+	"\rconf_commands\x18\x0e \x03(\v2 .proxelo.snapshot.v1.ConfCommandR\fconfCommands\x12(\n" +
+	"\x10verify_dns_names\x18\x0f \x03(\tR\x0everifyDnsNames\x12\x1f\n" +
+	"\vverify_uris\x18\x10 \x03(\tR\n" +
+	"verifyUrisB\x0e\n" +
 	"\f_certificate\"\xff\x02\n" +
 	"\vHealthCheck\x129\n" +
 	"\x04kind\x18\x01 \x01(\x0e2%.proxelo.snapshot.v1.HealthCheck.KindR\x04kind\x12\x1f\n" +
