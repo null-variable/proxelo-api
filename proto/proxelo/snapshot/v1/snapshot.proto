@@ -1430,6 +1430,10 @@ message Route {
   // Cross-origin requests the route takes. Unset: the proxy leaves CORS to
   // the content.
   Cors cors = 26;
+  // Routes of a lower tier are searched first, by path and conditions; the
+  // next tier is searched only when none of them matches. Set on a site's
+  // top-level routes only.
+  uint32 tier = 27;
 }
 
 // Cors answers preflight requests (OPTIONS with Origin and

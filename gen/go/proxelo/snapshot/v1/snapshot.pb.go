@@ -7565,7 +7565,11 @@ type Route struct {
 	Tracer *uint32 `protobuf:"varint,25,opt,name=tracer,proto3,oneof" json:"tracer,omitempty"`
 	// Cross-origin requests the route takes. Unset: the proxy leaves CORS to
 	// the content.
-	Cors          *Cors `protobuf:"bytes,26,opt,name=cors,proto3" json:"cors,omitempty"`
+	Cors *Cors `protobuf:"bytes,26,opt,name=cors,proto3" json:"cors,omitempty"`
+	// Routes of a lower tier are searched first, by path and conditions; the
+	// next tier is searched only when none of them matches. Set on a site's
+	// top-level routes only.
+	Tier          uint32 `protobuf:"varint,27,opt,name=tier,proto3" json:"tier,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7780,6 +7784,13 @@ func (x *Route) GetCors() *Cors {
 		return x.Cors
 	}
 	return nil
+}
+
+func (x *Route) GetTier() uint32 {
+	if x != nil {
+		return x.Tier
+	}
+	return 0
 }
 
 // Cors answers preflight requests (OPTIONS with Origin and
@@ -14572,7 +14583,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"KIND_EXACT\x10\x01\x12\x11\n" +
 	"\rKIND_WILDCARD\x10\x02\x12\x0e\n" +
 	"\n" +
-	"KIND_REGEX\x10\x03\"\xd5\n" +
+	"KIND_REGEX\x10\x03\"\xe9\n" +
 	"\n" +
 	"\x05Route\x122\n" +
 	"\x04path\x18\x01 \x01(\v2\x1e.proxelo.snapshot.v1.PathMatchR\x04path\x123\n" +
@@ -14604,7 +14615,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"postAction\x120\n" +
 	"\x05fault\x18\x18 \x01(\v2\x1a.proxelo.snapshot.v1.FaultR\x05fault\x12\x1b\n" +
 	"\x06tracer\x18\x19 \x01(\rH\x01R\x06tracer\x88\x01\x01\x12-\n" +
-	"\x04cors\x18\x1a \x01(\v2\x19.proxelo.snapshot.v1.CorsR\x04corsB\r\n" +
+	"\x04cors\x18\x1a \x01(\v2\x19.proxelo.snapshot.v1.CorsR\x04cors\x12\x12\n" +
+	"\x04tier\x18\x1b \x01(\rR\x04tierB\r\n" +
 	"\v_access_logB\t\n" +
 	"\a_tracer\"\xe5\x01\n" +
 	"\x04Cors\x12#\n" +
