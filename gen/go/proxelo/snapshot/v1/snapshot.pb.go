@@ -9820,7 +9820,8 @@ func (x *BasicUser) GetHash() string {
 // auth_request. The upstream gets a GET without body carrying the request
 // headers and X-Forwarded-Method, -Proto, -Host and -Uri. 2xx allows, 401
 // and 403 are answered (401 with the upstream's WWW-Authenticate), anything
-// else or a failure answers 500.
+// else or a failure answers 500. With grpc the upstream is an Envoy
+// ext_authz service instead.
 type ForwardAuth struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Index into Snapshot.upstreams.
@@ -9831,7 +9832,29 @@ type ForwardAuth struct {
 	TimeoutMs uint32 `protobuf:"varint,3,opt,name=timeout_ms,json=timeoutMs,proto3" json:"timeout_ms,omitempty"`
 	// Lowercase response headers copied onto the request sent upstream on
 	// success; they are also variables $auth_resp_<name>.
-	CopyHeaders   []string `protobuf:"bytes,4,rep,name=copy_headers,json=copyHeaders,proto3" json:"copy_headers,omitempty"`
+	CopyHeaders []string `protobuf:"bytes,4,rep,name=copy_headers,json=copyHeaders,proto3" json:"copy_headers,omitempty"`
+	// Call envoy.service.auth.v3.Authorization/Check over HTTP/2 (h2c, or TLS
+	// when the upstream has tls). An OK answer's headers are set on or removed
+	// from the request sent upstream and its response headers added to the
+	// response; a denial's status (403 by default), headers and body are the
+	// answer. uri, copy_headers, original and pass_denial do not apply.
+	Grpc bool `protobuf:"varint,5,opt,name=grpc,proto3" json:"grpc,omitempty"`
+	// Send only the client headers in request_headers, and over HTTP
+	// Authorization. False: all of them.
+	LimitHeaders bool `protobuf:"varint,6,opt,name=limit_headers,json=limitHeaders,proto3" json:"limit_headers,omitempty"`
+	// Lowercase names.
+	RequestHeaders []string `protobuf:"bytes,7,rep,name=request_headers,json=requestHeaders,proto3" json:"request_headers,omitempty"`
+	// Send the request body along; one that is larger answers 413. 0: the
+	// body is not sent.
+	MaxBody uint64 `protobuf:"varint,8,opt,name=max_body,json=maxBody,proto3" json:"max_body,omitempty"`
+	// A failed or late check lets the request through.
+	FailureModeAllow bool `protobuf:"varint,9,opt,name=failure_mode_allow,json=failureModeAllow,proto3" json:"failure_mode_allow,omitempty"`
+	// The check has the client's method and Host rather than GET and the
+	// upstream's host.
+	Original bool `protobuf:"varint,10,opt,name=original,proto3" json:"original,omitempty"`
+	// Any answer but 2xx is sent to the client as it is, with its headers and
+	// body, rather than 401, 403 or 500 through the error pages.
+	PassDenial    bool `protobuf:"varint,11,opt,name=pass_denial,json=passDenial,proto3" json:"pass_denial,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9892,6 +9915,55 @@ func (x *ForwardAuth) GetCopyHeaders() []string {
 		return x.CopyHeaders
 	}
 	return nil
+}
+
+func (x *ForwardAuth) GetGrpc() bool {
+	if x != nil {
+		return x.Grpc
+	}
+	return false
+}
+
+func (x *ForwardAuth) GetLimitHeaders() bool {
+	if x != nil {
+		return x.LimitHeaders
+	}
+	return false
+}
+
+func (x *ForwardAuth) GetRequestHeaders() []string {
+	if x != nil {
+		return x.RequestHeaders
+	}
+	return nil
+}
+
+func (x *ForwardAuth) GetMaxBody() uint64 {
+	if x != nil {
+		return x.MaxBody
+	}
+	return 0
+}
+
+func (x *ForwardAuth) GetFailureModeAllow() bool {
+	if x != nil {
+		return x.FailureModeAllow
+	}
+	return false
+}
+
+func (x *ForwardAuth) GetOriginal() bool {
+	if x != nil {
+		return x.Original
+	}
+	return false
+}
+
+func (x *ForwardAuth) GetPassDenial() bool {
+	if x != nil {
+		return x.PassDenial
+	}
+	return false
 }
 
 // Jwt is nginx auth_jwt: a JSON Web Token (JWS, compact form) must carry a
@@ -14521,13 +14593,22 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05users\x18\x02 \x03(\v2\x1e.proxelo.snapshot.v1.BasicUserR\x05users\"3\n" +
 	"\tBasicUser\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04hash\x18\x02 \x01(\tR\x04hash\"}\n" +
+	"\x04hash\x18\x02 \x01(\tR\x04hash\"\xe5\x02\n" +
 	"\vForwardAuth\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12\x10\n" +
 	"\x03uri\x18\x02 \x01(\tR\x03uri\x12\x1d\n" +
 	"\n" +
 	"timeout_ms\x18\x03 \x01(\rR\ttimeoutMs\x12!\n" +
-	"\fcopy_headers\x18\x04 \x03(\tR\vcopyHeaders\"\xd1\x01\n" +
+	"\fcopy_headers\x18\x04 \x03(\tR\vcopyHeaders\x12\x12\n" +
+	"\x04grpc\x18\x05 \x01(\bR\x04grpc\x12#\n" +
+	"\rlimit_headers\x18\x06 \x01(\bR\flimitHeaders\x12'\n" +
+	"\x0frequest_headers\x18\a \x03(\tR\x0erequestHeaders\x12\x19\n" +
+	"\bmax_body\x18\b \x01(\x04R\amaxBody\x12,\n" +
+	"\x12failure_mode_allow\x18\t \x01(\bR\x10failureModeAllow\x12\x1a\n" +
+	"\boriginal\x18\n" +
+	" \x01(\bR\boriginal\x12\x1f\n" +
+	"\vpass_denial\x18\v \x01(\bR\n" +
+	"passDenial\"\xd1\x01\n" +
 	"\x03Jwt\x12\x14\n" +
 	"\x05realm\x18\x01 \x01(\tR\x05realm\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\x12\x12\n" +

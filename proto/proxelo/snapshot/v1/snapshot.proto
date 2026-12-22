@@ -1807,7 +1807,8 @@ message BasicUser {
 // auth_request. The upstream gets a GET without body carrying the request
 // headers and X-Forwarded-Method, -Proto, -Host and -Uri. 2xx allows, 401
 // and 403 are answered (401 with the upstream's WWW-Authenticate), anything
-// else or a failure answers 500.
+// else or a failure answers 500. With grpc the upstream is an Envoy
+// ext_authz service instead.
 message ForwardAuth {
   // Index into Snapshot.upstreams.
   uint32 upstream = 1;
@@ -1818,6 +1819,28 @@ message ForwardAuth {
   // Lowercase response headers copied onto the request sent upstream on
   // success; they are also variables $auth_resp_<name>.
   repeated string copy_headers = 4;
+  // Call envoy.service.auth.v3.Authorization/Check over HTTP/2 (h2c, or TLS
+  // when the upstream has tls). An OK answer's headers are set on or removed
+  // from the request sent upstream and its response headers added to the
+  // response; a denial's status (403 by default), headers and body are the
+  // answer. uri, copy_headers, original and pass_denial do not apply.
+  bool grpc = 5;
+  // Send only the client headers in request_headers, and over HTTP
+  // Authorization. False: all of them.
+  bool limit_headers = 6;
+  // Lowercase names.
+  repeated string request_headers = 7;
+  // Send the request body along; one that is larger answers 413. 0: the
+  // body is not sent.
+  uint64 max_body = 8;
+  // A failed or late check lets the request through.
+  bool failure_mode_allow = 9;
+  // The check has the client's method and Host rather than GET and the
+  // upstream's host.
+  bool original = 10;
+  // Any answer but 2xx is sent to the client as it is, with its headers and
+  // body, rather than 401, 403 or 500 through the error pages.
+  bool pass_denial = 11;
 }
 
 // Jwt is nginx auth_jwt: a JSON Web Token (JWS, compact form) must carry a
