@@ -12573,9 +12573,11 @@ type Upstream struct {
 	// proxy's own zone (its --zone) while one of them is available, and the
 	// others otherwise (Kubernetes PreferClose). Random, hash methods and
 	// sticky sessions ignore zones; so does a proxy without a zone.
-	PreferZone    bool `protobuf:"varint,23,opt,name=prefer_zone,json=preferZone,proto3" json:"prefer_zone,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PreferZone bool `protobuf:"varint,23,opt,name=prefer_zone,json=preferZone,proto3" json:"prefer_zone,omitempty"`
+	// Target.service of the discovered targets.
+	DiscoveredService string `protobuf:"bytes,24,opt,name=discovered_service,json=discoveredService,proto3" json:"discovered_service,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *Upstream) Reset() {
@@ -12767,6 +12769,13 @@ func (x *Upstream) GetPreferZone() bool {
 		return x.PreferZone
 	}
 	return false
+}
+
+func (x *Upstream) GetDiscoveredService() string {
+	if x != nil {
+		return x.DiscoveredService
+	}
+	return ""
 }
 
 // CircuitBreaker caps what an upstream takes at once, on every node by
@@ -13832,7 +13841,10 @@ type Target struct {
 	Route string `protobuf:"bytes,9,opt,name=route,proto3" json:"route,omitempty"`
 	// Zone of the target, such as a Kubernetes topology.kubernetes.io/zone,
 	// for prefer_zone.
-	Zone          string `protobuf:"bytes,10,opt,name=zone,proto3" json:"zone,omitempty"`
+	Zone string `protobuf:"bytes,10,opt,name=zone,proto3" json:"zone,omitempty"`
+	// Kubernetes Service the target stands for, as namespace/name: the
+	// service label of its metrics. Empty: no label.
+	Service       string `protobuf:"bytes,11,opt,name=service,proto3" json:"service,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -13933,6 +13945,13 @@ func (x *Target) GetRoute() string {
 func (x *Target) GetZone() string {
 	if x != nil {
 		return x.Zone
+	}
+	return ""
+}
+
+func (x *Target) GetService() string {
+	if x != nil {
+		return x.Service
 	}
 	return ""
 }
@@ -15020,7 +15039,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06Metric\x12\x16\n" +
 	"\x12METRIC_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10METRIC_LAST_BYTE\x10\x01\x12\x12\n" +
-	"\x0eMETRIC_CONNECT\x10\x02\"\xa0\n" +
+	"\x0eMETRIC_CONNECT\x10\x02\"\xcf\n" +
 	"\n" +
 	"\bUpstream\x125\n" +
 	"\atargets\x18\x01 \x03(\v2\x1b.proxelo.snapshot.v1.TargetR\atargets\x12E\n" +
@@ -15051,7 +15070,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x0fcircuit_breaker\x18\x15 \x01(\v2#.proxelo.snapshot.v1.CircuitBreakerR\x0ecircuitBreaker\x12R\n" +
 	"\x11outlier_detection\x18\x16 \x01(\v2%.proxelo.snapshot.v1.OutlierDetectionR\x10outlierDetection\x12\x1f\n" +
 	"\vprefer_zone\x18\x17 \x01(\bR\n" +
-	"preferZone\"\xef\x01\n" +
+	"preferZone\x12-\n" +
+	"\x12discovered_service\x18\x18 \x01(\tR\x11discoveredService\"\xef\x01\n" +
 	"\tBalancing\x12\x19\n" +
 	"\x15BALANCING_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15BALANCING_ROUND_ROBIN\x10\x01\x12\x18\n" +
@@ -15168,7 +15188,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\n" +
 	"KIND_ROUTE\x10\x02\x12\x0e\n" +
 	"\n" +
-	"KIND_LEARN\x10\x03\"\x9b\x02\n" +
+	"KIND_LEARN\x10\x03\"\xb5\x02\n" +
 	"\x06Target\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x16\n" +
 	"\x06weight\x18\x02 \x01(\rR\x06weight\x12\x16\n" +
@@ -15180,7 +15200,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x13resolve_interval_ms\x18\b \x01(\rR\x11resolveIntervalMs\x12\x14\n" +
 	"\x05route\x18\t \x01(\tR\x05route\x12\x12\n" +
 	"\x04zone\x18\n" +
-	" \x01(\tR\x04zone*W\n" +
+	" \x01(\tR\x04zone\x12\x18\n" +
+	"\aservice\x18\v \x01(\tR\aservice*W\n" +
 	"\n" +
 	"BodyInFile\x12\x1c\n" +
 	"\x18BODY_IN_FILE_UNSPECIFIED\x10\x00\x12\x13\n" +

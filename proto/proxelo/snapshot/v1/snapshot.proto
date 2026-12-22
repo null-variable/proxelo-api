@@ -2544,6 +2544,8 @@ message Upstream {
   // others otherwise (Kubernetes PreferClose). Random, hash methods and
   // sticky sessions ignore zones; so does a proxy without a zone.
   bool prefer_zone = 23;
+  // Target.service of the discovered targets.
+  string discovered_service = 24;
 }
 
 // CircuitBreaker caps what an upstream takes at once, on every node by
@@ -2809,4 +2811,7 @@ message Target {
   // Zone of the target, such as a Kubernetes topology.kubernetes.io/zone,
   // for prefer_zone.
   string zone = 10;
+  // Kubernetes Service the target stands for, as namespace/name: the
+  // service label of its metrics. Empty: no label.
+  string service = 11;
 }
