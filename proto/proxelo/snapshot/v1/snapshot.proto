@@ -413,6 +413,10 @@ message StreamRoute {
   // like ProxyAction.target with the resolver of upstream, which must be
   // dynamic. Empty: upstream's targets.
   string target = 3;
+  // Terminate TLS for the sessions of this route, which the stream's
+  // ssl_preread picks by the ClientHello; the upstream gets the decrypted
+  // bytes. default_certificate is required. Unset: TLS is passed through.
+  ListenerTls tls = 4;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
