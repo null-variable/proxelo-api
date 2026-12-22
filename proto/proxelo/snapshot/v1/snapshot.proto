@@ -2112,6 +2112,20 @@ message GrpcAction {
   // back, the trailers as the last frame of the body. Off, they go to the
   // upstream as they are. Other requests are not changed.
   bool web = 2;
+  // Answer HTTP requests with JSON from gRPC methods. Requests whose
+  // Content-Type is gRPC's or gRPC-Web's are not changed. Unset: off.
+  GrpcTranscoder transcoder = 3;
+}
+
+// GrpcTranscoder maps HTTP requests to gRPC methods by their
+// google.api.http options, and messages between JSON and protobuf. A
+// request no rule matches is answered 404.
+message GrpcTranscoder {
+  // Serialized google.protobuf.FileDescriptorSet with its imports (protoc
+  // --include_imports --descriptor_set_out).
+  bytes descriptors = 1;
+  // Full names of the services to serve. Empty: all in descriptors.
+  repeated string services = 2;
 }
 
 // ReturnAction is nginx return. For 301, 302, 303, 307 and 308 text is the
