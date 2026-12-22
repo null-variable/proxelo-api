@@ -1734,6 +1734,20 @@ message Access {
   // A rate limit service shared by every proxy decides, after the rate and
   // connection limits. Unset: none.
   GlobalRateLimit global_rate_limit = 12;
+  // Checked after jwt and oidc, before wasm, also with satisfy_any. Every
+  // one must let the request pass; a denied request gets 403.
+  repeated Authorization authorizations = 13;
+}
+
+// Authorization decides by CEL expressions over `request`
+// (proxelo.expr.v1.Request) and `auth` (proxelo.expr.v1.Auth). A request
+// that a deny expression holds for is denied, and so is one no allow
+// expression holds for when there are any. An expression that fails to
+// evaluate, such as one reading a missing map key, denies as a deny
+// expression and does not hold as an allow expression.
+message Authorization {
+  repeated string deny = 1;
+  repeated string allow = 2;
 }
 
 // GlobalRateLimit asks an Envoy rate limit service

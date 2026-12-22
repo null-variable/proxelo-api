@@ -9,6 +9,7 @@ package exprv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -141,11 +142,103 @@ func (x *Request) GetQuery() map[string]string {
 	return nil
 }
 
+// Auth is the `auth` variable of authorization expressions
+// (Authorization, CEL): who the earlier access checks found the client to
+// be.
+type Auth struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// User name of basic auth. Empty: none.
+	User string `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	// Claims of the verified JWT. Empty: none.
+	Claims *structpb.Struct `protobuf:"bytes,2,opt,name=claims,proto3" json:"claims,omitempty"`
+	// Subject and issuer (RFC 2253) of the client certificate, only when it
+	// was verified. Empty: none.
+	CertSubject string `protobuf:"bytes,3,opt,name=cert_subject,json=certSubject,proto3" json:"cert_subject,omitempty"`
+	CertIssuer  string `protobuf:"bytes,4,opt,name=cert_issuer,json=certIssuer,proto3" json:"cert_issuer,omitempty"`
+	// Subject and email of the user an oidc policy signed in. Empty: none.
+	OidcSubject   string `protobuf:"bytes,5,opt,name=oidc_subject,json=oidcSubject,proto3" json:"oidc_subject,omitempty"`
+	OidcEmail     string `protobuf:"bytes,6,opt,name=oidc_email,json=oidcEmail,proto3" json:"oidc_email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Auth) Reset() {
+	*x = Auth{}
+	mi := &file_proxelo_expr_v1_expr_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Auth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Auth) ProtoMessage() {}
+
+func (x *Auth) ProtoReflect() protoreflect.Message {
+	mi := &file_proxelo_expr_v1_expr_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Auth.ProtoReflect.Descriptor instead.
+func (*Auth) Descriptor() ([]byte, []int) {
+	return file_proxelo_expr_v1_expr_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Auth) GetUser() string {
+	if x != nil {
+		return x.User
+	}
+	return ""
+}
+
+func (x *Auth) GetClaims() *structpb.Struct {
+	if x != nil {
+		return x.Claims
+	}
+	return nil
+}
+
+func (x *Auth) GetCertSubject() string {
+	if x != nil {
+		return x.CertSubject
+	}
+	return ""
+}
+
+func (x *Auth) GetCertIssuer() string {
+	if x != nil {
+		return x.CertIssuer
+	}
+	return ""
+}
+
+func (x *Auth) GetOidcSubject() string {
+	if x != nil {
+		return x.OidcSubject
+	}
+	return ""
+}
+
+func (x *Auth) GetOidcEmail() string {
+	if x != nil {
+		return x.OidcEmail
+	}
+	return ""
+}
+
 var File_proxelo_expr_v1_expr_proto protoreflect.FileDescriptor
 
 const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	"\n" +
-	"\x1aproxelo/expr/v1/expr.proto\x12\x0fproxelo.expr.v1\"\x9a\x03\n" +
+	"\x1aproxelo/expr/v1/expr.proto\x12\x0fproxelo.expr.v1\x1a\x1cgoogle/protobuf/struct.proto\"\x9a\x03\n" +
 	"\aRequest\x12\x16\n" +
 	"\x06method\x18\x01 \x01(\tR\x06method\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x10\n" +
@@ -163,7 +256,16 @@ const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	"\n" +
 	"QueryEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01BDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd1\x01\n" +
+	"\x04Auth\x12\x12\n" +
+	"\x04user\x18\x01 \x01(\tR\x04user\x12/\n" +
+	"\x06claims\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x06claims\x12!\n" +
+	"\fcert_subject\x18\x03 \x01(\tR\vcertSubject\x12\x1f\n" +
+	"\vcert_issuer\x18\x04 \x01(\tR\n" +
+	"certIssuer\x12!\n" +
+	"\foidc_subject\x18\x05 \x01(\tR\voidcSubject\x12\x1d\n" +
+	"\n" +
+	"oidc_email\x18\x06 \x01(\tR\toidcEmailBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
 
 var (
 	file_proxelo_expr_v1_expr_proto_rawDescOnce sync.Once
@@ -177,20 +279,23 @@ func file_proxelo_expr_v1_expr_proto_rawDescGZIP() []byte {
 	return file_proxelo_expr_v1_expr_proto_rawDescData
 }
 
-var file_proxelo_expr_v1_expr_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_proxelo_expr_v1_expr_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_proxelo_expr_v1_expr_proto_goTypes = []any{
-	(*Request)(nil), // 0: proxelo.expr.v1.Request
-	nil,             // 1: proxelo.expr.v1.Request.HeadersEntry
-	nil,             // 2: proxelo.expr.v1.Request.QueryEntry
+	(*Request)(nil),         // 0: proxelo.expr.v1.Request
+	(*Auth)(nil),            // 1: proxelo.expr.v1.Auth
+	nil,                     // 2: proxelo.expr.v1.Request.HeadersEntry
+	nil,                     // 3: proxelo.expr.v1.Request.QueryEntry
+	(*structpb.Struct)(nil), // 4: google.protobuf.Struct
 }
 var file_proxelo_expr_v1_expr_proto_depIdxs = []int32{
-	1, // 0: proxelo.expr.v1.Request.headers:type_name -> proxelo.expr.v1.Request.HeadersEntry
-	2, // 1: proxelo.expr.v1.Request.query:type_name -> proxelo.expr.v1.Request.QueryEntry
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	2, // 0: proxelo.expr.v1.Request.headers:type_name -> proxelo.expr.v1.Request.HeadersEntry
+	3, // 1: proxelo.expr.v1.Request.query:type_name -> proxelo.expr.v1.Request.QueryEntry
+	4, // 2: proxelo.expr.v1.Auth.claims:type_name -> google.protobuf.Struct
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_proxelo_expr_v1_expr_proto_init() }
@@ -204,7 +309,7 @@ func file_proxelo_expr_v1_expr_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxelo_expr_v1_expr_proto_rawDesc), len(file_proxelo_expr_v1_expr_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

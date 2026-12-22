@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package proxelo.expr.v1;
 
+import "google/protobuf/struct.proto";
+
 option go_package = "github.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1";
 
 // Request is the `request` variable of route expressions (Route.expr, CEL).
@@ -26,4 +28,21 @@ message Request {
   map<string, string> headers = 8;
   // Query argument name to its first raw (not percent-decoded) value.
   map<string, string> query = 9;
+}
+
+// Auth is the `auth` variable of authorization expressions
+// (Authorization, CEL): who the earlier access checks found the client to
+// be.
+message Auth {
+  // User name of basic auth. Empty: none.
+  string user = 1;
+  // Claims of the verified JWT. Empty: none.
+  google.protobuf.Struct claims = 2;
+  // Subject and issuer (RFC 2253) of the client certificate, only when it
+  // was verified. Empty: none.
+  string cert_subject = 3;
+  string cert_issuer = 4;
+  // Subject and email of the user an oidc policy signed in. Empty: none.
+  string oidc_subject = 5;
+  string oidc_email = 6;
 }
