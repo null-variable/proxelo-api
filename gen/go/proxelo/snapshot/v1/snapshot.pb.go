@@ -6324,8 +6324,14 @@ type ListenerTls struct {
 	// session_cache_size is its size (ssl_session_cache shared:NAME).
 	// Empty: a cache per listener.
 	SessionCacheName string `protobuf:"bytes,19,opt,name=session_cache_name,json=sessionCacheName,proto3" json:"session_cache_name,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Names this port serves apart from each other: exact, "*.name" or "" for
+	// every other name. A request whose Host belongs to another of them than
+	// the connection's SNI name, by the most specific one covering each, gets
+	// 421. Connections without SNI are not checked. HTTP listeners only.
+	// Empty: no check.
+	SeparateNames []string `protobuf:"bytes,20,rep,name=separate_names,json=separateNames,proto3" json:"separate_names,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListenerTls) Reset() {
@@ -6489,6 +6495,13 @@ func (x *ListenerTls) GetSessionCacheName() string {
 		return x.SessionCacheName
 	}
 	return ""
+}
+
+func (x *ListenerTls) GetSeparateNames() []string {
+	if x != nil {
+		return x.SeparateNames
+	}
+	return nil
 }
 
 // Stapling fetches OCSP responses for a listener's certificates: on the
@@ -14442,7 +14455,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05hosts\x18\x03 \x03(\tR\x05hosts\x12\x14\n" +
 	"\x05regex\x18\x04 \x03(\tR\x05regex\x12\x1d\n" +
 	"\n" +
-	"host_regex\x18\x05 \x03(\tR\thostRegex\"\xa9\b\n" +
+	"host_regex\x18\x05 \x03(\tR\thostRegex\"\xd0\b\n" +
 	"\vListenerTls\x12I\n" +
 	"\vmin_version\x18\x01 \x01(\x0e2(.proxelo.snapshot.v1.ListenerTls.VersionR\n" +
 	"minVersion\x12\x18\n" +
@@ -14467,7 +14480,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\n" +
 	"early_data\x18\x11 \x01(\bR\tearlyData\x12\x19\n" +
 	"\bech_keys\x18\x12 \x03(\tR\aechKeys\x12,\n" +
-	"\x12session_cache_name\x18\x13 \x01(\tR\x10sessionCacheName\"r\n" +
+	"\x12session_cache_name\x18\x13 \x01(\tR\x10sessionCacheName\x12%\n" +
+	"\x0eseparate_names\x18\x14 \x03(\tR\rseparateNames\"r\n" +
 	"\aVersion\x12\x17\n" +
 	"\x13VERSION_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eVERSION_TLS1_0\x10\x01\x12\x12\n" +

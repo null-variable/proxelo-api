@@ -1111,6 +1111,12 @@ message ListenerTls {
   // session_cache_size is its size (ssl_session_cache shared:NAME).
   // Empty: a cache per listener.
   string session_cache_name = 19;
+  // Names this port serves apart from each other: exact, "*.name" or "" for
+  // every other name. A request whose Host belongs to another of them than
+  // the connection's SNI name, by the most specific one covering each, gets
+  // 421. Connections without SNI are not checked. HTTP listeners only.
+  // Empty: no check.
+  repeated string separate_names = 20;
 }
 
 // Stapling fetches OCSP responses for a listener's certificates: on the
