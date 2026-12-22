@@ -1167,6 +1167,11 @@ message ClientAuth {
   string trusted = 5;
   // Check verified client certificates with OCSP (ssl_ocsp). Unset: no.
   ClientOcsp ocsp = 6;
+  // Fail the handshake on an invalid certificate, or with MODE_REQUIRE on a
+  // missing one, instead of answering 400. What only shows after the
+  // handshake (OCSP) is still answered with 400. Not with
+  // MODE_OPTIONAL_NO_CA.
+  bool reject = 7;
 }
 
 // ClientOcsp checks client certificates with their OCSP responders after

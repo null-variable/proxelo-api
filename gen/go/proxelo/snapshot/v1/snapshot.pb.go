@@ -6644,7 +6644,12 @@ type ClientAuth struct {
 	// request (ssl_trusted_certificate).
 	Trusted string `protobuf:"bytes,5,opt,name=trusted,proto3" json:"trusted,omitempty"`
 	// Check verified client certificates with OCSP (ssl_ocsp). Unset: no.
-	Ocsp          *ClientOcsp `protobuf:"bytes,6,opt,name=ocsp,proto3" json:"ocsp,omitempty"`
+	Ocsp *ClientOcsp `protobuf:"bytes,6,opt,name=ocsp,proto3" json:"ocsp,omitempty"`
+	// Fail the handshake on an invalid certificate, or with MODE_REQUIRE on a
+	// missing one, instead of answering 400. What only shows after the
+	// handshake (OCSP) is still answered with 400. Not with
+	// MODE_OPTIONAL_NO_CA.
+	Reject        bool `protobuf:"varint,7,opt,name=reject,proto3" json:"reject,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6719,6 +6724,13 @@ func (x *ClientAuth) GetOcsp() *ClientOcsp {
 		return x.Ocsp
 	}
 	return nil
+}
+
+func (x *ClientAuth) GetReject() bool {
+	if x != nil {
+		return x.Reject
+	}
+	return false
 }
 
 // ClientOcsp checks client certificates with their OCSP responders after
@@ -14515,7 +14527,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\atrusted\x18\x03 \x01(\tR\atrusted\"7\n" +
 	"\vConfCommand\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"\xa9\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\"\xc1\x02\n" +
 	"\n" +
 	"ClientAuth\x128\n" +
 	"\x04mode\x18\x01 \x01(\x0e2$.proxelo.snapshot.v1.ClientAuth.ModeR\x04mode\x12\x0e\n" +
@@ -14523,7 +14535,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05depth\x18\x03 \x01(\rR\x05depth\x12\x10\n" +
 	"\x03crl\x18\x04 \x01(\tR\x03crl\x12\x18\n" +
 	"\atrusted\x18\x05 \x01(\tR\atrusted\x123\n" +
-	"\x04ocsp\x18\x06 \x01(\v2\x1f.proxelo.snapshot.v1.ClientOcspR\x04ocsp\"Z\n" +
+	"\x04ocsp\x18\x06 \x01(\v2\x1f.proxelo.snapshot.v1.ClientOcspR\x04ocsp\x12\x16\n" +
+	"\x06reject\x18\a \x01(\bR\x06reject\"Z\n" +
 	"\x04Mode\x12\x14\n" +
 	"\x10MODE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMODE_REQUIRE\x10\x01\x12\x11\n" +
