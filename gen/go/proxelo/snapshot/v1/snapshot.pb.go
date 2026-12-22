@@ -11124,7 +11124,12 @@ type GrpcAction struct {
 	// Upstream, timeouts and retries, as for proxy. The request body is read
 	// in full first, so a request that went out may go again like a proxied
 	// one; invalid_header is not distinguished from error.
-	Proxy         *ProxyAction `protobuf:"bytes,1,opt,name=proxy,proto3" json:"proxy,omitempty"`
+	Proxy *ProxyAction `protobuf:"bytes,1,opt,name=proxy,proto3" json:"proxy,omitempty"`
+	// Translate gRPC-Web requests (Content-Type application/grpc-web and
+	// application/grpc-web-text, with any +suffix) to gRPC and their responses
+	// back, the trailers as the last frame of the body. Off, they go to the
+	// upstream as they are. Other requests are not changed.
+	Web           bool `protobuf:"varint,2,opt,name=web,proto3" json:"web,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -11164,6 +11169,13 @@ func (x *GrpcAction) GetProxy() *ProxyAction {
 		return x.Proxy
 	}
 	return nil
+}
+
+func (x *GrpcAction) GetWeb() bool {
+	if x != nil {
+		return x.Web
+	}
+	return false
 }
 
 // ReturnAction is nginx return. For 301, 302, 303, 307 and 308 text is the
@@ -14736,10 +14748,11 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x1b\n" +
 	"\tgzip_flag\x18\x03 \x01(\rR\bgzipFlag\"F\n" +
 	"\fTunnelAction\x126\n" +
-	"\x05proxy\x18\x01 \x01(\v2 .proxelo.snapshot.v1.ProxyActionR\x05proxy\"D\n" +
+	"\x05proxy\x18\x01 \x01(\v2 .proxelo.snapshot.v1.ProxyActionR\x05proxy\"V\n" +
 	"\n" +
 	"GrpcAction\x126\n" +
-	"\x05proxy\x18\x01 \x01(\v2 .proxelo.snapshot.v1.ProxyActionR\x05proxy\":\n" +
+	"\x05proxy\x18\x01 \x01(\v2 .proxelo.snapshot.v1.ProxyActionR\x05proxy\x12\x10\n" +
+	"\x03web\x18\x02 \x01(\bR\x03web\":\n" +
 	"\fReturnAction\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\rR\x06status\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\"r\n" +

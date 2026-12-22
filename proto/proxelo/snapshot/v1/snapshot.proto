@@ -2107,6 +2107,11 @@ message GrpcAction {
   // in full first, so a request that went out may go again like a proxied
   // one; invalid_header is not distinguished from error.
   ProxyAction proxy = 1;
+  // Translate gRPC-Web requests (Content-Type application/grpc-web and
+  // application/grpc-web-text, with any +suffix) to gRPC and their responses
+  // back, the trailers as the last frame of the body. Off, they go to the
+  // upstream as they are. Other requests are not changed.
+  bool web = 2;
 }
 
 // ReturnAction is nginx return. For 301, 302, 303, 307 and 308 text is the
