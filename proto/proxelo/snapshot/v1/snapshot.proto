@@ -1423,6 +1423,30 @@ message Route {
   Fault fault = 24;
   // Index into Snapshot.tracers. Unset: not traced.
   optional uint32 tracer = 25;
+  // Cross-origin requests the route takes. Unset: the proxy leaves CORS to
+  // the content.
+  Cors cors = 26;
+}
+
+// Cors answers preflight requests (OPTIONS with Origin and
+// Access-Control-Request-Method) with 204 before the access phase, and sets
+// the Access-Control-* headers of the route's other responses, error pages
+// included, in place of the content's. An origin that is not allowed gets
+// none of them. Not for subrequests.
+message Cors {
+  // "*", or scheme://host[:port] where the host may be "*" or start with
+  // "*.", which matches one or more labels. Without a port, the scheme's
+  // default port.
+  repeated string allow_origins = 1;
+  // Uppercase, or "*" for the method the preflight asks for.
+  repeated string allow_methods = 2;
+  // Header names, or "*" for those the preflight asks for.
+  repeated string allow_headers = 3;
+  // Header names, or "*", which is not sent along with credentials.
+  repeated string expose_headers = 4;
+  bool allow_credentials = 5;
+  // Access-Control-Max-Age. Zero: not sent.
+  uint32 max_age_s = 6;
 }
 
 // Fault injection (Envoy fault filter), decided once per request, not for
