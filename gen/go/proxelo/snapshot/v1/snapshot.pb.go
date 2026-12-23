@@ -4974,8 +4974,8 @@ type Listener struct {
 	Http2 bool `protobuf:"varint,7,opt,name=http2,proto3" json:"http2,omitempty"`
 	// Also serve HTTP/3 over QUIC on the same UDP address, and advertise it
 	// with Alt-Svc on TLS responses (nginx listen quic). Only with tls. QUIC
-	// uses TLS 1.3 with the tls settings, early_data and ech_keys among them,
-	// but asks for no client certificate.
+	// uses TLS 1.3 with the tls settings, early_data, ech_keys and client_auth
+	// among them.
 	Http3 bool `protobuf:"varint,8,opt,name=http3,proto3" json:"http3,omitempty"`
 	// How request heads are read on this listener. Unset: nginx's defaults.
 	Head *RequestHead `protobuf:"bytes,9,opt,name=head,proto3" json:"head,omitempty"`
