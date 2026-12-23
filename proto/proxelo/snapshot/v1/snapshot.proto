@@ -1250,6 +1250,11 @@ message Site {
   // Index into Snapshot.tracers for requests that end before a route is
   // chosen. Unset: not traced.
   optional uint32 tracer = 21;
+  // Services asked in order about every request, before the site's rewrites
+  // and the choice of its route. What one changes about the request is what
+  // the next one, the route matching and the upstream see; Host stays. The
+  // first denial is the answer.
+  repeated ForwardAuth forward_auths = 22;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
