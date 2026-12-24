@@ -81,7 +81,7 @@ func (x Result_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Result_Kind.Descriptor instead.
 func (Result_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{4, 0}
+	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{5, 0}
 }
 
 type SimRequest struct {
@@ -153,7 +153,11 @@ type HttpRequest struct {
 	RemoteAddr string `protobuf:"bytes,5,opt,name=remote_addr,json=remoteAddr,proto3" json:"remote_addr,omitempty"`
 	// The request arrived over TLS ($scheme https). The SNI name is taken
 	// from the Host header.
-	Tls           bool `protobuf:"varint,6,opt,name=tls,proto3" json:"tls,omitempty"`
+	Tls bool `protobuf:"varint,6,opt,name=tls,proto3" json:"tls,omitempty"`
+	// What the services of Site.forward_auths answer, in their order; the
+	// helper does not ask them. One without an answer here allows the request
+	// and adds nothing.
+	ForwardAuths  []*AuthAnswer `protobuf:"bytes,7,rep,name=forward_auths,json=forwardAuths,proto3" json:"forward_auths,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -230,6 +234,69 @@ func (x *HttpRequest) GetTls() bool {
 	return false
 }
 
+func (x *HttpRequest) GetForwardAuths() []*AuthAnswer {
+	if x != nil {
+		return x.ForwardAuths
+	}
+	return nil
+}
+
+// AuthAnswer is the answer of a forward auth service.
+type AuthAnswer struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 2xx allows the request, anything else denies it. 0: 200.
+	Status uint32 `protobuf:"varint,1,opt,name=status,proto3" json:"status,omitempty"`
+	// Headers it adds to the request: over gRPC all of them, over HTTP those
+	// in copy_headers.
+	Headers       []*Header `protobuf:"bytes,2,rep,name=headers,proto3" json:"headers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthAnswer) Reset() {
+	*x = AuthAnswer{}
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthAnswer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthAnswer) ProtoMessage() {}
+
+func (x *AuthAnswer) ProtoReflect() protoreflect.Message {
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthAnswer.ProtoReflect.Descriptor instead.
+func (*AuthAnswer) Descriptor() ([]byte, []int) {
+	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AuthAnswer) GetStatus() uint32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+func (x *AuthAnswer) GetHeaders() []*Header {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
 type Header struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -240,7 +307,7 @@ type Header struct {
 
 func (x *Header) Reset() {
 	*x = Header{}
-	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[2]
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -252,7 +319,7 @@ func (x *Header) String() string {
 func (*Header) ProtoMessage() {}
 
 func (x *Header) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[2]
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -265,7 +332,7 @@ func (x *Header) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Header.ProtoReflect.Descriptor instead.
 func (*Header) Descriptor() ([]byte, []int) {
-	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{2}
+	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Header) GetName() string {
@@ -295,7 +362,7 @@ type SimResponse struct {
 
 func (x *SimResponse) Reset() {
 	*x = SimResponse{}
-	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[3]
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -307,7 +374,7 @@ func (x *SimResponse) String() string {
 func (*SimResponse) ProtoMessage() {}
 
 func (x *SimResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[3]
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -320,7 +387,7 @@ func (x *SimResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimResponse.ProtoReflect.Descriptor instead.
 func (*SimResponse) Descriptor() ([]byte, []int) {
-	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{3}
+	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SimResponse) GetError() string {
@@ -370,7 +437,7 @@ type Result struct {
 
 func (x *Result) Reset() {
 	*x = Result{}
-	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[4]
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -382,7 +449,7 @@ func (x *Result) String() string {
 func (*Result) ProtoMessage() {}
 
 func (x *Result) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[4]
+	mi := &file_proxelo_sim_v1_sim_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -395,7 +462,7 @@ func (x *Result) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Result.ProtoReflect.Descriptor instead.
 func (*Result) Descriptor() ([]byte, []int) {
-	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{4}
+	return file_proxelo_sim_v1_sim_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Result) GetKind() Result_Kind {
@@ -497,7 +564,7 @@ const file_proxelo_sim_v1_sim_proto_rawDesc = "" +
 	"\n" +
 	"SimRequest\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\fR\bsnapshot\x127\n" +
-	"\brequests\x18\x02 \x03(\v2\x1b.proxelo.sim.v1.HttpRequestR\brequests\"\xbe\x01\n" +
+	"\brequests\x18\x02 \x03(\v2\x1b.proxelo.sim.v1.HttpRequestR\brequests\"\xff\x01\n" +
 	"\vHttpRequest\x12\x1a\n" +
 	"\blistener\x18\x01 \x01(\tR\blistener\x12\x16\n" +
 	"\x06method\x18\x02 \x01(\tR\x06method\x12\x16\n" +
@@ -505,7 +572,12 @@ const file_proxelo_sim_v1_sim_proto_rawDesc = "" +
 	"\aheaders\x18\x04 \x03(\v2\x16.proxelo.sim.v1.HeaderR\aheaders\x12\x1f\n" +
 	"\vremote_addr\x18\x05 \x01(\tR\n" +
 	"remoteAddr\x12\x10\n" +
-	"\x03tls\x18\x06 \x01(\bR\x03tls\"2\n" +
+	"\x03tls\x18\x06 \x01(\bR\x03tls\x12?\n" +
+	"\rforward_auths\x18\a \x03(\v2\x1a.proxelo.sim.v1.AuthAnswerR\fforwardAuths\"V\n" +
+	"\n" +
+	"AuthAnswer\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\rR\x06status\x120\n" +
+	"\aheaders\x18\x02 \x03(\v2\x16.proxelo.sim.v1.HeaderR\aheaders\"2\n" +
 	"\x06Header\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\"U\n" +
@@ -550,27 +622,30 @@ func file_proxelo_sim_v1_sim_proto_rawDescGZIP() []byte {
 }
 
 var file_proxelo_sim_v1_sim_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proxelo_sim_v1_sim_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proxelo_sim_v1_sim_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proxelo_sim_v1_sim_proto_goTypes = []any{
 	(Result_Kind)(0),    // 0: proxelo.sim.v1.Result.Kind
 	(*SimRequest)(nil),  // 1: proxelo.sim.v1.SimRequest
 	(*HttpRequest)(nil), // 2: proxelo.sim.v1.HttpRequest
-	(*Header)(nil),      // 3: proxelo.sim.v1.Header
-	(*SimResponse)(nil), // 4: proxelo.sim.v1.SimResponse
-	(*Result)(nil),      // 5: proxelo.sim.v1.Result
+	(*AuthAnswer)(nil),  // 3: proxelo.sim.v1.AuthAnswer
+	(*Header)(nil),      // 4: proxelo.sim.v1.Header
+	(*SimResponse)(nil), // 5: proxelo.sim.v1.SimResponse
+	(*Result)(nil),      // 6: proxelo.sim.v1.Result
 }
 var file_proxelo_sim_v1_sim_proto_depIdxs = []int32{
 	2, // 0: proxelo.sim.v1.SimRequest.requests:type_name -> proxelo.sim.v1.HttpRequest
-	3, // 1: proxelo.sim.v1.HttpRequest.headers:type_name -> proxelo.sim.v1.Header
-	5, // 2: proxelo.sim.v1.SimResponse.results:type_name -> proxelo.sim.v1.Result
-	0, // 3: proxelo.sim.v1.Result.kind:type_name -> proxelo.sim.v1.Result.Kind
-	3, // 4: proxelo.sim.v1.Result.response_headers:type_name -> proxelo.sim.v1.Header
-	3, // 5: proxelo.sim.v1.Result.request_headers:type_name -> proxelo.sim.v1.Header
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	4, // 1: proxelo.sim.v1.HttpRequest.headers:type_name -> proxelo.sim.v1.Header
+	3, // 2: proxelo.sim.v1.HttpRequest.forward_auths:type_name -> proxelo.sim.v1.AuthAnswer
+	4, // 3: proxelo.sim.v1.AuthAnswer.headers:type_name -> proxelo.sim.v1.Header
+	6, // 4: proxelo.sim.v1.SimResponse.results:type_name -> proxelo.sim.v1.Result
+	0, // 5: proxelo.sim.v1.Result.kind:type_name -> proxelo.sim.v1.Result.Kind
+	4, // 6: proxelo.sim.v1.Result.response_headers:type_name -> proxelo.sim.v1.Header
+	4, // 7: proxelo.sim.v1.Result.request_headers:type_name -> proxelo.sim.v1.Header
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_proxelo_sim_v1_sim_proto_init() }
@@ -584,7 +659,7 @@ func file_proxelo_sim_v1_sim_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxelo_sim_v1_sim_proto_rawDesc), len(file_proxelo_sim_v1_sim_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -34,6 +34,19 @@ message HttpRequest {
   // The request arrived over TLS ($scheme https). The SNI name is taken
   // from the Host header.
   bool tls = 6;
+  // What the services of Site.forward_auths answer, in their order; the
+  // helper does not ask them. One without an answer here allows the request
+  // and adds nothing.
+  repeated AuthAnswer forward_auths = 7;
+}
+
+// AuthAnswer is the answer of a forward auth service.
+message AuthAnswer {
+  // 2xx allows the request, anything else denies it. 0: 200.
+  uint32 status = 1;
+  // Headers it adds to the request: over gRPC all of them, over HTTP those
+  // in copy_headers.
+  repeated Header headers = 2;
 }
 
 message Header {
