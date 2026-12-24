@@ -1359,6 +1359,9 @@ message ErrorPage {
   // Unset: answer with the original code. 0: answer with the status of the
   // redirected request ("error_page 404 = /x"). Otherwise this code.
   optional uint32 status = 3;
+  // An error while answering with this page is answered with the original
+  // code (Caddy handle_errors), not with its own.
+  bool keep_status = 5;
 }
 
 // HostMatch is one nginx server_name. A listener picks the site by exact
@@ -2230,6 +2233,22 @@ message StaticAction {
   // file try_files finds is the expanded root followed by its name. alias
   // is then zero.
   bool alias_regex = 10;
+  // How a trailing slash that does not fit the file is treated.
+  Slashes slashes = 11;
+
+  enum Slashes {
+    // As nginx: a directory without one is a 301 to the URI with one, and a
+    // file with one is 404.
+    SLASHES_UNSPECIFIED = 0;
+    // As Caddy's file_server: a directory with an index file gets one and a
+    // file loses it, by a 308 to the client's own path, unless a rewrite
+    // changed its last element. A directory without an index file is 404,
+    // and methods other than GET and HEAD are 405 only for what exists.
+    SLASHES_CANONICAL = 1;
+    // SLASHES_CANONICAL without the redirects: the file is served either
+    // way. A directory listing still needs the slash.
+    SLASHES_ANY = 2;
+  }
 }
 
 message Mp4 {
