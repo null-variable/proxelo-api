@@ -168,6 +168,13 @@ message Cache {
   // Ranges of this size are fetched and stored apart, each its own entry
   // (nginx slice). The key should include $slice_range. 0: whole responses.
   uint64 slice = 15;
+  // Templates, each true when it expands to something other than "" and "0",
+  // as nginx tests the arguments of proxy_cache_bypass and proxy_no_cache.
+  // Any true one has the effect of bypass or no_store. no_store_when is
+  // expanded once the upstream response's head is there, so it can use
+  // $upstream_http_*.
+  repeated string bypass_when = 16;
+  repeated string no_store_when = 17;
 }
 
 message CacheValid {
@@ -1879,6 +1886,11 @@ message ForwardAuth {
   // Any answer but 2xx is sent to the client as it is, with its headers and
   // body, rather than 401, 403 or 500 through the error pages.
   bool pass_denial = 11;
+  // nginx auth_request_set: set in order once the service has answered,
+  // whatever its answer. In the values $upstream_http_*, $upstream_cookie_*
+  // and $upstream_status are those of the service's answer; without one the
+  // status is 502. Not with grpc or in Site.forward_auths.
+  repeated RewriteSet sets = 12;
 }
 
 // Jwt is nginx auth_jwt: a JSON Web Token (JWS, compact form) must carry a
