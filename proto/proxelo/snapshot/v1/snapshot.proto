@@ -1262,6 +1262,17 @@ message Site {
   // the next one, the route matching and the upstream see; Host stays. The
   // first denial is the answer.
   repeated ForwardAuth forward_auths = 22;
+  // ip:port destinations of the PROXY protocol header (Listener.proxy_protocol)
+  // this site serves whatever the Host, before any site chosen by hostname: a
+  // mesh waypoint is told the Service address the client connected to. Within
+  // a listener the first site with a destination keeps it.
+  repeated string destinations = 23;
+  // Only with destinations: serve them to clients of this Kubernetes
+  // namespace, before a site for every client. The namespace is that of the
+  // SPIFFE ID (spiffe://<trust domain>/ns/<namespace>/sa/<account>) in TLV
+  // 0xD0 of the PROXY protocol v2 header, as Istio's ztunnel sends it.
+  // Empty: every client.
+  string source_namespace = 24;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,

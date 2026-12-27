@@ -6953,9 +6953,20 @@ type Site struct {
 	// and the choice of its route. What one changes about the request is what
 	// the next one, the route matching and the upstream see; Host stays. The
 	// first denial is the answer.
-	ForwardAuths  []*ForwardAuth `protobuf:"bytes,22,rep,name=forward_auths,json=forwardAuths,proto3" json:"forward_auths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ForwardAuths []*ForwardAuth `protobuf:"bytes,22,rep,name=forward_auths,json=forwardAuths,proto3" json:"forward_auths,omitempty"`
+	// ip:port destinations of the PROXY protocol header (Listener.proxy_protocol)
+	// this site serves whatever the Host, before any site chosen by hostname: a
+	// mesh waypoint is told the Service address the client connected to. Within
+	// a listener the first site with a destination keeps it.
+	Destinations []string `protobuf:"bytes,23,rep,name=destinations,proto3" json:"destinations,omitempty"`
+	// Only with destinations: serve them to clients of this Kubernetes
+	// namespace, before a site for every client. The namespace is that of the
+	// SPIFFE ID (spiffe://<trust domain>/ns/<namespace>/sa/<account>) in TLV
+	// 0xD0 of the PROXY protocol v2 header, as Istio's ztunnel sends it.
+	// Empty: every client.
+	SourceNamespace string `protobuf:"bytes,24,opt,name=source_namespace,json=sourceNamespace,proto3" json:"source_namespace,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Site) Reset() {
@@ -7140,6 +7151,20 @@ func (x *Site) GetForwardAuths() []*ForwardAuth {
 		return x.ForwardAuths
 	}
 	return nil
+}
+
+func (x *Site) GetDestinations() []string {
+	if x != nil {
+		return x.Destinations
+	}
+	return nil
+}
+
+func (x *Site) GetSourceNamespace() string {
+	if x != nil {
+		return x.SourceNamespace
+	}
+	return ""
 }
 
 // Rewrite is one nginx rewrite module directive, run in order: rewrite
@@ -14672,7 +14697,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tresponder\x18\x02 \x01(\tR\tresponder\x12\x14\n" +
 	"\x05cache\x18\x03 \x01(\tR\x05cache\x12\x1d\n" +
 	"\n" +
-	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\x98\t\n" +
+	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\xe7\t\n" +
 	"\x04Site\x12\x1c\n" +
 	"\tlisteners\x18\x01 \x03(\rR\tlisteners\x12<\n" +
 	"\thostnames\x18\x02 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\thostnames\x122\n" +
@@ -14699,7 +14724,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\vpost_action\x18\x14 \x01(\v2\x1f.proxelo.snapshot.v1.PostActionR\n" +
 	"postAction\x12\x1b\n" +
 	"\x06tracer\x18\x15 \x01(\rH\x01R\x06tracer\x88\x01\x01\x12E\n" +
-	"\rforward_auths\x18\x16 \x03(\v2 .proxelo.snapshot.v1.ForwardAuthR\fforwardAuthsB\r\n" +
+	"\rforward_auths\x18\x16 \x03(\v2 .proxelo.snapshot.v1.ForwardAuthR\fforwardAuths\x12\"\n" +
+	"\fdestinations\x18\x17 \x03(\tR\fdestinations\x12)\n" +
+	"\x10source_namespace\x18\x18 \x01(\tR\x0fsourceNamespaceB\r\n" +
 	"\v_access_logB\t\n" +
 	"\a_tracer\"\xa0\x03\n" +
 	"\aRewrite\x12\x14\n" +
