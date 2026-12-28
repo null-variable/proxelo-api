@@ -738,6 +738,16 @@ message HeaderValue {
   // Response headers only: send with every status. Otherwise only with 200,
   // 201, 204, 206, 301, 302, 303, 304, 307 and 308 (nginx add_header).
   bool always = 3;
+  // Whether it depends on a header of this name in the original message.
+  enum When {
+    // It does not.
+    WHEN_UNSPECIFIED = 0;
+    // Only without one.
+    WHEN_ABSENT = 1;
+    // Only with one.
+    WHEN_PRESENT = 2;
+  }
+  When when = 4;
 }
 
 message Listener {
