@@ -107,6 +107,10 @@ message WasmFilter {
   }
   // The upstreams proxy_http_call reaches; any other name is refused.
   repeated Cluster clusters = 14;
+  // Buffer response bodies up to max_body bytes and hand them to the plugin
+  // before they go to the client. A larger body, and one without an end the
+  // proxy can wait for, passes without the plugin seeing it.
+  bool response_body = 15;
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each
