@@ -98,6 +98,15 @@ message WasmFilter {
   // A plugin that does not start fails its requests, as fail_open says.
   // Otherwise the proxy refuses the snapshot.
   bool fail_late = 13;
+  // Cluster is an upstream the plugin may call over HTTP.
+  message Cluster {
+    // What the plugin calls it in proxy_http_call.
+    string name = 1;
+    // Index into Snapshot.upstreams.
+    uint32 upstream = 2;
+  }
+  // The upstreams proxy_http_call reaches; any other name is refused.
+  repeated Cluster clusters = 14;
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each
