@@ -79,6 +79,25 @@ message WasmFilter {
   uint64 max_memory = 8;
   // Time one callback may run, in milliseconds. 0: 1000.
   uint32 timeout_ms = 9;
+  // When in the access phase the plugin sees the request. Plugins of one
+  // phase run in the order of the list.
+  enum Phase {
+    // After authorization.
+    PHASE_UNSPECIFIED = 0;
+    // Before tokens are verified.
+    PHASE_AUTHN = 1;
+    // After tokens are verified, before authorization.
+    PHASE_AUTHZ = 2;
+  }
+  Phase phase = 10;
+  // Environment variables of the plugin's VM, each "NAME=value".
+  repeated string environment = 11;
+  // What the plugin sees as plugin_root_id, which picks one of several
+  // plugins in a module. Often empty.
+  string root_id = 12;
+  // A plugin that does not start fails its requests, as fail_open says.
+  // Otherwise the proxy refuses the snapshot.
+  bool fail_late = 13;
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each
