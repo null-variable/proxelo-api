@@ -465,6 +465,13 @@ message StreamRoute {
   // Every one must let the session pass, else it is closed with $status 403.
   // `request` has only remote_addr; its other fields are empty.
   repeated Authorization authorizations = 6;
+  // proxy-wasm plugins run on the session's bytes, in order:
+  // proxy_on_new_connection, then proxy_on_downstream_data and
+  // proxy_on_upstream_data, each of which may change, hold or drop what it is
+  // given. Those of PHASE_AUTHN and PHASE_AUTHZ see the connection before the
+  // authorizations are checked, the others after. request_body and
+  // response_body do not apply. TCP only.
+  repeated WasmFilter wasm = 7;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
