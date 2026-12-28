@@ -1789,6 +1789,14 @@ message Access {
   // Checked after jwt and oidc, before wasm, also with satisfy_any. Every
   // one must let the request pass; a denied request gets 403.
   repeated Authorization authorizations = 13;
+  // Tokens a request may carry, each checked by its own rule; with jwt
+  // unset. A rule finds no token, a valid one or a bad one. With a required
+  // rule, every required rule must find a valid token and no rule a bad
+  // one. Without any, it is enough that one rule finds a valid token or
+  // none finds a bad one. Otherwise the answer is that of jwt. The claims
+  // are those of the first rule with a valid token. A CORS preflight
+  // passes without any.
+  repeated JwtRule jwt_rules = 14;
 }
 
 // Authorization decides by CEL expressions over `request`
@@ -1933,7 +1941,8 @@ message Jwt {
   // A JSON Web Key Set (RFC 7517) given inline (auth_jwt_key_file).
   bytes jwks = 3;
   // An http or https URL of a JSON Web Key Set, fetched by the proxy and
-  // used together with the inline keys.
+  // used together with the inline keys. It may also give an OpenID
+  // discovery document, whose jwks_uri is then fetched.
   string jwks_url = 4;
   // How long fetched keys are used (auth_jwt_key_cache). 0: 1 hour. A
   // token with an unknown kid fetches again, at most once every 10 s.
@@ -1944,6 +1953,46 @@ message Jwt {
   repeated string audiences = 7;
   // Clock skew allowed for exp and nbf, in seconds (auth_jwt_leeway).
   uint32 leeway_s = 8;
+}
+
+// JwtRule is one of several issuers' tokens, as a JWTRule of Istio's
+// RequestAuthentication.
+message JwtRule {
+  // token is unused: the places below give it. Without jwks and jwks_url
+  // no token is valid.
+  Jwt jwt = 1;
+  // Where tokens are looked for; every one found must be valid. None: the
+  // Bearer credentials of the Authorization header and the query argument
+  // access_token.
+  repeated JwtHeaderPlace headers = 2;
+  repeated string params = 3;
+  repeated string cookies = 4;
+  // A request without a token is refused.
+  bool required = 5;
+  // Leave the token in the request; otherwise the header or query argument
+  // that held a valid one is removed. Cookies always stay.
+  bool forward = 6;
+  // Request header set to the payload of a valid token, base64url as in the
+  // token. One the client sent is removed.
+  string payload_header = 7;
+  // Request headers set to claims of a valid token. Those the client sent
+  // are removed.
+  repeated JwtClaimHeader claim_headers = 8;
+  // Claims whose string is a list separated by spaces, for authorizations.
+  repeated string space_delimited_claims = 9;
+}
+
+message JwtHeaderPlace {
+  string name = 1;
+  // What comes before the token, such as "Bearer ". A header without it
+  // holds no token.
+  string prefix = 2;
+}
+
+message JwtClaimHeader {
+  string header = 1;
+  // A claim; "." separates the names of nested ones.
+  string claim = 2;
 }
 
 // Oidc signs users in with an OpenID Connect provider (authorization code
