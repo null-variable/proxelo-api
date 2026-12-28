@@ -156,8 +156,23 @@ type Auth struct {
 	CertSubject string `protobuf:"bytes,3,opt,name=cert_subject,json=certSubject,proto3" json:"cert_subject,omitempty"`
 	CertIssuer  string `protobuf:"bytes,4,opt,name=cert_issuer,json=certIssuer,proto3" json:"cert_issuer,omitempty"`
 	// Subject and email of the user an oidc policy signed in. Empty: none.
-	OidcSubject   string `protobuf:"bytes,5,opt,name=oidc_subject,json=oidcSubject,proto3" json:"oidc_subject,omitempty"`
-	OidcEmail     string `protobuf:"bytes,6,opt,name=oidc_email,json=oidcEmail,proto3" json:"oidc_email,omitempty"`
+	OidcSubject string `protobuf:"bytes,5,opt,name=oidc_subject,json=oidcSubject,proto3" json:"oidc_subject,omitempty"`
+	OidcEmail   string `protobuf:"bytes,6,opt,name=oidc_email,json=oidcEmail,proto3" json:"oidc_email,omitempty"`
+	// Identity of a mesh client: the SPIFFE ID in TLV 0xD0 of the PROXY
+	// protocol v2 header, as Istio's ztunnel sends it. Empty: none.
+	Principal string `protobuf:"bytes,7,opt,name=principal,proto3" json:"principal,omitempty"`
+	// Address the client connected from: that of the PROXY protocol header
+	// when there is one, whatever X-Forwarded-For says.
+	SourceIp string `protobuf:"bytes,8,opt,name=source_ip,json=sourceIp,proto3" json:"source_ip,omitempty"`
+	// Address and port the client connected to, of the PROXY protocol header
+	// when there is one.
+	DestinationIp   string `protobuf:"bytes,9,opt,name=destination_ip,json=destinationIp,proto3" json:"destination_ip,omitempty"`
+	DestinationPort int64  `protobuf:"varint,10,opt,name=destination_port,json=destinationPort,proto3" json:"destination_port,omitempty"`
+	// Lowercase SNI name of the connection. Empty: none.
+	ServerName string `protobuf:"bytes,11,opt,name=server_name,json=serverName,proto3" json:"server_name,omitempty"`
+	// Normalized path as received, before any rewrite: request.path is what
+	// the rewrites made of it by the time access is checked.
+	RequestPath   string `protobuf:"bytes,12,opt,name=request_path,json=requestPath,proto3" json:"request_path,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -234,6 +249,48 @@ func (x *Auth) GetOidcEmail() string {
 	return ""
 }
 
+func (x *Auth) GetPrincipal() string {
+	if x != nil {
+		return x.Principal
+	}
+	return ""
+}
+
+func (x *Auth) GetSourceIp() string {
+	if x != nil {
+		return x.SourceIp
+	}
+	return ""
+}
+
+func (x *Auth) GetDestinationIp() string {
+	if x != nil {
+		return x.DestinationIp
+	}
+	return ""
+}
+
+func (x *Auth) GetDestinationPort() int64 {
+	if x != nil {
+		return x.DestinationPort
+	}
+	return 0
+}
+
+func (x *Auth) GetServerName() string {
+	if x != nil {
+		return x.ServerName
+	}
+	return ""
+}
+
+func (x *Auth) GetRequestPath() string {
+	if x != nil {
+		return x.RequestPath
+	}
+	return ""
+}
+
 var File_proxelo_expr_v1_expr_proto protoreflect.FileDescriptor
 
 const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
@@ -256,7 +313,7 @@ const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	"\n" +
 	"QueryEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd1\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa2\x03\n" +
 	"\x04Auth\x12\x12\n" +
 	"\x04user\x18\x01 \x01(\tR\x04user\x12/\n" +
 	"\x06claims\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x06claims\x12!\n" +
@@ -265,7 +322,15 @@ const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	"certIssuer\x12!\n" +
 	"\foidc_subject\x18\x05 \x01(\tR\voidcSubject\x12\x1d\n" +
 	"\n" +
-	"oidc_email\x18\x06 \x01(\tR\toidcEmailBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
+	"oidc_email\x18\x06 \x01(\tR\toidcEmail\x12\x1c\n" +
+	"\tprincipal\x18\a \x01(\tR\tprincipal\x12\x1b\n" +
+	"\tsource_ip\x18\b \x01(\tR\bsourceIp\x12%\n" +
+	"\x0edestination_ip\x18\t \x01(\tR\rdestinationIp\x12)\n" +
+	"\x10destination_port\x18\n" +
+	" \x01(\x03R\x0fdestinationPort\x12\x1f\n" +
+	"\vserver_name\x18\v \x01(\tR\n" +
+	"serverName\x12!\n" +
+	"\frequest_path\x18\f \x01(\tR\vrequestPathBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
 
 var (
 	file_proxelo_expr_v1_expr_proto_rawDescOnce sync.Once

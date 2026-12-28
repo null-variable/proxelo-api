@@ -424,6 +424,12 @@ message StreamRoute {
   // ssl_preread picks by the ClientHello; the upstream gets the decrypted
   // bytes. default_certificate is required. Unset: TLS is passed through.
   ListenerTls tls = 4;
+  // Only sessions whose PROXY protocol header has one of these ip:port
+  // destinations. Empty: any.
+  repeated string destinations = 5;
+  // Every one must let the session pass, else it is closed with $status 403.
+  // `request` has only remote_addr; its other fields are empty.
+  repeated Authorization authorizations = 6;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
@@ -745,6 +751,11 @@ message Listener {
   // passthrough), otherwise TLS terminates here. The stream usually has
   // no address of its own.
   optional uint32 passthrough = 20;
+  // Index into Snapshot.streams. A connection whose PROXY protocol
+  // destination a route of the stream names in destinations is the stream's,
+  // from its first byte on; needs proxy_protocol. The stream usually has no
+  // address of its own.
+  optional uint32 destination_stream = 21;
 }
 
 // Quic is how an HTTP/3 listener runs QUIC.

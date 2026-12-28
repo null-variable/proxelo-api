@@ -45,4 +45,19 @@ message Auth {
   // Subject and email of the user an oidc policy signed in. Empty: none.
   string oidc_subject = 5;
   string oidc_email = 6;
+  // Identity of a mesh client: the SPIFFE ID in TLV 0xD0 of the PROXY
+  // protocol v2 header, as Istio's ztunnel sends it. Empty: none.
+  string principal = 7;
+  // Address the client connected from: that of the PROXY protocol header
+  // when there is one, whatever X-Forwarded-For says.
+  string source_ip = 8;
+  // Address and port the client connected to, of the PROXY protocol header
+  // when there is one.
+  string destination_ip = 9;
+  int64 destination_port = 10;
+  // Lowercase SNI name of the connection. Empty: none.
+  string server_name = 11;
+  // Normalized path as received, before any rewrite: request.path is what
+  // the rewrites made of it by the time access is checked.
+  string request_path = 12;
 }
