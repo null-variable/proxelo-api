@@ -61,3 +61,11 @@ message Auth {
   // the rewrites made of it by the time access is checked.
   string request_path = 12;
 }
+
+// Response is what the expression of an access log reads as `response`.
+message Response {
+  // Status sent to the client.
+  int64 code = 1;
+  // Body bytes sent to the client.
+  int64 size = 2;
+}

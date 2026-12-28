@@ -643,6 +643,17 @@ message Tracer {
   uint32 queue_size = 5;
   // Spans are sent at least this often. Zero: 5 s.
   uint32 flush_ms = 6;
+  // Attributes added to every span.
+  repeated SpanAttribute attributes = 7;
+}
+
+// SpanAttribute is an attribute of a span, a string.
+message SpanAttribute {
+  string name = 1;
+  // Template, expanded when the request finished.
+  string value = 2;
+  // Value when the template expands to "". Empty: the attribute is left out.
+  string default = 3;
 }
 
 message AccessLog {
@@ -671,6 +682,10 @@ message AccessLog {
   // Each write is one gzip member at this level, 1 to 9 (access_log gzip).
   // Zero: uncompressed.
   uint32 gzip_level = 8;
+  // CEL expression over `request` and `response`, a
+  // proxelo.expr.v1.Response; a request it is not true for is not logged,
+  // nor one it fails for. Empty: every request. HTTP only.
+  string expr = 9;
 }
 
 // HeaderOps changes a header list: remove first, then set, then add.

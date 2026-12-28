@@ -291,6 +291,61 @@ func (x *Auth) GetRequestPath() string {
 	return ""
 }
 
+// Response is what the expression of an access log reads as `response`.
+type Response struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Status sent to the client.
+	Code int64 `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	// Body bytes sent to the client.
+	Size          int64 `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Response) Reset() {
+	*x = Response{}
+	mi := &file_proxelo_expr_v1_expr_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Response) ProtoMessage() {}
+
+func (x *Response) ProtoReflect() protoreflect.Message {
+	mi := &file_proxelo_expr_v1_expr_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Response.ProtoReflect.Descriptor instead.
+func (*Response) Descriptor() ([]byte, []int) {
+	return file_proxelo_expr_v1_expr_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Response) GetCode() int64 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *Response) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
 var File_proxelo_expr_v1_expr_proto protoreflect.FileDescriptor
 
 const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
@@ -330,7 +385,10 @@ const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	" \x01(\x03R\x0fdestinationPort\x12\x1f\n" +
 	"\vserver_name\x18\v \x01(\tR\n" +
 	"serverName\x12!\n" +
-	"\frequest_path\x18\f \x01(\tR\vrequestPathBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
+	"\frequest_path\x18\f \x01(\tR\vrequestPath\"2\n" +
+	"\bResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x03R\x04code\x12\x12\n" +
+	"\x04size\x18\x02 \x01(\x03R\x04sizeBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
 
 var (
 	file_proxelo_expr_v1_expr_proto_rawDescOnce sync.Once
@@ -344,18 +402,19 @@ func file_proxelo_expr_v1_expr_proto_rawDescGZIP() []byte {
 	return file_proxelo_expr_v1_expr_proto_rawDescData
 }
 
-var file_proxelo_expr_v1_expr_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_proxelo_expr_v1_expr_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_proxelo_expr_v1_expr_proto_goTypes = []any{
 	(*Request)(nil),         // 0: proxelo.expr.v1.Request
 	(*Auth)(nil),            // 1: proxelo.expr.v1.Auth
-	nil,                     // 2: proxelo.expr.v1.Request.HeadersEntry
-	nil,                     // 3: proxelo.expr.v1.Request.QueryEntry
-	(*structpb.Struct)(nil), // 4: google.protobuf.Struct
+	(*Response)(nil),        // 2: proxelo.expr.v1.Response
+	nil,                     // 3: proxelo.expr.v1.Request.HeadersEntry
+	nil,                     // 4: proxelo.expr.v1.Request.QueryEntry
+	(*structpb.Struct)(nil), // 5: google.protobuf.Struct
 }
 var file_proxelo_expr_v1_expr_proto_depIdxs = []int32{
-	2, // 0: proxelo.expr.v1.Request.headers:type_name -> proxelo.expr.v1.Request.HeadersEntry
-	3, // 1: proxelo.expr.v1.Request.query:type_name -> proxelo.expr.v1.Request.QueryEntry
-	4, // 2: proxelo.expr.v1.Auth.claims:type_name -> google.protobuf.Struct
+	3, // 0: proxelo.expr.v1.Request.headers:type_name -> proxelo.expr.v1.Request.HeadersEntry
+	4, // 1: proxelo.expr.v1.Request.query:type_name -> proxelo.expr.v1.Request.QueryEntry
+	5, // 2: proxelo.expr.v1.Auth.claims:type_name -> google.protobuf.Struct
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name
@@ -374,7 +433,7 @@ func file_proxelo_expr_v1_expr_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxelo_expr_v1_expr_proto_rawDesc), len(file_proxelo_expr_v1_expr_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
