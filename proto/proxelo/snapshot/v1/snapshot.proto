@@ -50,6 +50,9 @@ message Snapshot {
   // Byte rates shared by requests, referenced by index from
   // SharedBandwidth.zone.
   repeated BandwidthZone bandwidth_zones = 17;
+  // Success rates routes turn requests away by, referenced by
+  // Route.admission.
+  repeated AdmissionZone admission_zones = 18;
 }
 
 // WasmModule names a module by the SHA-256 of its bytes.
@@ -1555,6 +1558,8 @@ message Route {
   // Byte rates this route shares with every other request of the zone, on top
   // of bandwidth.
   repeated SharedBandwidth shared_bandwidths = 28;
+  // Index into Snapshot.admission_zones. Unset: no request is turned away.
+  optional uint32 admission = 29;
 }
 
 // Cors answers preflight requests (OPTIONS with Origin and
@@ -2149,6 +2154,36 @@ message Compression {
   // Requests from MSIE 4 to 6 before SP2 are not encoded (gzip_disable
   // msie6), told from the User-Agent as nginx does.
   bool disable_msie6 = 13;
+}
+
+// AdmissionZone turns a share of the requests for an upstream away with 503,
+// before one is chosen, while too few of the recent ones succeeded, as Envoy's
+// admission_control filter. The share is
+// ((requests - successes / threshold) / (requests + 1)) ^ (1 / aggression).
+// Requests turned away are not counted.
+message AdmissionZone {
+  // Control plane resource ID; state carries over between snapshots by it.
+  string id = 1;
+  // How long a request counts. Must be positive.
+  uint32 window_ms = 2;
+  // Success rate below which requests are turned away, in basis points:
+  // 1 to 10000.
+  uint32 threshold_bp = 3;
+  // Must be positive. 1: the share grows linearly.
+  double aggression = 4;
+  // None is turned away below this many requests per second on average.
+  uint32 min_rps = 5;
+  // Share turned away at most, in basis points.
+  uint32 max_rejection_bp = 6;
+  // Statuses from first to last, both included.
+  message StatusRange {
+    uint32 first = 1;
+    uint32 last = 2;
+  }
+  // Statuses that are successes. Empty: none.
+  repeated StatusRange http_success = 7;
+  // The same of grpc-status, for responses that are gRPC. Empty: none.
+  repeated uint32 grpc_success = 8;
 }
 
 // BandwidthZone is a token bucket of bytes that every request using it draws
