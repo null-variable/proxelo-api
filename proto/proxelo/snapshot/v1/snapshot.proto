@@ -111,6 +111,9 @@ message WasmFilter {
   // before they go to the client. A larger body, and one without an end the
   // proxy can wait for, passes without the plugin seeing it.
   bool response_body = 15;
+  // Names of the proxy's own environment variables the plugin's VM gets too.
+  // One the proxy does not have, or that environment sets, is left out.
+  repeated string host_environment = 16;
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each

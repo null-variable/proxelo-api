@@ -2483,9 +2483,12 @@ type WasmFilter struct {
 	// Buffer response bodies up to max_body bytes and hand them to the plugin
 	// before they go to the client. A larger body, and one without an end the
 	// proxy can wait for, passes without the plugin seeing it.
-	ResponseBody  bool `protobuf:"varint,15,opt,name=response_body,json=responseBody,proto3" json:"response_body,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ResponseBody bool `protobuf:"varint,15,opt,name=response_body,json=responseBody,proto3" json:"response_body,omitempty"`
+	// Names of the proxy's own environment variables the plugin's VM gets too.
+	// One the proxy does not have, or that environment sets, is left out.
+	HostEnvironment []string `protobuf:"bytes,16,rep,name=host_environment,json=hostEnvironment,proto3" json:"host_environment,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *WasmFilter) Reset() {
@@ -2621,6 +2624,13 @@ func (x *WasmFilter) GetResponseBody() bool {
 		return x.ResponseBody
 	}
 	return false
+}
+
+func (x *WasmFilter) GetHostEnvironment() []string {
+	if x != nil {
+		return x.HostEnvironment
+	}
+	return nil
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each
@@ -14775,7 +14785,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\atracers\x18\x10 \x03(\v2\x1b.proxelo.snapshot.v1.TracerR\atracers\"$\n" +
 	"\n" +
 	"WasmModule\x12\x16\n" +
-	"\x06sha256\x18\x01 \x01(\tR\x06sha256\"\x9e\x05\n" +
+	"\x06sha256\x18\x01 \x01(\tR\x06sha256\"\xc9\x05\n" +
 	"\n" +
 	"WasmFilter\x12\x16\n" +
 	"\x06module\x18\x01 \x01(\rR\x06module\x12\x12\n" +
@@ -14795,7 +14805,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\aroot_id\x18\f \x01(\tR\x06rootId\x12\x1b\n" +
 	"\tfail_late\x18\r \x01(\bR\bfailLate\x12C\n" +
 	"\bclusters\x18\x0e \x03(\v2'.proxelo.snapshot.v1.WasmFilter.ClusterR\bclusters\x12#\n" +
-	"\rresponse_body\x18\x0f \x01(\bR\fresponseBody\x1a9\n" +
+	"\rresponse_body\x18\x0f \x01(\bR\fresponseBody\x12)\n" +
+	"\x10host_environment\x18\x10 \x03(\tR\x0fhostEnvironment\x1a9\n" +
 	"\aCluster\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\bupstream\x18\x02 \x01(\rR\bupstream\"@\n" +
