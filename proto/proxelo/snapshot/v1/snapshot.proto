@@ -2317,6 +2317,40 @@ message GrpcTranscoder {
   bytes descriptors = 1;
   // Full names of the services to serve. Empty: all in descriptors.
   repeated string services = 2;
+  // A request no rule matches goes on as it came instead of being answered
+  // 404.
+  bool pass_unmatched = 3;
+  // Leave fields with default values out of the JSON.
+  bool omit_defaults = 4;
+  // Enums as numbers instead of names.
+  bool enums_as_ints = 5;
+  // Field names as in the proto instead of lowerCamelCase.
+  bool proto_names = 6;
+  // How the messages of a server stream are sent.
+  TranscoderStream stream = 7;
+  // A gRPC error has an empty body and keeps its grpc-status and
+  // grpc-message headers instead of becoming JSON.
+  bool plain_errors = 8;
+  // A query parameter that is neither a field of the message nor in
+  // ignored_query is answered 400, or the request goes on as it came with
+  // pass_unmatched. Otherwise such parameters are ignored.
+  bool strict_query = 9;
+  repeated string ignored_query = 10;
+  // Methods without a google.api.http option are served as POST
+  // /package.Service/Method with the message as the body.
+  bool auto_mapping = 11;
+}
+
+enum TranscoderStream {
+  // A line {"result": ...} for each message and {"error": ...} at the end of
+  // one that failed.
+  TRANSCODER_STREAM_UNSPECIFIED = 0;
+  // One JSON array of the messages.
+  TRANSCODER_STREAM_ARRAY = 1;
+  // A line for each message.
+  TRANSCODER_STREAM_LINES = 2;
+  // A server-sent event for each message.
+  TRANSCODER_STREAM_EVENTS = 3;
 }
 
 // ReturnAction is nginx return. For 301, 302, 303, 307 and 308 text is the
