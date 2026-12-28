@@ -47,6 +47,9 @@ message Snapshot {
   repeated string variables = 14;
   // OpenTelemetry trace exporters that sites and routes name by index.
   repeated Tracer tracers = 16;
+  // Byte rates shared by requests, referenced by index from
+  // SharedBandwidth.zone.
+  repeated BandwidthZone bandwidth_zones = 17;
 }
 
 // WasmModule names a module by the SHA-256 of its bytes.
@@ -1549,6 +1552,9 @@ message Route {
   // next tier is searched only when none of them matches. Set on a site's
   // top-level routes only.
   uint32 tier = 27;
+  // Byte rates this route shares with every other request of the zone, on top
+  // of bandwidth.
+  repeated SharedBandwidth shared_bandwidths = 28;
 }
 
 // Cors answers preflight requests (OPTIONS with Origin and
@@ -2143,6 +2149,24 @@ message Compression {
   // Requests from MSIE 4 to 6 before SP2 are not encoded (gzip_disable
   // msie6), told from the User-Agent as nginx does.
   bool disable_msie6 = 13;
+}
+
+// BandwidthZone is a token bucket of bytes that every request using it draws
+// from, as Envoy's bandwidth_limit filter. It holds one second's worth.
+message BandwidthZone {
+  // Control plane resource ID; state carries over snapshots by it.
+  string id = 1;
+  // Bytes per second. Must be positive.
+  uint64 rate = 2;
+}
+
+// SharedBandwidth draws the bodies of a route from a BandwidthZone.
+message SharedBandwidth {
+  // Index into Snapshot.bandwidth_zones.
+  uint32 zone = 1;
+  // Request bodies count, response bodies count. Both draw from one bucket.
+  bool request = 2;
+  bool response = 3;
 }
 
 // Bandwidth throttles the response body of one request (nginx limit_rate and
