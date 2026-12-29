@@ -5993,7 +5993,10 @@ type RequestHead struct {
 	// One line with its ending at most, as nginx fits each in one large
 	// buffer: a longer request line gets 414, a longer header line 400.
 	// Zero: 8k (large_client_header_buffers 4 8k).
-	LineSize      uint32 `protobuf:"varint,8,opt,name=line_size,json=lineSize,proto3" json:"line_size,omitempty"`
+	LineSize uint32 `protobuf:"varint,8,opt,name=line_size,json=lineSize,proto3" json:"line_size,omitempty"`
+	// Header names may be any token, as in Envoy, but for underscores, which
+	// `underscores` allows.
+	TokenNames    bool `protobuf:"varint,9,opt,name=token_names,json=tokenNames,proto3" json:"token_names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6082,6 +6085,13 @@ func (x *RequestHead) GetLineSize() uint32 {
 		return x.LineSize
 	}
 	return 0
+}
+
+func (x *RequestHead) GetTokenNames() bool {
+	if x != nil {
+		return x.TokenNames
+	}
+	return false
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -7515,8 +7525,10 @@ type Site struct {
 	// the addresses and ports, and `request.remote_addr`; the other fields are
 	// empty.
 	ConnAuthorizations []*Authorization `protobuf:"bytes,27,rep,name=conn_authorizations,json=connAuthorizations,proto3" json:"conn_authorizations,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Only with destinations: in place of the listener's.
+	Head          *RequestHead `protobuf:"bytes,28,opt,name=head,proto3" json:"head,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Site) Reset() {
@@ -7734,6 +7746,13 @@ func (x *Site) GetConnRateLimits() []uint32 {
 func (x *Site) GetConnAuthorizations() []*Authorization {
 	if x != nil {
 		return x.ConnAuthorizations
+	}
+	return nil
+}
+
+func (x *Site) GetHead() *RequestHead {
+	if x != nil {
+		return x.Head
 	}
 	return nil
 }
@@ -16037,7 +16056,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\x8e\x02\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\xaf\x02\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -16049,7 +16068,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\vunderscores\x18\x05 \x01(\bR\vunderscores\x12!\n" +
 	"\fstrict_names\x18\x06 \x01(\bR\vstrictNames\x12!\n" +
 	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\x12\x1b\n" +
-	"\tline_size\x18\b \x01(\rR\blineSize\"\x86\x0e\n" +
+	"\tline_size\x18\b \x01(\rR\blineSize\x12\x1f\n" +
+	"\vtoken_names\x18\t \x01(\bR\n" +
+	"tokenNames\"\x86\x0e\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
@@ -16199,7 +16220,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tresponder\x18\x02 \x01(\tR\tresponder\x12\x14\n" +
 	"\x05cache\x18\x03 \x01(\tR\x05cache\x12\x1d\n" +
 	"\n" +
-	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\x87\v\n" +
+	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\xbd\v\n" +
 	"\x04Site\x12\x1c\n" +
 	"\tlisteners\x18\x01 \x03(\rR\tlisteners\x12<\n" +
 	"\thostnames\x18\x02 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\thostnames\x122\n" +
@@ -16232,7 +16253,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\vconn_limits\x18\x19 \x03(\rR\n" +
 	"connLimits\x12(\n" +
 	"\x10conn_rate_limits\x18\x1a \x03(\rR\x0econnRateLimits\x12S\n" +
-	"\x13conn_authorizations\x18\x1b \x03(\v2\".proxelo.snapshot.v1.AuthorizationR\x12connAuthorizationsB\r\n" +
+	"\x13conn_authorizations\x18\x1b \x03(\v2\".proxelo.snapshot.v1.AuthorizationR\x12connAuthorizations\x124\n" +
+	"\x04head\x18\x1c \x01(\v2 .proxelo.snapshot.v1.RequestHeadR\x04headB\r\n" +
 	"\v_access_logB\t\n" +
 	"\a_tracer\"\xa0\x03\n" +
 	"\aRewrite\x12\x14\n" +
@@ -17320,131 +17342,132 @@ var file_proxelo_snapshot_v1_snapshot_proto_depIdxs = []int32{
 	92,  // 93: proxelo.snapshot.v1.Site.post_action:type_name -> proxelo.snapshot.v1.PostAction
 	117, // 94: proxelo.snapshot.v1.Site.forward_auths:type_name -> proxelo.snapshot.v1.ForwardAuth
 	108, // 95: proxelo.snapshot.v1.Site.conn_authorizations:type_name -> proxelo.snapshot.v1.Authorization
-	20,  // 96: proxelo.snapshot.v1.Rewrite.flag:type_name -> proxelo.snapshot.v1.Rewrite.Flag
-	84,  // 97: proxelo.snapshot.v1.Rewrite.if:type_name -> proxelo.snapshot.v1.RewriteIf
-	85,  // 98: proxelo.snapshot.v1.Rewrite.set:type_name -> proxelo.snapshot.v1.RewriteSet
-	140, // 99: proxelo.snapshot.v1.Rewrite.return:type_name -> proxelo.snapshot.v1.ReturnAction
-	21,  // 100: proxelo.snapshot.v1.RewriteIf.op:type_name -> proxelo.snapshot.v1.RewriteIf.Op
-	83,  // 101: proxelo.snapshot.v1.RewriteIf.then:type_name -> proxelo.snapshot.v1.Rewrite
-	22,  // 102: proxelo.snapshot.v1.HostMatch.kind:type_name -> proxelo.snapshot.v1.HostMatch.Kind
-	129, // 103: proxelo.snapshot.v1.Route.path:type_name -> proxelo.snapshot.v1.PathMatch
-	130, // 104: proxelo.snapshot.v1.Route.action:type_name -> proxelo.snapshot.v1.Action
-	83,  // 105: proxelo.snapshot.v1.Route.rewrites:type_name -> proxelo.snapshot.v1.Rewrite
-	88,  // 106: proxelo.snapshot.v1.Route.children:type_name -> proxelo.snapshot.v1.Route
-	86,  // 107: proxelo.snapshot.v1.Route.error_pages:type_name -> proxelo.snapshot.v1.ErrorPage
-	128, // 108: proxelo.snapshot.v1.Route.headers:type_name -> proxelo.snapshot.v1.ValueMatch
-	128, // 109: proxelo.snapshot.v1.Route.query:type_name -> proxelo.snapshot.v1.ValueMatch
-	64,  // 110: proxelo.snapshot.v1.Route.response_headers:type_name -> proxelo.snapshot.v1.HeaderOps
-	64,  // 111: proxelo.snapshot.v1.Route.request_headers:type_name -> proxelo.snapshot.v1.HeaderOps
-	107, // 112: proxelo.snapshot.v1.Route.access:type_name -> proxelo.snapshot.v1.Access
-	127, // 113: proxelo.snapshot.v1.Route.bandwidth:type_name -> proxelo.snapshot.v1.Bandwidth
-	123, // 114: proxelo.snapshot.v1.Route.compression:type_name -> proxelo.snapshot.v1.Compression
-	43,  // 115: proxelo.snapshot.v1.Route.cache:type_name -> proxelo.snapshot.v1.Cache
-	93,  // 116: proxelo.snapshot.v1.Route.filters:type_name -> proxelo.snapshot.v1.Filters
-	105, // 117: proxelo.snapshot.v1.Route.mirror:type_name -> proxelo.snapshot.v1.Mirror
-	70,  // 118: proxelo.snapshot.v1.Route.http:type_name -> proxelo.snapshot.v1.Http
-	65,  // 119: proxelo.snapshot.v1.Route.response_trailers:type_name -> proxelo.snapshot.v1.HeaderValue
-	92,  // 120: proxelo.snapshot.v1.Route.post_action:type_name -> proxelo.snapshot.v1.PostAction
-	91,  // 121: proxelo.snapshot.v1.Route.fault:type_name -> proxelo.snapshot.v1.Fault
-	90,  // 122: proxelo.snapshot.v1.Route.cors:type_name -> proxelo.snapshot.v1.Cors
-	126, // 123: proxelo.snapshot.v1.Route.shared_bandwidths:type_name -> proxelo.snapshot.v1.SharedBandwidth
-	89,  // 124: proxelo.snapshot.v1.Route.decompressors:type_name -> proxelo.snapshot.v1.Decompressor
-	25,  // 125: proxelo.snapshot.v1.Decompressor.encoding:type_name -> proxelo.snapshot.v1.Compression.Encoding
-	98,  // 126: proxelo.snapshot.v1.Filters.sub:type_name -> proxelo.snapshot.v1.SubFilter
-	100, // 127: proxelo.snapshot.v1.Filters.ssi:type_name -> proxelo.snapshot.v1.Ssi
-	101, // 128: proxelo.snapshot.v1.Filters.addition:type_name -> proxelo.snapshot.v1.Addition
-	102, // 129: proxelo.snapshot.v1.Filters.charset:type_name -> proxelo.snapshot.v1.Charset
-	104, // 130: proxelo.snapshot.v1.Filters.userid:type_name -> proxelo.snapshot.v1.Userid
-	97,  // 131: proxelo.snapshot.v1.Filters.image:type_name -> proxelo.snapshot.v1.ImageFilter
-	94,  // 132: proxelo.snapshot.v1.Filters.xslt:type_name -> proxelo.snapshot.v1.Xslt
-	95,  // 133: proxelo.snapshot.v1.Xslt.sheets:type_name -> proxelo.snapshot.v1.XsltSheet
-	96,  // 134: proxelo.snapshot.v1.Xslt.params:type_name -> proxelo.snapshot.v1.XsltParam
-	23,  // 135: proxelo.snapshot.v1.ImageFilter.mode:type_name -> proxelo.snapshot.v1.ImageFilter.Mode
-	99,  // 136: proxelo.snapshot.v1.SubFilter.pairs:type_name -> proxelo.snapshot.v1.SubPair
-	103, // 137: proxelo.snapshot.v1.Charset.to_utf8:type_name -> proxelo.snapshot.v1.CharsetCodes
-	103, // 138: proxelo.snapshot.v1.Charset.from_utf8:type_name -> proxelo.snapshot.v1.CharsetCodes
-	24,  // 139: proxelo.snapshot.v1.Userid.mode:type_name -> proxelo.snapshot.v1.Userid.Mode
-	106, // 140: proxelo.snapshot.v1.Mirror.routes:type_name -> proxelo.snapshot.v1.MirrorRoute
-	114, // 141: proxelo.snapshot.v1.Access.rules:type_name -> proxelo.snapshot.v1.AccessRule
-	115, // 142: proxelo.snapshot.v1.Access.basic_auth:type_name -> proxelo.snapshot.v1.BasicAuth
-	117, // 143: proxelo.snapshot.v1.Access.forward_auth:type_name -> proxelo.snapshot.v1.ForwardAuth
-	118, // 144: proxelo.snapshot.v1.Access.jwt:type_name -> proxelo.snapshot.v1.Jwt
-	122, // 145: proxelo.snapshot.v1.Access.oidc:type_name -> proxelo.snapshot.v1.Oidc
-	40,  // 146: proxelo.snapshot.v1.Access.wasm:type_name -> proxelo.snapshot.v1.WasmFilter
-	112, // 147: proxelo.snapshot.v1.Access.limit_except:type_name -> proxelo.snapshot.v1.LimitExcept
-	109, // 148: proxelo.snapshot.v1.Access.global_rate_limit:type_name -> proxelo.snapshot.v1.GlobalRateLimit
-	108, // 149: proxelo.snapshot.v1.Access.authorizations:type_name -> proxelo.snapshot.v1.Authorization
-	119, // 150: proxelo.snapshot.v1.Access.jwt_rules:type_name -> proxelo.snapshot.v1.JwtRule
-	110, // 151: proxelo.snapshot.v1.GlobalRateLimit.descriptors:type_name -> proxelo.snapshot.v1.RateLimitDescriptor
-	111, // 152: proxelo.snapshot.v1.RateLimitDescriptor.entries:type_name -> proxelo.snapshot.v1.RateLimitEntry
-	107, // 153: proxelo.snapshot.v1.LimitExcept.access:type_name -> proxelo.snapshot.v1.Access
-	116, // 154: proxelo.snapshot.v1.BasicAuth.users:type_name -> proxelo.snapshot.v1.BasicUser
-	85,  // 155: proxelo.snapshot.v1.ForwardAuth.sets:type_name -> proxelo.snapshot.v1.RewriteSet
-	118, // 156: proxelo.snapshot.v1.JwtRule.jwt:type_name -> proxelo.snapshot.v1.Jwt
-	120, // 157: proxelo.snapshot.v1.JwtRule.headers:type_name -> proxelo.snapshot.v1.JwtHeaderPlace
-	121, // 158: proxelo.snapshot.v1.JwtRule.claim_headers:type_name -> proxelo.snapshot.v1.JwtClaimHeader
-	25,  // 159: proxelo.snapshot.v1.Compression.encodings:type_name -> proxelo.snapshot.v1.Compression.Encoding
-	26,  // 160: proxelo.snapshot.v1.Compression.proxied:type_name -> proxelo.snapshot.v1.Compression.Proxied
-	27,  // 161: proxelo.snapshot.v1.Compression.static:type_name -> proxelo.snapshot.v1.Compression.Static
-	165, // 162: proxelo.snapshot.v1.AdmissionZone.http_success:type_name -> proxelo.snapshot.v1.AdmissionZone.StatusRange
-	28,  // 163: proxelo.snapshot.v1.ValueMatch.op:type_name -> proxelo.snapshot.v1.ValueMatch.Op
-	29,  // 164: proxelo.snapshot.v1.PathMatch.kind:type_name -> proxelo.snapshot.v1.PathMatch.Kind
-	142, // 165: proxelo.snapshot.v1.Action.static:type_name -> proxelo.snapshot.v1.StaticAction
-	146, // 166: proxelo.snapshot.v1.Action.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	140, // 167: proxelo.snapshot.v1.Action.return:type_name -> proxelo.snapshot.v1.ReturnAction
-	133, // 168: proxelo.snapshot.v1.Action.gateway:type_name -> proxelo.snapshot.v1.GatewayAction
-	135, // 169: proxelo.snapshot.v1.Action.memcached:type_name -> proxelo.snapshot.v1.MemcachedAction
-	137, // 170: proxelo.snapshot.v1.Action.grpc:type_name -> proxelo.snapshot.v1.GrpcAction
-	131, // 171: proxelo.snapshot.v1.Action.stub_status:type_name -> proxelo.snapshot.v1.StubStatusAction
-	132, // 172: proxelo.snapshot.v1.Action.empty_gif:type_name -> proxelo.snapshot.v1.EmptyGifAction
-	136, // 173: proxelo.snapshot.v1.Action.tunnel:type_name -> proxelo.snapshot.v1.TunnelAction
-	30,  // 174: proxelo.snapshot.v1.GatewayAction.protocol:type_name -> proxelo.snapshot.v1.GatewayAction.Protocol
-	146, // 175: proxelo.snapshot.v1.GatewayAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	134, // 176: proxelo.snapshot.v1.GatewayAction.params:type_name -> proxelo.snapshot.v1.GatewayParam
-	146, // 177: proxelo.snapshot.v1.MemcachedAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	146, // 178: proxelo.snapshot.v1.TunnelAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	146, // 179: proxelo.snapshot.v1.GrpcAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
-	139, // 180: proxelo.snapshot.v1.GrpcAction.transcoder:type_name -> proxelo.snapshot.v1.GrpcTranscoder
-	138, // 181: proxelo.snapshot.v1.GrpcAction.http1_bridge:type_name -> proxelo.snapshot.v1.GrpcHttp1Bridge
-	5,   // 182: proxelo.snapshot.v1.GrpcTranscoder.stream:type_name -> proxelo.snapshot.v1.TranscoderStream
-	141, // 183: proxelo.snapshot.v1.StaticAction.try_files:type_name -> proxelo.snapshot.v1.TryFiles
-	144, // 184: proxelo.snapshot.v1.StaticAction.autoindex:type_name -> proxelo.snapshot.v1.Autoindex
-	145, // 185: proxelo.snapshot.v1.StaticAction.dav:type_name -> proxelo.snapshot.v1.Dav
-	143, // 186: proxelo.snapshot.v1.StaticAction.mp4:type_name -> proxelo.snapshot.v1.Mp4
-	31,  // 187: proxelo.snapshot.v1.StaticAction.slashes:type_name -> proxelo.snapshot.v1.StaticAction.Slashes
-	32,  // 188: proxelo.snapshot.v1.Autoindex.format:type_name -> proxelo.snapshot.v1.Autoindex.Format
-	6,   // 189: proxelo.snapshot.v1.ProxyAction.next_upstream:type_name -> proxelo.snapshot.v1.NextUpstream
-	148, // 190: proxelo.snapshot.v1.ProxyAction.redirects:type_name -> proxelo.snapshot.v1.HeaderRewrite
-	148, // 191: proxelo.snapshot.v1.ProxyAction.cookie_domains:type_name -> proxelo.snapshot.v1.HeaderRewrite
-	148, // 192: proxelo.snapshot.v1.ProxyAction.cookie_paths:type_name -> proxelo.snapshot.v1.HeaderRewrite
-	149, // 193: proxelo.snapshot.v1.ProxyAction.cookie_flags:type_name -> proxelo.snapshot.v1.CookieFlags
-	73,  // 194: proxelo.snapshot.v1.ProxyAction.socket:type_name -> proxelo.snapshot.v1.SocketBuffers
-	147, // 195: proxelo.snapshot.v1.ProxyAction.store:type_name -> proxelo.snapshot.v1.UpstreamStore
-	33,  // 196: proxelo.snapshot.v1.HeaderRewrite.kind:type_name -> proxelo.snapshot.v1.HeaderRewrite.Kind
-	34,  // 197: proxelo.snapshot.v1.LeastTime.metric:type_name -> proxelo.snapshot.v1.LeastTime.Metric
-	162, // 198: proxelo.snapshot.v1.Upstream.targets:type_name -> proxelo.snapshot.v1.Target
-	35,  // 199: proxelo.snapshot.v1.Upstream.balancing:type_name -> proxelo.snapshot.v1.Upstream.Balancing
-	159, // 200: proxelo.snapshot.v1.Upstream.health_check:type_name -> proxelo.snapshot.v1.HealthCheck
-	161, // 201: proxelo.snapshot.v1.Upstream.sticky:type_name -> proxelo.snapshot.v1.Sticky
-	158, // 202: proxelo.snapshot.v1.Upstream.tls:type_name -> proxelo.snapshot.v1.UpstreamTls
-	157, // 203: proxelo.snapshot.v1.Upstream.resolver:type_name -> proxelo.snapshot.v1.Resolver
-	150, // 204: proxelo.snapshot.v1.Upstream.least_time:type_name -> proxelo.snapshot.v1.LeastTime
-	152, // 205: proxelo.snapshot.v1.Upstream.circuit_breaker:type_name -> proxelo.snapshot.v1.CircuitBreaker
-	154, // 206: proxelo.snapshot.v1.Upstream.outlier_detection:type_name -> proxelo.snapshot.v1.OutlierDetection
-	153, // 207: proxelo.snapshot.v1.CircuitBreaker.adaptive:type_name -> proxelo.snapshot.v1.AdaptiveConcurrency
-	155, // 208: proxelo.snapshot.v1.OutlierDetection.success_rate:type_name -> proxelo.snapshot.v1.OutlierSuccessRate
-	156, // 209: proxelo.snapshot.v1.OutlierDetection.failure_percentage:type_name -> proxelo.snapshot.v1.OutlierFailurePercentage
-	18,  // 210: proxelo.snapshot.v1.UpstreamTls.min_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
-	18,  // 211: proxelo.snapshot.v1.UpstreamTls.max_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
-	79,  // 212: proxelo.snapshot.v1.UpstreamTls.conf_commands:type_name -> proxelo.snapshot.v1.ConfCommand
-	36,  // 213: proxelo.snapshot.v1.HealthCheck.kind:type_name -> proxelo.snapshot.v1.HealthCheck.Kind
-	160, // 214: proxelo.snapshot.v1.HealthCheck.statuses:type_name -> proxelo.snapshot.v1.StatusRange
-	37,  // 215: proxelo.snapshot.v1.Sticky.kind:type_name -> proxelo.snapshot.v1.Sticky.Kind
-	216, // [216:216] is the sub-list for method output_type
-	216, // [216:216] is the sub-list for method input_type
-	216, // [216:216] is the sub-list for extension type_name
-	216, // [216:216] is the sub-list for extension extendee
-	0,   // [0:216] is the sub-list for field type_name
+	69,  // 96: proxelo.snapshot.v1.Site.head:type_name -> proxelo.snapshot.v1.RequestHead
+	20,  // 97: proxelo.snapshot.v1.Rewrite.flag:type_name -> proxelo.snapshot.v1.Rewrite.Flag
+	84,  // 98: proxelo.snapshot.v1.Rewrite.if:type_name -> proxelo.snapshot.v1.RewriteIf
+	85,  // 99: proxelo.snapshot.v1.Rewrite.set:type_name -> proxelo.snapshot.v1.RewriteSet
+	140, // 100: proxelo.snapshot.v1.Rewrite.return:type_name -> proxelo.snapshot.v1.ReturnAction
+	21,  // 101: proxelo.snapshot.v1.RewriteIf.op:type_name -> proxelo.snapshot.v1.RewriteIf.Op
+	83,  // 102: proxelo.snapshot.v1.RewriteIf.then:type_name -> proxelo.snapshot.v1.Rewrite
+	22,  // 103: proxelo.snapshot.v1.HostMatch.kind:type_name -> proxelo.snapshot.v1.HostMatch.Kind
+	129, // 104: proxelo.snapshot.v1.Route.path:type_name -> proxelo.snapshot.v1.PathMatch
+	130, // 105: proxelo.snapshot.v1.Route.action:type_name -> proxelo.snapshot.v1.Action
+	83,  // 106: proxelo.snapshot.v1.Route.rewrites:type_name -> proxelo.snapshot.v1.Rewrite
+	88,  // 107: proxelo.snapshot.v1.Route.children:type_name -> proxelo.snapshot.v1.Route
+	86,  // 108: proxelo.snapshot.v1.Route.error_pages:type_name -> proxelo.snapshot.v1.ErrorPage
+	128, // 109: proxelo.snapshot.v1.Route.headers:type_name -> proxelo.snapshot.v1.ValueMatch
+	128, // 110: proxelo.snapshot.v1.Route.query:type_name -> proxelo.snapshot.v1.ValueMatch
+	64,  // 111: proxelo.snapshot.v1.Route.response_headers:type_name -> proxelo.snapshot.v1.HeaderOps
+	64,  // 112: proxelo.snapshot.v1.Route.request_headers:type_name -> proxelo.snapshot.v1.HeaderOps
+	107, // 113: proxelo.snapshot.v1.Route.access:type_name -> proxelo.snapshot.v1.Access
+	127, // 114: proxelo.snapshot.v1.Route.bandwidth:type_name -> proxelo.snapshot.v1.Bandwidth
+	123, // 115: proxelo.snapshot.v1.Route.compression:type_name -> proxelo.snapshot.v1.Compression
+	43,  // 116: proxelo.snapshot.v1.Route.cache:type_name -> proxelo.snapshot.v1.Cache
+	93,  // 117: proxelo.snapshot.v1.Route.filters:type_name -> proxelo.snapshot.v1.Filters
+	105, // 118: proxelo.snapshot.v1.Route.mirror:type_name -> proxelo.snapshot.v1.Mirror
+	70,  // 119: proxelo.snapshot.v1.Route.http:type_name -> proxelo.snapshot.v1.Http
+	65,  // 120: proxelo.snapshot.v1.Route.response_trailers:type_name -> proxelo.snapshot.v1.HeaderValue
+	92,  // 121: proxelo.snapshot.v1.Route.post_action:type_name -> proxelo.snapshot.v1.PostAction
+	91,  // 122: proxelo.snapshot.v1.Route.fault:type_name -> proxelo.snapshot.v1.Fault
+	90,  // 123: proxelo.snapshot.v1.Route.cors:type_name -> proxelo.snapshot.v1.Cors
+	126, // 124: proxelo.snapshot.v1.Route.shared_bandwidths:type_name -> proxelo.snapshot.v1.SharedBandwidth
+	89,  // 125: proxelo.snapshot.v1.Route.decompressors:type_name -> proxelo.snapshot.v1.Decompressor
+	25,  // 126: proxelo.snapshot.v1.Decompressor.encoding:type_name -> proxelo.snapshot.v1.Compression.Encoding
+	98,  // 127: proxelo.snapshot.v1.Filters.sub:type_name -> proxelo.snapshot.v1.SubFilter
+	100, // 128: proxelo.snapshot.v1.Filters.ssi:type_name -> proxelo.snapshot.v1.Ssi
+	101, // 129: proxelo.snapshot.v1.Filters.addition:type_name -> proxelo.snapshot.v1.Addition
+	102, // 130: proxelo.snapshot.v1.Filters.charset:type_name -> proxelo.snapshot.v1.Charset
+	104, // 131: proxelo.snapshot.v1.Filters.userid:type_name -> proxelo.snapshot.v1.Userid
+	97,  // 132: proxelo.snapshot.v1.Filters.image:type_name -> proxelo.snapshot.v1.ImageFilter
+	94,  // 133: proxelo.snapshot.v1.Filters.xslt:type_name -> proxelo.snapshot.v1.Xslt
+	95,  // 134: proxelo.snapshot.v1.Xslt.sheets:type_name -> proxelo.snapshot.v1.XsltSheet
+	96,  // 135: proxelo.snapshot.v1.Xslt.params:type_name -> proxelo.snapshot.v1.XsltParam
+	23,  // 136: proxelo.snapshot.v1.ImageFilter.mode:type_name -> proxelo.snapshot.v1.ImageFilter.Mode
+	99,  // 137: proxelo.snapshot.v1.SubFilter.pairs:type_name -> proxelo.snapshot.v1.SubPair
+	103, // 138: proxelo.snapshot.v1.Charset.to_utf8:type_name -> proxelo.snapshot.v1.CharsetCodes
+	103, // 139: proxelo.snapshot.v1.Charset.from_utf8:type_name -> proxelo.snapshot.v1.CharsetCodes
+	24,  // 140: proxelo.snapshot.v1.Userid.mode:type_name -> proxelo.snapshot.v1.Userid.Mode
+	106, // 141: proxelo.snapshot.v1.Mirror.routes:type_name -> proxelo.snapshot.v1.MirrorRoute
+	114, // 142: proxelo.snapshot.v1.Access.rules:type_name -> proxelo.snapshot.v1.AccessRule
+	115, // 143: proxelo.snapshot.v1.Access.basic_auth:type_name -> proxelo.snapshot.v1.BasicAuth
+	117, // 144: proxelo.snapshot.v1.Access.forward_auth:type_name -> proxelo.snapshot.v1.ForwardAuth
+	118, // 145: proxelo.snapshot.v1.Access.jwt:type_name -> proxelo.snapshot.v1.Jwt
+	122, // 146: proxelo.snapshot.v1.Access.oidc:type_name -> proxelo.snapshot.v1.Oidc
+	40,  // 147: proxelo.snapshot.v1.Access.wasm:type_name -> proxelo.snapshot.v1.WasmFilter
+	112, // 148: proxelo.snapshot.v1.Access.limit_except:type_name -> proxelo.snapshot.v1.LimitExcept
+	109, // 149: proxelo.snapshot.v1.Access.global_rate_limit:type_name -> proxelo.snapshot.v1.GlobalRateLimit
+	108, // 150: proxelo.snapshot.v1.Access.authorizations:type_name -> proxelo.snapshot.v1.Authorization
+	119, // 151: proxelo.snapshot.v1.Access.jwt_rules:type_name -> proxelo.snapshot.v1.JwtRule
+	110, // 152: proxelo.snapshot.v1.GlobalRateLimit.descriptors:type_name -> proxelo.snapshot.v1.RateLimitDescriptor
+	111, // 153: proxelo.snapshot.v1.RateLimitDescriptor.entries:type_name -> proxelo.snapshot.v1.RateLimitEntry
+	107, // 154: proxelo.snapshot.v1.LimitExcept.access:type_name -> proxelo.snapshot.v1.Access
+	116, // 155: proxelo.snapshot.v1.BasicAuth.users:type_name -> proxelo.snapshot.v1.BasicUser
+	85,  // 156: proxelo.snapshot.v1.ForwardAuth.sets:type_name -> proxelo.snapshot.v1.RewriteSet
+	118, // 157: proxelo.snapshot.v1.JwtRule.jwt:type_name -> proxelo.snapshot.v1.Jwt
+	120, // 158: proxelo.snapshot.v1.JwtRule.headers:type_name -> proxelo.snapshot.v1.JwtHeaderPlace
+	121, // 159: proxelo.snapshot.v1.JwtRule.claim_headers:type_name -> proxelo.snapshot.v1.JwtClaimHeader
+	25,  // 160: proxelo.snapshot.v1.Compression.encodings:type_name -> proxelo.snapshot.v1.Compression.Encoding
+	26,  // 161: proxelo.snapshot.v1.Compression.proxied:type_name -> proxelo.snapshot.v1.Compression.Proxied
+	27,  // 162: proxelo.snapshot.v1.Compression.static:type_name -> proxelo.snapshot.v1.Compression.Static
+	165, // 163: proxelo.snapshot.v1.AdmissionZone.http_success:type_name -> proxelo.snapshot.v1.AdmissionZone.StatusRange
+	28,  // 164: proxelo.snapshot.v1.ValueMatch.op:type_name -> proxelo.snapshot.v1.ValueMatch.Op
+	29,  // 165: proxelo.snapshot.v1.PathMatch.kind:type_name -> proxelo.snapshot.v1.PathMatch.Kind
+	142, // 166: proxelo.snapshot.v1.Action.static:type_name -> proxelo.snapshot.v1.StaticAction
+	146, // 167: proxelo.snapshot.v1.Action.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	140, // 168: proxelo.snapshot.v1.Action.return:type_name -> proxelo.snapshot.v1.ReturnAction
+	133, // 169: proxelo.snapshot.v1.Action.gateway:type_name -> proxelo.snapshot.v1.GatewayAction
+	135, // 170: proxelo.snapshot.v1.Action.memcached:type_name -> proxelo.snapshot.v1.MemcachedAction
+	137, // 171: proxelo.snapshot.v1.Action.grpc:type_name -> proxelo.snapshot.v1.GrpcAction
+	131, // 172: proxelo.snapshot.v1.Action.stub_status:type_name -> proxelo.snapshot.v1.StubStatusAction
+	132, // 173: proxelo.snapshot.v1.Action.empty_gif:type_name -> proxelo.snapshot.v1.EmptyGifAction
+	136, // 174: proxelo.snapshot.v1.Action.tunnel:type_name -> proxelo.snapshot.v1.TunnelAction
+	30,  // 175: proxelo.snapshot.v1.GatewayAction.protocol:type_name -> proxelo.snapshot.v1.GatewayAction.Protocol
+	146, // 176: proxelo.snapshot.v1.GatewayAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	134, // 177: proxelo.snapshot.v1.GatewayAction.params:type_name -> proxelo.snapshot.v1.GatewayParam
+	146, // 178: proxelo.snapshot.v1.MemcachedAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	146, // 179: proxelo.snapshot.v1.TunnelAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	146, // 180: proxelo.snapshot.v1.GrpcAction.proxy:type_name -> proxelo.snapshot.v1.ProxyAction
+	139, // 181: proxelo.snapshot.v1.GrpcAction.transcoder:type_name -> proxelo.snapshot.v1.GrpcTranscoder
+	138, // 182: proxelo.snapshot.v1.GrpcAction.http1_bridge:type_name -> proxelo.snapshot.v1.GrpcHttp1Bridge
+	5,   // 183: proxelo.snapshot.v1.GrpcTranscoder.stream:type_name -> proxelo.snapshot.v1.TranscoderStream
+	141, // 184: proxelo.snapshot.v1.StaticAction.try_files:type_name -> proxelo.snapshot.v1.TryFiles
+	144, // 185: proxelo.snapshot.v1.StaticAction.autoindex:type_name -> proxelo.snapshot.v1.Autoindex
+	145, // 186: proxelo.snapshot.v1.StaticAction.dav:type_name -> proxelo.snapshot.v1.Dav
+	143, // 187: proxelo.snapshot.v1.StaticAction.mp4:type_name -> proxelo.snapshot.v1.Mp4
+	31,  // 188: proxelo.snapshot.v1.StaticAction.slashes:type_name -> proxelo.snapshot.v1.StaticAction.Slashes
+	32,  // 189: proxelo.snapshot.v1.Autoindex.format:type_name -> proxelo.snapshot.v1.Autoindex.Format
+	6,   // 190: proxelo.snapshot.v1.ProxyAction.next_upstream:type_name -> proxelo.snapshot.v1.NextUpstream
+	148, // 191: proxelo.snapshot.v1.ProxyAction.redirects:type_name -> proxelo.snapshot.v1.HeaderRewrite
+	148, // 192: proxelo.snapshot.v1.ProxyAction.cookie_domains:type_name -> proxelo.snapshot.v1.HeaderRewrite
+	148, // 193: proxelo.snapshot.v1.ProxyAction.cookie_paths:type_name -> proxelo.snapshot.v1.HeaderRewrite
+	149, // 194: proxelo.snapshot.v1.ProxyAction.cookie_flags:type_name -> proxelo.snapshot.v1.CookieFlags
+	73,  // 195: proxelo.snapshot.v1.ProxyAction.socket:type_name -> proxelo.snapshot.v1.SocketBuffers
+	147, // 196: proxelo.snapshot.v1.ProxyAction.store:type_name -> proxelo.snapshot.v1.UpstreamStore
+	33,  // 197: proxelo.snapshot.v1.HeaderRewrite.kind:type_name -> proxelo.snapshot.v1.HeaderRewrite.Kind
+	34,  // 198: proxelo.snapshot.v1.LeastTime.metric:type_name -> proxelo.snapshot.v1.LeastTime.Metric
+	162, // 199: proxelo.snapshot.v1.Upstream.targets:type_name -> proxelo.snapshot.v1.Target
+	35,  // 200: proxelo.snapshot.v1.Upstream.balancing:type_name -> proxelo.snapshot.v1.Upstream.Balancing
+	159, // 201: proxelo.snapshot.v1.Upstream.health_check:type_name -> proxelo.snapshot.v1.HealthCheck
+	161, // 202: proxelo.snapshot.v1.Upstream.sticky:type_name -> proxelo.snapshot.v1.Sticky
+	158, // 203: proxelo.snapshot.v1.Upstream.tls:type_name -> proxelo.snapshot.v1.UpstreamTls
+	157, // 204: proxelo.snapshot.v1.Upstream.resolver:type_name -> proxelo.snapshot.v1.Resolver
+	150, // 205: proxelo.snapshot.v1.Upstream.least_time:type_name -> proxelo.snapshot.v1.LeastTime
+	152, // 206: proxelo.snapshot.v1.Upstream.circuit_breaker:type_name -> proxelo.snapshot.v1.CircuitBreaker
+	154, // 207: proxelo.snapshot.v1.Upstream.outlier_detection:type_name -> proxelo.snapshot.v1.OutlierDetection
+	153, // 208: proxelo.snapshot.v1.CircuitBreaker.adaptive:type_name -> proxelo.snapshot.v1.AdaptiveConcurrency
+	155, // 209: proxelo.snapshot.v1.OutlierDetection.success_rate:type_name -> proxelo.snapshot.v1.OutlierSuccessRate
+	156, // 210: proxelo.snapshot.v1.OutlierDetection.failure_percentage:type_name -> proxelo.snapshot.v1.OutlierFailurePercentage
+	18,  // 211: proxelo.snapshot.v1.UpstreamTls.min_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
+	18,  // 212: proxelo.snapshot.v1.UpstreamTls.max_version:type_name -> proxelo.snapshot.v1.ListenerTls.Version
+	79,  // 213: proxelo.snapshot.v1.UpstreamTls.conf_commands:type_name -> proxelo.snapshot.v1.ConfCommand
+	36,  // 214: proxelo.snapshot.v1.HealthCheck.kind:type_name -> proxelo.snapshot.v1.HealthCheck.Kind
+	160, // 215: proxelo.snapshot.v1.HealthCheck.statuses:type_name -> proxelo.snapshot.v1.StatusRange
+	37,  // 216: proxelo.snapshot.v1.Sticky.kind:type_name -> proxelo.snapshot.v1.Sticky.Kind
+	217, // [217:217] is the sub-list for method output_type
+	217, // [217:217] is the sub-list for method input_type
+	217, // [217:217] is the sub-list for extension type_name
+	217, // [217:217] is the sub-list for extension extendee
+	0,   // [0:217] is the sub-list for field type_name
 }
 
 func init() { file_proxelo_snapshot_v1_snapshot_proto_init() }

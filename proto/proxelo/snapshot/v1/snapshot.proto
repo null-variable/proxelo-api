@@ -928,6 +928,9 @@ message RequestHead {
   // buffer: a longer request line gets 414, a longer header line 400.
   // Zero: 8k (large_client_header_buffers 4 8k).
   uint32 line_size = 8;
+  // Header names may be any token, as in Envoy, but for underscores, which
+  // `underscores` allows.
+  bool token_names = 9;
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -1409,6 +1412,8 @@ message Site {
   // the addresses and ports, and `request.remote_addr`; the other fields are
   // empty.
   repeated Authorization conn_authorizations = 27;
+  // Only with destinations: in place of the listener's.
+  RequestHead head = 28;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
