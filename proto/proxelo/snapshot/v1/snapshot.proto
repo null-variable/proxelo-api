@@ -959,6 +959,13 @@ message RequestHead {
   bool redirect_unescaped_slashes = 18;
   // A request target with %2F or %5C in its path gets 400.
   bool reject_escaped_slashes = 19;
+  // X-Forwarded-Client-Cert headers are dropped before anything reads them, as
+  // in Envoy: whoever sent one may have made it up.
+  bool drop_forwarded_client_cert = 20;
+  // Requests get the X-Forwarded-Client-Cert "By=<this>;URI=<identity>" in
+  // place of any they have, before anything reads it: the identity is the one
+  // in the PROXY protocol header, or nothing without one. Empty: they do not.
+  string forwarded_client_cert_by = 21;
 }
 
 // Http holds the nginx core settings a location or server resolves per
