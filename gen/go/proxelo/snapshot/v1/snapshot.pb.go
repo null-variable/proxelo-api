@@ -14042,8 +14042,12 @@ type AdaptiveConcurrency struct {
 	// Latency allowed above min_rtt before the limit shrinks, in percent.
 	// Zero: 10 (Envoy's buffer).
 	TolerancePercent uint32 `protobuf:"varint,6,opt,name=tolerance_percent,json=tolerancePercent,proto3" json:"tolerance_percent,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// min_rtt itself, instead of the lowest latency seen. Zero: learned.
+	FixedMinRttMs uint32 `protobuf:"varint,7,opt,name=fixed_min_rtt_ms,json=fixedMinRttMs,proto3" json:"fixed_min_rtt_ms,omitempty"`
+	// Status of a request over the limit, 400 to 599. Zero: 503.
+	Status        uint32 `protobuf:"varint,8,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AdaptiveConcurrency) Reset() {
@@ -14114,6 +14118,20 @@ func (x *AdaptiveConcurrency) GetMaxLimit() uint32 {
 func (x *AdaptiveConcurrency) GetTolerancePercent() uint32 {
 	if x != nil {
 		return x.TolerancePercent
+	}
+	return 0
+}
+
+func (x *AdaptiveConcurrency) GetFixedMinRttMs() uint32 {
+	if x != nil {
+		return x.FixedMinRttMs
+	}
+	return 0
+}
+
+func (x *AdaptiveConcurrency) GetStatus() uint32 {
+	if x != nil {
+		return x.Status
 	}
 	return 0
 }
@@ -16473,7 +16491,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"maxRetries\x120\n" +
 	"\x14retry_budget_percent\x18\x03 \x01(\rR\x12retryBudgetPercent\x122\n" +
 	"\x15min_retry_concurrency\x18\x04 \x01(\rR\x13minRetryConcurrency\x12D\n" +
-	"\badaptive\x18\x05 \x01(\v2(.proxelo.snapshot.v1.AdaptiveConcurrencyR\badaptive\"\xe8\x01\n" +
+	"\badaptive\x18\x05 \x01(\v2(.proxelo.snapshot.v1.AdaptiveConcurrencyR\badaptive\"\xa9\x02\n" +
 	"\x13AdaptiveConcurrency\x12\x1f\n" +
 	"\vinterval_ms\x18\x01 \x01(\rR\n" +
 	"intervalMs\x12)\n" +
@@ -16483,7 +16501,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"percentile\x12\x1b\n" +
 	"\tmin_limit\x18\x04 \x01(\rR\bminLimit\x12\x1b\n" +
 	"\tmax_limit\x18\x05 \x01(\rR\bmaxLimit\x12+\n" +
-	"\x11tolerance_percent\x18\x06 \x01(\rR\x10tolerancePercent\"\xce\x03\n" +
+	"\x11tolerance_percent\x18\x06 \x01(\rR\x10tolerancePercent\x12'\n" +
+	"\x10fixed_min_rtt_ms\x18\a \x01(\rR\rfixedMinRttMs\x12\x16\n" +
+	"\x06status\x18\b \x01(\rR\x06status\"\xce\x03\n" +
 	"\x10OutlierDetection\x12-\n" +
 	"\x12consecutive_errors\x18\x01 \x01(\rR\x11consecutiveErrors\x12<\n" +
 	"\x1aconsecutive_gateway_errors\x18\x02 \x01(\rR\x18consecutiveGatewayErrors\x12(\n" +

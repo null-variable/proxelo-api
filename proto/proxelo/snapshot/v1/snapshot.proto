@@ -2872,6 +2872,10 @@ message AdaptiveConcurrency {
   // Latency allowed above min_rtt before the limit shrinks, in percent.
   // Zero: 10 (Envoy's buffer).
   uint32 tolerance_percent = 6;
+  // min_rtt itself, instead of the lowest latency seen. Zero: learned.
+  uint32 fixed_min_rtt_ms = 7;
+  // Status of a request over the limit, 400 to 599. Zero: 503.
+  uint32 status = 8;
 }
 
 // OutlierDetection takes a target out after errors in a row, or after an
