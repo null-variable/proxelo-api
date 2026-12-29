@@ -120,6 +120,26 @@ message WasmFilter {
   // Names of the proxy's own environment variables the plugin's VM gets too.
   // One the proxy does not have, or that environment sets, is left out.
   repeated string host_environment = 16;
+  // A service that takes the place of the module: module and the settings of
+  // the VM do not apply, and timeout_ms is for each of its answers. Routes
+  // only.
+  ExternalProcessor external = 17;
+}
+
+// ExternalProcessor is an Envoy external processing service
+// (envoy.service.ext_proc.v3.ExternalProcessor/Process, gRPC over HTTP/2). It
+// gets one stream for each request, and bodies whole.
+message ExternalProcessor {
+  // Index into Snapshot.upstreams.
+  uint32 upstream = 1;
+  // Leave out the request's or the response's headers.
+  bool skip_request_headers = 2;
+  bool skip_response_headers = 3;
+  // Send the response's trailers.
+  bool response_trailers = 4;
+  // Status when the service fails, 400 to 599. Zero: 500, and 504 when it is
+  // late.
+  uint32 status_on_error = 5;
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each
