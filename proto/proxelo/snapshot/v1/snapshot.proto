@@ -1442,6 +1442,45 @@ message Site {
   repeated Authorization conn_authorizations = 27;
   // Only with destinations: in place of the listener's.
   RequestHead head = 28;
+  // Changes the responses the proxy makes itself: error pages, redirects,
+  // return texts and the answers of filters, not an upstream's. Unset: they
+  // stay as they are.
+  LocalReplies local_replies = 29;
+}
+
+// LocalReplies is Envoy's local_reply_config.
+message LocalReplies {
+  // The first whose expr is true changes the response; the others do not
+  // run.
+  repeated LocalReplyMapper mappers = 1;
+  // The body of every such response, unless its mapper has a format. Unset:
+  // the body stays.
+  LocalReplyFormat format = 2;
+}
+
+message LocalReplyMapper {
+  // CEL expression over `request` and `response`, a
+  // proxelo.expr.v1.Response whose code is the status before any change and
+  // whose size is 0. One that fails is not true.
+  string expr = 1;
+  // Zero: the status stays.
+  uint32 status = 2;
+  // Text in place of the body, before the format. Unset: the body stays.
+  optional string body = 3;
+  LocalReplyFormat format = 4;
+  // `always` is of no account: they go with every status.
+  HeaderOps headers = 5;
+}
+
+message LocalReplyFormat {
+  // Template of the body. $local_reply_body is the body so far; for an error
+  // page of the proxy it is the reason phrase of the status. Unset values
+  // are "-".
+  string text = 1;
+  // Escape values for JSON.
+  bool escape_json = 2;
+  // Empty: "text/plain", or "application/json" with escape_json.
+  string content_type = 3;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
