@@ -506,6 +506,13 @@ message StreamRoute {
   // of theirs, before conn_limits. One rejected ends with $status 503. TCP
   // only.
   repeated uint32 rate_limits = 9;
+  // Bandwidth the sessions of the route share: request is what the client
+  // sends, response what the upstream does. TCP only.
+  repeated SharedBandwidth shared_bandwidths = 10;
+  // Sent to the client as it is instead of proxying, once the limits and
+  // authorizations let the session pass; then the session closes. Empty:
+  // closed at once. The upstream is not used. TCP only.
+  optional bytes direct_response = 11;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
