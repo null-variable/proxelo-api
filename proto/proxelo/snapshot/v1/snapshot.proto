@@ -931,6 +931,15 @@ message RequestHead {
   // Header names may be any token, as in Envoy, but for underscores, which
   // `underscores` allows.
   bool token_names = 9;
+  // The path of the request target is normalized before anything reads it,
+  // as in Envoy, so upstreams get what was matched: dot segments are
+  // resolved, `\` becomes `/`, and escapes stay as sent. One with %00 gets
+  // 400.
+  bool normalize_path = 10;
+  // Runs of slashes in the request target become one.
+  bool merge_target_slashes = 11;
+  // %2F and %5C in the request target are decoded, before the other two.
+  bool unescape_slashes = 12;
 }
 
 // Http holds the nginx core settings a location or server resolves per

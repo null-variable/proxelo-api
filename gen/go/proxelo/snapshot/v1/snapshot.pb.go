@@ -5996,9 +5996,18 @@ type RequestHead struct {
 	LineSize uint32 `protobuf:"varint,8,opt,name=line_size,json=lineSize,proto3" json:"line_size,omitempty"`
 	// Header names may be any token, as in Envoy, but for underscores, which
 	// `underscores` allows.
-	TokenNames    bool `protobuf:"varint,9,opt,name=token_names,json=tokenNames,proto3" json:"token_names,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TokenNames bool `protobuf:"varint,9,opt,name=token_names,json=tokenNames,proto3" json:"token_names,omitempty"`
+	// The path of the request target is normalized before anything reads it,
+	// as in Envoy, so upstreams get what was matched: dot segments are
+	// resolved, `\` becomes `/`, and escapes stay as sent. One with %00 gets
+	// 400.
+	NormalizePath bool `protobuf:"varint,10,opt,name=normalize_path,json=normalizePath,proto3" json:"normalize_path,omitempty"`
+	// Runs of slashes in the request target become one.
+	MergeTargetSlashes bool `protobuf:"varint,11,opt,name=merge_target_slashes,json=mergeTargetSlashes,proto3" json:"merge_target_slashes,omitempty"`
+	// %2F and %5C in the request target are decoded, before the other two.
+	UnescapeSlashes bool `protobuf:"varint,12,opt,name=unescape_slashes,json=unescapeSlashes,proto3" json:"unescape_slashes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RequestHead) Reset() {
@@ -6090,6 +6099,27 @@ func (x *RequestHead) GetLineSize() uint32 {
 func (x *RequestHead) GetTokenNames() bool {
 	if x != nil {
 		return x.TokenNames
+	}
+	return false
+}
+
+func (x *RequestHead) GetNormalizePath() bool {
+	if x != nil {
+		return x.NormalizePath
+	}
+	return false
+}
+
+func (x *RequestHead) GetMergeTargetSlashes() bool {
+	if x != nil {
+		return x.MergeTargetSlashes
+	}
+	return false
+}
+
+func (x *RequestHead) GetUnescapeSlashes() bool {
+	if x != nil {
+		return x.UnescapeSlashes
 	}
 	return false
 }
@@ -16056,7 +16086,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\xaf\x02\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\xb3\x03\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -16070,7 +16100,11 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\fkeep_slashes\x18\a \x01(\bR\vkeepSlashes\x12\x1b\n" +
 	"\tline_size\x18\b \x01(\rR\blineSize\x12\x1f\n" +
 	"\vtoken_names\x18\t \x01(\bR\n" +
-	"tokenNames\"\x86\x0e\n" +
+	"tokenNames\x12%\n" +
+	"\x0enormalize_path\x18\n" +
+	" \x01(\bR\rnormalizePath\x120\n" +
+	"\x14merge_target_slashes\x18\v \x01(\bR\x12mergeTargetSlashes\x12)\n" +
+	"\x10unescape_slashes\x18\f \x01(\bR\x0funescapeSlashes\"\x86\x0e\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
