@@ -4,11 +4,11 @@
 # in the checkout:
 #   docker build -t proxelo-api-tools .
 #   docker run --rm -v "$PWD:/src" proxelo-api-tools buf generate
-FROM bufbuild/buf:1.75.0 AS buf
+FROM bufbuild/buf:1.76.0 AS buf
 
-FROM golang:1.26-trixie AS go
+FROM golang:1.27-trixie AS go
 
-FROM rust:1.98-slim-trixie
+FROM rust:1.100-slim-trixie
 COPY --from=buf /usr/local/bin/buf /usr/local/bin/buf
 COPY --from=go /usr/local/go /usr/local/go
 ENV PATH=/usr/local/go/bin:$PATH \
