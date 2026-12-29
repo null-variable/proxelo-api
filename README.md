@@ -5,6 +5,8 @@
 
 # proxelo-api
 
+[![All Contributors](https://img.shields.io/github/all-contributors/null-variable/proxelo-api?color=ee8449&style=flat-square)](#contributors)
+
 Protocol Buffers definitions shared by the Proxelo control plane
 ([`proxelo`](https://github.com/null-variable/proxelo)) and the proxy
 ([`proxelo-proxy`](https://github.com/null-variable/proxelo-proxy)).
@@ -112,6 +114,27 @@ kept in named volumes; `docker compose down -v` removes them.
 - Releases follow semantic versioning. A `vX.Y.Z` tag releases both the Go module and the Rust crate; `rust/Cargo.toml` carries the same version, and the release workflow checks it, runs `buf breaking` against the previous tag and publishes a GitHub release.
 - Adding fields or messages is a minor release. Removing or renumbering fields is not allowed within a package; incompatible changes go into a new package version (`v2`).
 - CI runs `buf breaking` against the default branch on every pull request.
+
+## Contributors
+
+We use [All Contributors](https://allcontributors.org/) to recognize code and non-code contributions.
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/th-release"><img src="https://avatars.githubusercontent.com/u/84012697?v=4&size=100" width="100px" height="100px" alt="cth.release"/><br /><sub><b>cth.release</b></sub></a><br /><a href="https://github.com/null-variable/proxelo-api/commits?author=th-release" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/pmh-only"><img src="https://avatars.githubusercontent.com/u/39158228?v=4&size=100" width="100px" height="100px" alt="Minhyeok Park"/><br /><sub><b>Minhyeok Park</b></sub></a><br /><a href="#infra-pmh-only" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
 
 ## License
 
