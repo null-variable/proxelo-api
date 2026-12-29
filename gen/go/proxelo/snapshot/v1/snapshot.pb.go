@@ -6009,8 +6009,19 @@ type RequestHead struct {
 	// A request without an X-Request-Id header gets one with a random UUID
 	// before anything reads it, as in Envoy.
 	GenerateRequestId bool `protobuf:"varint,13,opt,name=generate_request_id,json=generateRequestId,proto3" json:"generate_request_id,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The Host loses a dot at its end, also one before a port, before anything
+	// reads it, as in Envoy; so upstreams get it without.
+	StripHostDot bool `protobuf:"varint,14,opt,name=strip_host_dot,json=stripHostDot,proto3" json:"strip_host_dot,omitempty"`
+	// The Host loses its port likewise.
+	StripHostPort bool `protobuf:"varint,15,opt,name=strip_host_port,json=stripHostPort,proto3" json:"strip_host_port,omitempty"`
+	// The same only for the port the client connected to: the one in the PROXY
+	// protocol header, if any.
+	StripMatchingHostPort bool `protobuf:"varint,16,opt,name=strip_matching_host_port,json=stripMatchingHostPort,proto3" json:"strip_matching_host_port,omitempty"`
+	// How long receiving the rest of a request may take once its head is there;
+	// past it the client gets 408 and the connection closes. Zero: any time.
+	RequestTimeoutMs uint32 `protobuf:"varint,17,opt,name=request_timeout_ms,json=requestTimeoutMs,proto3" json:"request_timeout_ms,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RequestHead) Reset() {
@@ -6132,6 +6143,34 @@ func (x *RequestHead) GetGenerateRequestId() bool {
 		return x.GenerateRequestId
 	}
 	return false
+}
+
+func (x *RequestHead) GetStripHostDot() bool {
+	if x != nil {
+		return x.StripHostDot
+	}
+	return false
+}
+
+func (x *RequestHead) GetStripHostPort() bool {
+	if x != nil {
+		return x.StripHostPort
+	}
+	return false
+}
+
+func (x *RequestHead) GetStripMatchingHostPort() bool {
+	if x != nil {
+		return x.StripMatchingHostPort
+	}
+	return false
+}
+
+func (x *RequestHead) GetRequestTimeoutMs() uint32 {
+	if x != nil {
+		return x.RequestTimeoutMs
+	}
+	return 0
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -16096,7 +16135,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\xe3\x03\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\x98\x05\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -16115,7 +16154,11 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	" \x01(\bR\rnormalizePath\x120\n" +
 	"\x14merge_target_slashes\x18\v \x01(\bR\x12mergeTargetSlashes\x12)\n" +
 	"\x10unescape_slashes\x18\f \x01(\bR\x0funescapeSlashes\x12.\n" +
-	"\x13generate_request_id\x18\r \x01(\bR\x11generateRequestId\"\x86\x0e\n" +
+	"\x13generate_request_id\x18\r \x01(\bR\x11generateRequestId\x12$\n" +
+	"\x0estrip_host_dot\x18\x0e \x01(\bR\fstripHostDot\x12&\n" +
+	"\x0fstrip_host_port\x18\x0f \x01(\bR\rstripHostPort\x127\n" +
+	"\x18strip_matching_host_port\x18\x10 \x01(\bR\x15stripMatchingHostPort\x12,\n" +
+	"\x12request_timeout_ms\x18\x11 \x01(\rR\x10requestTimeoutMs\"\x86\x0e\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +

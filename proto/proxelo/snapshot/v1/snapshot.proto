@@ -943,6 +943,17 @@ message RequestHead {
   // A request without an X-Request-Id header gets one with a random UUID
   // before anything reads it, as in Envoy.
   bool generate_request_id = 13;
+  // The Host loses a dot at its end, also one before a port, before anything
+  // reads it, as in Envoy; so upstreams get it without.
+  bool strip_host_dot = 14;
+  // The Host loses its port likewise.
+  bool strip_host_port = 15;
+  // The same only for the port the client connected to: the one in the PROXY
+  // protocol header, if any.
+  bool strip_matching_host_port = 16;
+  // How long receiving the rest of a request may take once its head is there;
+  // past it the client gets 408 and the connection closes. Zero: any time.
+  uint32 request_timeout_ms = 17;
 }
 
 // Http holds the nginx core settings a location or server resolves per
