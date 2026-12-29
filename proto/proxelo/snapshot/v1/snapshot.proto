@@ -1580,6 +1580,24 @@ message Route {
   repeated SharedBandwidth shared_bandwidths = 28;
   // Index into Snapshot.admission_zones. Unset: no request is turned away.
   optional uint32 admission = 29;
+  // Encoded bodies to decode, each encoding at most once.
+  repeated Decompressor decompressors = 30;
+}
+
+// Decompressor decodes bodies whose first Content-Encoding is encoding, as
+// Envoy's decompressor filter: requests before the plugins see them, responses
+// after. Content-Length goes, and the encoding leaves Content-Encoding.
+// Bodies are decoded as they pass.
+message Decompressor {
+  Compression.Encoding encoding = 1;
+  bool request = 2;
+  bool response = 3;
+  // Decode in spite of Cache-Control: no-transform.
+  bool request_no_transform = 4;
+  bool response_no_transform = 5;
+  // Add the encoding to the request's Accept-Encoding, in place of the one
+  // there with its q. Needs response.
+  bool advertise = 6;
 }
 
 // Cors answers preflight requests (OPTIONS with Origin and
