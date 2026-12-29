@@ -30,7 +30,7 @@ jobs:
         run: |
           prev=$(git tag --list 'v*.*.*' --sort=-v:refname | grep -vx "$GITHUB_REF_NAME" | head -1)
           if [ -n "$prev" ]; then buf breaking --against ".git#tag=$prev"; fi
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: Generated code is up to date
