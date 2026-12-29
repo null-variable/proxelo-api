@@ -954,6 +954,11 @@ message RequestHead {
   // How long receiving the rest of a request may take once its head is there;
   // past it the client gets 408 and the connection closes. Zero: any time.
   uint32 request_timeout_ms = 17;
+  // With unescape_slashes, a request that had any of them gets 307 to the
+  // rewritten target, or 400 when it is gRPC, whose clients follow none.
+  bool redirect_unescaped_slashes = 18;
+  // A request target with %2F or %5C in its path gets 400.
+  bool reject_escaped_slashes = 19;
 }
 
 // Http holds the nginx core settings a location or server resolves per

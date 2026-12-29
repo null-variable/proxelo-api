@@ -6020,8 +6020,13 @@ type RequestHead struct {
 	// How long receiving the rest of a request may take once its head is there;
 	// past it the client gets 408 and the connection closes. Zero: any time.
 	RequestTimeoutMs uint32 `protobuf:"varint,17,opt,name=request_timeout_ms,json=requestTimeoutMs,proto3" json:"request_timeout_ms,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// With unescape_slashes, a request that had any of them gets 307 to the
+	// rewritten target, or 400 when it is gRPC, whose clients follow none.
+	RedirectUnescapedSlashes bool `protobuf:"varint,18,opt,name=redirect_unescaped_slashes,json=redirectUnescapedSlashes,proto3" json:"redirect_unescaped_slashes,omitempty"`
+	// A request target with %2F or %5C in its path gets 400.
+	RejectEscapedSlashes bool `protobuf:"varint,19,opt,name=reject_escaped_slashes,json=rejectEscapedSlashes,proto3" json:"reject_escaped_slashes,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *RequestHead) Reset() {
@@ -6171,6 +6176,20 @@ func (x *RequestHead) GetRequestTimeoutMs() uint32 {
 		return x.RequestTimeoutMs
 	}
 	return 0
+}
+
+func (x *RequestHead) GetRedirectUnescapedSlashes() bool {
+	if x != nil {
+		return x.RedirectUnescapedSlashes
+	}
+	return false
+}
+
+func (x *RequestHead) GetRejectEscapedSlashes() bool {
+	if x != nil {
+		return x.RejectEscapedSlashes
+	}
+	return false
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -16135,7 +16154,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\x98\x05\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\x8c\x06\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -16158,7 +16177,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x0estrip_host_dot\x18\x0e \x01(\bR\fstripHostDot\x12&\n" +
 	"\x0fstrip_host_port\x18\x0f \x01(\bR\rstripHostPort\x127\n" +
 	"\x18strip_matching_host_port\x18\x10 \x01(\bR\x15stripMatchingHostPort\x12,\n" +
-	"\x12request_timeout_ms\x18\x11 \x01(\rR\x10requestTimeoutMs\"\x86\x0e\n" +
+	"\x12request_timeout_ms\x18\x11 \x01(\rR\x10requestTimeoutMs\x12<\n" +
+	"\x1aredirect_unescaped_slashes\x18\x12 \x01(\bR\x18redirectUnescapedSlashes\x124\n" +
+	"\x16reject_escaped_slashes\x18\x13 \x01(\bR\x14rejectEscapedSlashes\"\x86\x0e\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
