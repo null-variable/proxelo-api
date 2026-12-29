@@ -10661,7 +10661,15 @@ type RealIp struct {
 	Header string `protobuf:"bytes,2,opt,name=header,proto3" json:"header,omitempty"`
 	// Skip trusted addresses from the right of X-Forwarded-For instead of
 	// taking the last one (real_ip_recursive).
-	Recursive     bool `protobuf:"varint,3,opt,name=recursive,proto3" json:"recursive,omitempty"`
+	Recursive bool `protobuf:"varint,3,opt,name=recursive,proto3" json:"recursive,omitempty"`
+	// After the above, as Envoy: the client is the address this many places
+	// from the right of X-Forwarded-For, 1 being the last. It is taken whoever
+	// sent it; without a valid one there the client stays. 0: not read.
+	ForwardedHop uint32 `protobuf:"varint,4,opt,name=forwarded_hop,json=forwardedHop,proto3" json:"forwarded_hop,omitempty"`
+	// In place of forwarded_hop: for a client in these CIDRs, the last address
+	// of X-Forwarded-For outside of them, or the first when all are inside. An
+	// invalid one before that leaves the client.
+	ForwardedFrom []string `protobuf:"bytes,5,rep,name=forwarded_from,json=forwardedFrom,proto3" json:"forwarded_from,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10715,6 +10723,20 @@ func (x *RealIp) GetRecursive() bool {
 		return x.Recursive
 	}
 	return false
+}
+
+func (x *RealIp) GetForwardedHop() uint32 {
+	if x != nil {
+		return x.ForwardedHop
+	}
+	return 0
+}
+
+func (x *RealIp) GetForwardedFrom() []string {
+	if x != nil {
+		return x.ForwardedFrom
+	}
+	return nil
 }
 
 type AccessRule struct {
@@ -16624,11 +16646,13 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value\"\\\n" +
 	"\vLimitExcept\x12\x18\n" +
 	"\amethods\x18\x01 \x03(\tR\amethods\x123\n" +
-	"\x06access\x18\x02 \x01(\v2\x1b.proxelo.snapshot.v1.AccessR\x06access\"R\n" +
+	"\x06access\x18\x02 \x01(\v2\x1b.proxelo.snapshot.v1.AccessR\x06access\"\x9e\x01\n" +
 	"\x06RealIp\x12\x12\n" +
 	"\x04from\x18\x01 \x03(\tR\x04from\x12\x16\n" +
 	"\x06header\x18\x02 \x01(\tR\x06header\x12\x1c\n" +
-	"\trecursive\x18\x03 \x01(\bR\trecursive\"6\n" +
+	"\trecursive\x18\x03 \x01(\bR\trecursive\x12#\n" +
+	"\rforwarded_hop\x18\x04 \x01(\rR\fforwardedHop\x12%\n" +
+	"\x0eforwarded_from\x18\x05 \x03(\tR\rforwardedFrom\"6\n" +
 	"\n" +
 	"AccessRule\x12\x14\n" +
 	"\x05allow\x18\x01 \x01(\bR\x05allow\x12\x12\n" +
