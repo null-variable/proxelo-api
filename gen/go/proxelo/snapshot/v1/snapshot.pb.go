@@ -6025,8 +6025,15 @@ type RequestHead struct {
 	RedirectUnescapedSlashes bool `protobuf:"varint,18,opt,name=redirect_unescaped_slashes,json=redirectUnescapedSlashes,proto3" json:"redirect_unescaped_slashes,omitempty"`
 	// A request target with %2F or %5C in its path gets 400.
 	RejectEscapedSlashes bool `protobuf:"varint,19,opt,name=reject_escaped_slashes,json=rejectEscapedSlashes,proto3" json:"reject_escaped_slashes,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// X-Forwarded-Client-Cert headers are dropped before anything reads them, as
+	// in Envoy: whoever sent one may have made it up.
+	DropForwardedClientCert bool `protobuf:"varint,20,opt,name=drop_forwarded_client_cert,json=dropForwardedClientCert,proto3" json:"drop_forwarded_client_cert,omitempty"`
+	// Requests get the X-Forwarded-Client-Cert "By=<this>;URI=<identity>" in
+	// place of any they have, before anything reads it: the identity is the one
+	// in the PROXY protocol header, or nothing without one. Empty: they do not.
+	ForwardedClientCertBy string `protobuf:"bytes,21,opt,name=forwarded_client_cert_by,json=forwardedClientCertBy,proto3" json:"forwarded_client_cert_by,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *RequestHead) Reset() {
@@ -6190,6 +6197,20 @@ func (x *RequestHead) GetRejectEscapedSlashes() bool {
 		return x.RejectEscapedSlashes
 	}
 	return false
+}
+
+func (x *RequestHead) GetDropForwardedClientCert() bool {
+	if x != nil {
+		return x.DropForwardedClientCert
+	}
+	return false
+}
+
+func (x *RequestHead) GetForwardedClientCertBy() string {
+	if x != nil {
+		return x.ForwardedClientCertBy
+	}
+	return ""
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -16391,7 +16412,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\x8c\x06\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\x82\a\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -16416,7 +16437,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x18strip_matching_host_port\x18\x10 \x01(\bR\x15stripMatchingHostPort\x12,\n" +
 	"\x12request_timeout_ms\x18\x11 \x01(\rR\x10requestTimeoutMs\x12<\n" +
 	"\x1aredirect_unescaped_slashes\x18\x12 \x01(\bR\x18redirectUnescapedSlashes\x124\n" +
-	"\x16reject_escaped_slashes\x18\x13 \x01(\bR\x14rejectEscapedSlashes\"\x86\x0e\n" +
+	"\x16reject_escaped_slashes\x18\x13 \x01(\bR\x14rejectEscapedSlashes\x12;\n" +
+	"\x1adrop_forwarded_client_cert\x18\x14 \x01(\bR\x17dropForwardedClientCert\x127\n" +
+	"\x18forwarded_client_cert_by\x18\x15 \x01(\tR\x15forwardedClientCertBy\"\x86\x0e\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
