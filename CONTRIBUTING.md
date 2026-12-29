@@ -1,9 +1,15 @@
 # Contributing to proxelo-api
 
 **Direct pushes to `main` are forbidden.** Every change, including documentation
-and releases, must go through a pull request. Merge only after all required
-CI/CD checks pass on the latest PR commit. Never bypass a failed, missing,
-skipped, or pending required check.
+and releases, must go through a pull request.
+
+**Enable auto-merge on every PR** once it is ready for review. All required
+CI/CD checks must pass on the latest PR commit before merging. Never bypass
+a failed, missing, skipped, or pending required check.
+
+**All releases must go through [Release Please](.github/workflows/release-please.yml).**
+Tag the merged release PR commit to start the
+[release workflow](.github/workflows/release.yml).
 
 ## Start a change
 
