@@ -2040,6 +2040,14 @@ message RealIp {
   // Skip trusted addresses from the right of X-Forwarded-For instead of
   // taking the last one (real_ip_recursive).
   bool recursive = 3;
+  // After the above, as Envoy: the client is the address this many places
+  // from the right of X-Forwarded-For, 1 being the last. It is taken whoever
+  // sent it; without a valid one there the client stays. 0: not read.
+  uint32 forwarded_hop = 4;
+  // In place of forwarded_hop: for a client in these CIDRs, the last address
+  // of X-Forwarded-For outside of them, or the first when all are inside. An
+  // invalid one before that leaves the client.
+  repeated string forwarded_from = 5;
 }
 
 message AccessRule {
