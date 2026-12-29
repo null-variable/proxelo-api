@@ -502,6 +502,10 @@ message StreamRoute {
   // one, before its plugins and authorizations. Over the limit the session
   // ends with $status 503. TCP only.
   repeated uint32 conn_limits = 8;
+  // Indexes into Snapshot.rate_zones; each session of the route is a request
+  // of theirs, before conn_limits. One rejected ends with $status 503. TCP
+  // only.
+  repeated uint32 rate_limits = 9;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
@@ -1390,6 +1394,14 @@ message Site {
   // closes. One over the limit is closed without an answer. The keys see only
   // the connection.
   repeated uint32 conn_limits = 25;
+  // Like conn_limits, and checked before them: indexes into
+  // Snapshot.rate_zones, of which each connection is a request.
+  repeated uint32 conn_rate_limits = 26;
+  // Only with destinations, checked last: each must let the connection pass,
+  // or it is closed without an answer. The expressions see `auth.principal`,
+  // the addresses and ports, and `request.remote_addr`; the other fields are
+  // empty.
+  repeated Authorization conn_authorizations = 27;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
