@@ -1,0 +1,38 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: '**/*.md'
+
+sdlc:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - '.all-contributorsrc'
+          - 'release-please-config.json'
+          - '.release-please-manifest.json'
+          - 'CONTRIBUTING.md'
+          - 'CODE_OF_CONDUCT.md'
+          - 'SECURITY.md'
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['go.mod', 'go.sum', 'rust/Cargo.toml', 'rust/Cargo.lock']
+
+docker:
+  - changed-files:
+      - any-glob-to-any-file: ['Dockerfile', '.dockerignore', 'compose*.yaml']
+
+protobuf:
+  - changed-files:
+      - any-glob-to-any-file: ['proto/**', 'buf*.yaml', 'buf.lock']
+
+go:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.go', 'go.mod', 'go.sum']
+
+rust:
+  - changed-files:
+      - any-glob-to-any-file: 'rust/**'
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*_test.go', 'rust/tests/**']
