@@ -5,9 +5,16 @@ and releases, must go through a pull request. Merge only after all required
 CI/CD checks pass on the latest PR commit. Never bypass a failed, missing,
 skipped, or pending required check.
 
+## Start a change
+
+Create a `feat/<name>`, `fix/<name>`, or `chore/<name>` branch from the
+latest `main` in your fork or this repository. Make related commits on that
+branch, then open one PR for the whole task. Do not open a separate PR for
+each small change.
+
 ## Change the protocol
 
-Create a branch from the latest `main`. Edit the definitions in [proto/](proto/).
+Edit the definitions in [proto/](proto/).
 The [control plane](https://github.com/null-variable/proxelo) produces snapshots
 and the [proxy](https://github.com/null-variable/proxelo-proxy) consumes them.
 Describe how each side behaves when the other still uses the previous schema.
