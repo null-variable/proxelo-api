@@ -498,6 +498,10 @@ message StreamRoute {
   // authorizations are checked, the others after. request_body and
   // response_body do not apply. TCP only.
   repeated WasmFilter wasm = 7;
+  // Indexes into Snapshot.conn_zones; each session of the route counts as
+  // one, before its plugins and authorizations. Over the limit the session
+  // ends with $status 503. TCP only.
+  repeated uint32 conn_limits = 8;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
@@ -672,6 +676,10 @@ message ConnZone {
   bool dry_run = 5;
   // Keys kept at most; a new key is rejected when full. 0: 16384.
   uint32 max_keys = 6;
+  // Site.conn_limits and StreamRoute.conn_limits only: a connection over the
+  // limit is held this long, unread, before it is closed, and counts while
+  // it is. 0: closed at once.
+  uint32 delay_ms = 7;
 }
 
 // Certificate is a certificate chain and its private key, referenced by
@@ -1377,6 +1385,11 @@ message Site {
   // 0xD0 of the PROXY protocol v2 header, as Istio's ztunnel sends it.
   // Empty: every client.
   string source_namespace = 24;
+  // Only with destinations: indexes into Snapshot.conn_zones; each connection
+  // to one of them counts as one from the PROXY protocol header until it
+  // closes. One over the limit is closed without an answer. The keys see only
+  // the connection.
+  repeated uint32 conn_limits = 25;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,

@@ -3966,7 +3966,11 @@ type StreamRoute struct {
 	// given. Those of PHASE_AUTHN and PHASE_AUTHZ see the connection before the
 	// authorizations are checked, the others after. request_body and
 	// response_body do not apply. TCP only.
-	Wasm          []*WasmFilter `protobuf:"bytes,7,rep,name=wasm,proto3" json:"wasm,omitempty"`
+	Wasm []*WasmFilter `protobuf:"bytes,7,rep,name=wasm,proto3" json:"wasm,omitempty"`
+	// Indexes into Snapshot.conn_zones; each session of the route counts as
+	// one, before its plugins and authorizations. Over the limit the session
+	// ends with $status 503. TCP only.
+	ConnLimits    []uint32 `protobuf:"varint,8,rep,packed,name=conn_limits,json=connLimits,proto3" json:"conn_limits,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4046,6 +4050,13 @@ func (x *StreamRoute) GetAuthorizations() []*Authorization {
 func (x *StreamRoute) GetWasm() []*WasmFilter {
 	if x != nil {
 		return x.Wasm
+	}
+	return nil
+}
+
+func (x *StreamRoute) GetConnLimits() []uint32 {
+	if x != nil {
+		return x.ConnLimits
 	}
 	return nil
 }
@@ -4912,7 +4923,11 @@ type ConnZone struct {
 	Status uint32 `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`
 	DryRun bool   `protobuf:"varint,5,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
 	// Keys kept at most; a new key is rejected when full. 0: 16384.
-	MaxKeys       uint32 `protobuf:"varint,6,opt,name=max_keys,json=maxKeys,proto3" json:"max_keys,omitempty"`
+	MaxKeys uint32 `protobuf:"varint,6,opt,name=max_keys,json=maxKeys,proto3" json:"max_keys,omitempty"`
+	// Site.conn_limits and StreamRoute.conn_limits only: a connection over the
+	// limit is held this long, unread, before it is closed, and counts while
+	// it is. 0: closed at once.
+	DelayMs       uint32 `protobuf:"varint,7,opt,name=delay_ms,json=delayMs,proto3" json:"delay_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4985,6 +5000,13 @@ func (x *ConnZone) GetDryRun() bool {
 func (x *ConnZone) GetMaxKeys() uint32 {
 	if x != nil {
 		return x.MaxKeys
+	}
+	return 0
+}
+
+func (x *ConnZone) GetDelayMs() uint32 {
+	if x != nil {
+		return x.DelayMs
 	}
 	return 0
 }
@@ -7448,8 +7470,13 @@ type Site struct {
 	// 0xD0 of the PROXY protocol v2 header, as Istio's ztunnel sends it.
 	// Empty: every client.
 	SourceNamespace string `protobuf:"bytes,24,opt,name=source_namespace,json=sourceNamespace,proto3" json:"source_namespace,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Only with destinations: indexes into Snapshot.conn_zones; each connection
+	// to one of them counts as one from the PROXY protocol header until it
+	// closes. One over the limit is closed without an answer. The keys see only
+	// the connection.
+	ConnLimits    []uint32 `protobuf:"varint,25,rep,packed,name=conn_limits,json=connLimits,proto3" json:"conn_limits,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Site) Reset() {
@@ -7648,6 +7675,13 @@ func (x *Site) GetSourceNamespace() string {
 		return x.SourceNamespace
 	}
 	return ""
+}
+
+func (x *Site) GetConnLimits() []uint32 {
+	if x != nil {
+		return x.ConnLimits
+	}
+	return nil
 }
 
 // Rewrite is one nginx rewrite module directive, run in order: rewrite
@@ -15759,7 +15793,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\bStartTls\x12\x19\n" +
 	"\x15START_TLS_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fSTART_TLS_ON\x10\x01\x12\x12\n" +
-	"\x0eSTART_TLS_ONLY\x10\x02\"\xdd\x02\n" +
+	"\x0eSTART_TLS_ONLY\x10\x02\"\xfe\x02\n" +
 	"\vStreamRoute\x12A\n" +
 	"\fserver_names\x18\x01 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\vserverNames\x12\x1a\n" +
 	"\bupstream\x18\x02 \x01(\rR\bupstream\x12\x16\n" +
@@ -15767,7 +15801,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x03tls\x18\x04 \x01(\v2 .proxelo.snapshot.v1.ListenerTlsR\x03tls\x12\"\n" +
 	"\fdestinations\x18\x05 \x03(\tR\fdestinations\x12J\n" +
 	"\x0eauthorizations\x18\x06 \x03(\v2\".proxelo.snapshot.v1.AuthorizationR\x0eauthorizations\x123\n" +
-	"\x04wasm\x18\a \x03(\v2\x1f.proxelo.snapshot.v1.WasmFilterR\x04wasm\"\xcf\x02\n" +
+	"\x04wasm\x18\a \x03(\v2\x1f.proxelo.snapshot.v1.WasmFilterR\x04wasm\x12\x1f\n" +
+	"\vconn_limits\x18\b \x03(\rR\n" +
+	"connLimits\"\xcf\x02\n" +
 	"\x06Lookup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x122\n" +
@@ -15845,14 +15881,15 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05delay\x18\x05 \x01(\rR\x05delay\x12\x16\n" +
 	"\x06status\x18\x06 \x01(\rR\x06status\x12\x17\n" +
 	"\adry_run\x18\a \x01(\bR\x06dryRun\x12\x19\n" +
-	"\bmax_keys\x18\b \x01(\rR\amaxKeys\"\x8a\x01\n" +
+	"\bmax_keys\x18\b \x01(\rR\amaxKeys\"\xa5\x01\n" +
 	"\bConnZone\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x10\n" +
 	"\x03max\x18\x03 \x01(\rR\x03max\x12\x16\n" +
 	"\x06status\x18\x04 \x01(\rR\x06status\x12\x17\n" +
 	"\adry_run\x18\x05 \x01(\bR\x06dryRun\x12\x19\n" +
-	"\bmax_keys\x18\x06 \x01(\rR\amaxKeys\"\x9d\x01\n" +
+	"\bmax_keys\x18\x06 \x01(\rR\amaxKeys\x12\x19\n" +
+	"\bdelay_ms\x18\a \x01(\rR\adelayMs\"\x9d\x01\n" +
 	"\vCertificate\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tchain_pem\x18\x02 \x01(\tR\bchainPem\x12\x17\n" +
@@ -16102,7 +16139,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tresponder\x18\x02 \x01(\tR\tresponder\x12\x14\n" +
 	"\x05cache\x18\x03 \x01(\tR\x05cache\x12\x1d\n" +
 	"\n" +
-	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\xe7\t\n" +
+	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\x88\n" +
+	"\n" +
 	"\x04Site\x12\x1c\n" +
 	"\tlisteners\x18\x01 \x03(\rR\tlisteners\x12<\n" +
 	"\thostnames\x18\x02 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\thostnames\x122\n" +
@@ -16131,7 +16169,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06tracer\x18\x15 \x01(\rH\x01R\x06tracer\x88\x01\x01\x12E\n" +
 	"\rforward_auths\x18\x16 \x03(\v2 .proxelo.snapshot.v1.ForwardAuthR\fforwardAuths\x12\"\n" +
 	"\fdestinations\x18\x17 \x03(\tR\fdestinations\x12)\n" +
-	"\x10source_namespace\x18\x18 \x01(\tR\x0fsourceNamespaceB\r\n" +
+	"\x10source_namespace\x18\x18 \x01(\tR\x0fsourceNamespace\x12\x1f\n" +
+	"\vconn_limits\x18\x19 \x03(\rR\n" +
+	"connLimitsB\r\n" +
 	"\v_access_logB\t\n" +
 	"\a_tracer\"\xa0\x03\n" +
 	"\aRewrite\x12\x14\n" +
