@@ -2403,6 +2403,23 @@ message GrpcAction {
   // Answer HTTP requests with JSON from gRPC methods. Requests whose
   // Content-Type is gRPC's or gRPC-Web's are not changed. Unset: off.
   GrpcTranscoder transcoder = 3;
+  // Answer gRPC calls of HTTP/1.x clients, which may not read trailers, in
+  // one piece. Unset: off.
+  GrpcHttp1Bridge http1_bridge = 4;
+}
+
+// GrpcHttp1Bridge holds the response of a gRPC call made over HTTP/1.x until
+// its trailers came. grpc-status and grpc-message become response headers, a
+// status other than 0 is answered 503, and Content-Length is set. A
+// gRPC-Web request that is translated is not changed.
+message GrpcHttp1Bridge {
+  // Requests with Content-Type application/protobuf or
+  // application/x-protobuf are calls too: the body is one message without
+  // its gRPC frame, and so is the response's. Those of HTTP/2 and HTTP/3
+  // clients are not changed.
+  bool upgrade_protobuf = 1;
+  // Leave the query out of the path the upstream gets.
+  bool ignore_query = 2;
 }
 
 // GrpcTranscoder maps HTTP requests to gRPC methods by their
