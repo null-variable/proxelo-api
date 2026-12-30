@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.127.0](https://github.com/null-variable/proxelo-api/compare/v0.126.0...v0.127.0) (2026-12-30)
+
+
+### Features
+
+* scheme in RequestHead ([9bc673d](https://github.com/null-variable/proxelo-api/commit/9bc673d273435403e2e712b119e5e4a4bf895580))
+
 ## [0.126.0](https://github.com/null-variable/proxelo-api/compare/v0.125.0...v0.126.0) (2026-12-30)
 
 
