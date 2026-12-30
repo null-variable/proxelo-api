@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.129.0](https://github.com/null-variable/proxelo-api/compare/v0.128.0...v0.129.0) (2026-12-30)
+
+
+### Features
+
+* early header changes of requests ([0de0155](https://github.com/null-variable/proxelo-api/commit/0de0155f0de486a08a82148f5f4ed8ba436b5c5f))
+
 ## [0.128.0](https://github.com/null-variable/proxelo-api/compare/v0.127.0...v0.128.0) (2026-12-30)
 
 
