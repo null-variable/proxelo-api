@@ -162,6 +162,19 @@ message ExternalProcessor {
   // headers: to one of allowed_modes, or to anything when there is none.
   bool allow_mode_override = 14;
   repeated Mode allowed_modes = 15;
+  // How the bodies are sent that WasmFilter.request_body and response_body
+  // ask for.
+  BodyMode request_body_mode = 16;
+  BodyMode response_body_mode = 17;
+
+  // BodyMode is how the service is sent a body.
+  enum BodyMode {
+    // Whole, at most WasmFilter.max_body.
+    BODY_MODE_UNSPECIFIED = 0;
+    // In pieces as they arrive, of any length in all. Each goes on once the
+    // service answered it.
+    BODY_MODE_STREAMED = 1;
+  }
 
   // Attribute is one value under the name the service looks for.
   message Attribute {
@@ -172,7 +185,7 @@ message ExternalProcessor {
     bool number = 3;
   }
 
-  // Mode is what the service is sent. Bodies are sent whole.
+  // Mode is what the service is sent.
   message Mode {
     bool skip_request_headers = 1;
     bool skip_response_headers = 2;
@@ -180,6 +193,8 @@ message ExternalProcessor {
     bool response_body = 4;
     bool request_trailers = 5;
     bool response_trailers = 6;
+    BodyMode request_body_mode = 7;
+    BodyMode response_body_mode = 8;
   }
 
   // MutationRules decide which headers the service may change (Envoy
