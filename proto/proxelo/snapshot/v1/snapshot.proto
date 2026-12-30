@@ -970,6 +970,11 @@ message RequestHead {
   // connection is, as in Envoy. X-Forwarded-Proto is set to it before anything
   // reads it. Empty: "https" on TLS connections, else "http".
   string scheme = 22;
+  // Changes to the headers of requests, one after the other, before anything
+  // but the reading of the target and the host sees them: routing, access
+  // rules and the headers the proxy sets itself, X-Forwarded-For among them.
+  // HeaderValue.always has no meaning here.
+  repeated HeaderOps early_headers = 23;
 }
 
 // Http holds the nginx core settings a location or server resolves per
