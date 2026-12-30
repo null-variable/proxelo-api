@@ -975,6 +975,10 @@ message RequestHead {
   // rules and the headers the proxy sets itself, X-Forwarded-For among them.
   // HeaderValue.always has no meaning here.
   repeated HeaderOps early_headers = 23;
+  // Takes requests with both Transfer-Encoding: chunked and Content-Length,
+  // without the latter, as Envoy's allow_chunked_length. Otherwise 400. Only
+  // safe when every proxy in front reads such requests the same way.
+  bool allow_chunked_length = 24;
 }
 
 // Http holds the nginx core settings a location or server resolves per
