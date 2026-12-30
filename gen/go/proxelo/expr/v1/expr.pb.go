@@ -307,7 +307,10 @@ type Response struct {
 	Event string `protobuf:"bytes,5,opt,name=event,proto3" json:"event,omitempty"`
 	// Envoy's response flag for why the proxy answered itself, such as "UH".
 	// Empty: none.
-	Flag          string `protobuf:"bytes,6,opt,name=flag,proto3" json:"flag,omitempty"`
+	Flag string `protobuf:"bytes,6,opt,name=flag,proto3" json:"flag,omitempty"`
+	// Headers of the response by lowercase name, the first of each. Only for
+	// LocalReplies.custom; empty elsewhere.
+	Headers       map[string]string `protobuf:"bytes,7,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -384,6 +387,13 @@ func (x *Response) GetFlag() string {
 	return ""
 }
 
+func (x *Response) GetHeaders() map[string]string {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
 var File_proxelo_expr_v1_expr_proto protoreflect.FileDescriptor
 
 const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
@@ -423,7 +433,7 @@ const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	" \x01(\x03R\x0fdestinationPort\x12\x1f\n" +
 	"\vserver_name\x18\v \x01(\tR\n" +
 	"serverName\x12!\n" +
-	"\frequest_path\x18\f \x01(\tR\vrequestPath\"\x9e\x01\n" +
+	"\frequest_path\x18\f \x01(\tR\vrequestPath\"\x9c\x02\n" +
 	"\bResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x03R\x04code\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x03R\x04size\x12\x1f\n" +
@@ -432,7 +442,11 @@ const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	"\vgrpc_status\x18\x04 \x01(\x03R\n" +
 	"grpcStatus\x12\x14\n" +
 	"\x05event\x18\x05 \x01(\tR\x05event\x12\x12\n" +
-	"\x04flag\x18\x06 \x01(\tR\x04flagBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
+	"\x04flag\x18\x06 \x01(\tR\x04flag\x12@\n" +
+	"\aheaders\x18\a \x03(\v2&.proxelo.expr.v1.Response.HeadersEntryR\aheaders\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01BDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
 
 var (
 	file_proxelo_expr_v1_expr_proto_rawDescOnce sync.Once
@@ -446,24 +460,26 @@ func file_proxelo_expr_v1_expr_proto_rawDescGZIP() []byte {
 	return file_proxelo_expr_v1_expr_proto_rawDescData
 }
 
-var file_proxelo_expr_v1_expr_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proxelo_expr_v1_expr_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proxelo_expr_v1_expr_proto_goTypes = []any{
 	(*Request)(nil),         // 0: proxelo.expr.v1.Request
 	(*Auth)(nil),            // 1: proxelo.expr.v1.Auth
 	(*Response)(nil),        // 2: proxelo.expr.v1.Response
 	nil,                     // 3: proxelo.expr.v1.Request.HeadersEntry
 	nil,                     // 4: proxelo.expr.v1.Request.QueryEntry
-	(*structpb.Struct)(nil), // 5: google.protobuf.Struct
+	nil,                     // 5: proxelo.expr.v1.Response.HeadersEntry
+	(*structpb.Struct)(nil), // 6: google.protobuf.Struct
 }
 var file_proxelo_expr_v1_expr_proto_depIdxs = []int32{
 	3, // 0: proxelo.expr.v1.Request.headers:type_name -> proxelo.expr.v1.Request.HeadersEntry
 	4, // 1: proxelo.expr.v1.Request.query:type_name -> proxelo.expr.v1.Request.QueryEntry
-	5, // 2: proxelo.expr.v1.Auth.claims:type_name -> google.protobuf.Struct
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	6, // 2: proxelo.expr.v1.Auth.claims:type_name -> google.protobuf.Struct
+	5, // 3: proxelo.expr.v1.Response.headers:type_name -> proxelo.expr.v1.Response.HeadersEntry
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_proxelo_expr_v1_expr_proto_init() }
@@ -477,7 +493,7 @@ func file_proxelo_expr_v1_expr_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxelo_expr_v1_expr_proto_rawDesc), len(file_proxelo_expr_v1_expr_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

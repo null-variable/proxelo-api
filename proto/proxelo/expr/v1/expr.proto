@@ -78,4 +78,7 @@ message Response {
   // Envoy's response flag for why the proxy answered itself, such as "UH".
   // Empty: none.
   string flag = 6;
+  // Headers of the response by lowercase name, the first of each. Only for
+  // LocalReplies.custom; empty elsewhere.
+  map<string, string> headers = 7;
 }

@@ -140,6 +140,66 @@ message ExternalProcessor {
   // Status when the service fails, 400 to 599. Zero: 500, and 504 when it is
   // late.
   uint32 status_on_error = 5;
+  // Send the request's trailers. A chunked body is held until they came.
+  bool request_trailers = 6;
+  // What the service may change. Unset: the defaults of MutationRules.
+  MutationRules mutation_rules = 7;
+  // PCRE2 patterns of the lowercase names of the headers and trailers that
+  // are sent. One that matches withheld_headers is not; with forward_headers,
+  // only those that match it are.
+  repeated string forward_headers = 8;
+  repeated string withheld_headers = 9;
+  // Sent once each, with the first message about the request and the first
+  // about the response.
+  repeated Attribute request_attributes = 10;
+  repeated Attribute response_attributes = 11;
+  // The longest time the service may ask for in place of timeout_ms, for the
+  // answer it is working on. Zero: it may not.
+  uint32 max_timeout_ms = 12;
+  // An answer to the client from the service is a failure of the service.
+  bool disable_immediate_response = 13;
+  // The service may change what it is sent of this request, in its answer to
+  // headers: to one of allowed_modes, or to anything when there is none.
+  bool allow_mode_override = 14;
+  repeated Mode allowed_modes = 15;
+
+  // Attribute is one value under the name the service looks for.
+  message Attribute {
+    string name = 1;
+    // Template. An empty value is left out.
+    string value = 2;
+    // Send a number rather than a string.
+    bool number = 3;
+  }
+
+  // Mode is what the service is sent. Bodies are sent whole.
+  message Mode {
+    bool skip_request_headers = 1;
+    bool skip_response_headers = 2;
+    bool request_body = 3;
+    bool response_body = 4;
+    bool request_trailers = 5;
+    bool response_trailers = 6;
+  }
+
+  // MutationRules decide which headers the service may change (Envoy
+  // HeaderMutationRules). Headers that frame the message never change.
+  message MutationRules {
+    // Also host, :authority, :scheme and :method.
+    bool allow_all_routing = 1;
+    // Also x-envoy headers.
+    bool allow_envoy = 2;
+    // No header that starts with a colon.
+    bool disallow_system = 3;
+    bool disallow_all = 4;
+    // PCRE2 patterns of lowercase names, before the settings above;
+    // disallow_expression comes first. Empty: none.
+    string allow_expression = 5;
+    string disallow_expression = 6;
+    // A change that is not allowed is a failure of the service rather than
+    // ignored.
+    bool disallow_is_error = 7;
+  }
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each
@@ -1550,6 +1610,13 @@ message LocalReplies {
   // The body of every such response, unless its mapper has a format. Unset:
   // the body stays.
   LocalReplyFormat format = 2;
+  // Run over the response that mappers and format left (Envoy's
+  // custom_response filter). The first whose expr is true puts a new
+  // response in its place, without the headers the old one had of its own;
+  // mappers and format then run once more, and a gRPC request gets the
+  // result as a gRPC status. Not for a response that a filter put in place
+  // of an upstream's, nor for a request that does not parse.
+  repeated LocalReplyMapper custom = 3;
 }
 
 message LocalReplyMapper {
@@ -1575,6 +1642,8 @@ message LocalReplyFormat {
   bool escape_json = 2;
   // Empty: "text/plain", or "application/json" with escape_json.
   string content_type = 3;
+  // Unset values are empty instead of "-". Not with escape_json.
+  bool omit_empty = 4;
 }
 
 // Template strings (Rewrite.replacement, ReturnAction.text, TryFiles,
@@ -1796,6 +1865,9 @@ message Decompressor {
   // Add the encoding to the request's Accept-Encoding, in place of the one
   // there with its q. Needs response.
   bool advertise = 6;
+  // A body that decodes to more than this many times its encoded size is
+  // refused: 400 for a request, a cut connection for a response. 0: no limit.
+  uint32 max_ratio = 7;
 }
 
 // Cors answers preflight requests (OPTIONS with Origin and
