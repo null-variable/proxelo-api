@@ -2318,6 +2318,10 @@ message ForwardAuth {
   // and $upstream_status are those of the service's answer; without one the
   // status is 502. Not with grpc or in Site.forward_auths.
   repeated RewriteSet sets = 12;
+  // The answer when the check fails or is late, 400 to 599. With it a 5xx of
+  // the service counts as a failed check, as in Envoy. 0: 500, and
+  // pass_denial sends a 5xx on.
+  uint32 status_on_error = 13;
 }
 
 // Jwt is nginx auth_jwt: a JSON Web Token (JWS, compact form) must carry a

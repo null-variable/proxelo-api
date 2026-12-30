@@ -11660,7 +11660,11 @@ type ForwardAuth struct {
 	// whatever its answer. In the values $upstream_http_*, $upstream_cookie_*
 	// and $upstream_status are those of the service's answer; without one the
 	// status is 502. Not with grpc or in Site.forward_auths.
-	Sets          []*RewriteSet `protobuf:"bytes,12,rep,name=sets,proto3" json:"sets,omitempty"`
+	Sets []*RewriteSet `protobuf:"bytes,12,rep,name=sets,proto3" json:"sets,omitempty"`
+	// The answer when the check fails or is late, 400 to 599. With it a 5xx of
+	// the service counts as a failed check, as in Envoy. 0: 500, and
+	// pass_denial sends a 5xx on.
+	StatusOnError uint32 `protobuf:"varint,13,opt,name=status_on_error,json=statusOnError,proto3" json:"status_on_error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -11777,6 +11781,13 @@ func (x *ForwardAuth) GetSets() []*RewriteSet {
 		return x.Sets
 	}
 	return nil
+}
+
+func (x *ForwardAuth) GetStatusOnError() uint32 {
+	if x != nil {
+		return x.StatusOnError
+	}
+	return 0
 }
 
 // Jwt is nginx auth_jwt: a JSON Web Token (JWS, compact form) must carry a
@@ -17723,7 +17734,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05users\x18\x02 \x03(\v2\x1e.proxelo.snapshot.v1.BasicUserR\x05users\"3\n" +
 	"\tBasicUser\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04hash\x18\x02 \x01(\tR\x04hash\"\x9a\x03\n" +
+	"\x04hash\x18\x02 \x01(\tR\x04hash\"\xc2\x03\n" +
 	"\vForwardAuth\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x12\x10\n" +
 	"\x03uri\x18\x02 \x01(\tR\x03uri\x12\x1d\n" +
@@ -17739,7 +17750,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	" \x01(\bR\boriginal\x12\x1f\n" +
 	"\vpass_denial\x18\v \x01(\bR\n" +
 	"passDenial\x123\n" +
-	"\x04sets\x18\f \x03(\v2\x1f.proxelo.snapshot.v1.RewriteSetR\x04sets\"\xd1\x01\n" +
+	"\x04sets\x18\f \x03(\v2\x1f.proxelo.snapshot.v1.RewriteSetR\x04sets\x12&\n" +
+	"\x0fstatus_on_error\x18\r \x01(\rR\rstatusOnError\"\xd1\x01\n" +
 	"\x03Jwt\x12\x14\n" +
 	"\x05realm\x18\x01 \x01(\tR\x05realm\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\x12\x12\n" +
