@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.128.0](https://github.com/null-variable/proxelo-api/compare/v0.127.0...v0.128.0) (2026-12-30)
+
+
+### Features
+
+* Proxy-Status header of failed requests ([5736077](https://github.com/null-variable/proxelo-api/commit/5736077a0fc52ae0ea2b3cb18c732fe0ee4c018a))
+
 ## [0.127.0](https://github.com/null-variable/proxelo-api/compare/v0.126.0...v0.127.0) (2026-12-30)
 
 
