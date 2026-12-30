@@ -4074,8 +4074,11 @@ type StreamRoute struct {
 	// authorizations let the session pass; then the session closes. Empty:
 	// closed at once. The upstream is not used. TCP only.
 	DirectResponse []byte `protobuf:"bytes,11,opt,name=direct_response,json=directResponse,proto3,oneof" json:"direct_response,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Indexes into Snapshot.access_logs: a line for each session of the route,
+	// next to the stream's access_log. TCP only.
+	AccessLogs    []uint32 `protobuf:"varint,12,rep,packed,name=access_logs,json=accessLogs,proto3" json:"access_logs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StreamRoute) Reset() {
@@ -4181,6 +4184,13 @@ func (x *StreamRoute) GetSharedBandwidths() []*SharedBandwidth {
 func (x *StreamRoute) GetDirectResponse() []byte {
 	if x != nil {
 		return x.DirectResponse
+	}
+	return nil
+}
+
+func (x *StreamRoute) GetAccessLogs() []uint32 {
+	if x != nil {
+		return x.AccessLogs
 	}
 	return nil
 }
@@ -8011,6 +8021,11 @@ type Site struct {
 	// Indexes into Snapshot.access_logs written besides the access_log of the
 	// site or route.
 	MoreAccessLogs []uint32 `protobuf:"varint,31,rep,packed,name=more_access_logs,json=moreAccessLogs,proto3" json:"more_access_logs,omitempty"`
+	// Indexes into Snapshot.access_logs: a line for each connection whose
+	// PROXY protocol destination is the site's, written when it ends, also one
+	// that conn_limits or conn_authorizations closed. It has the variables of a
+	// stream session, with $status 0 and no byte counts.
+	ConnAccessLogs []uint32 `protobuf:"varint,32,rep,packed,name=conn_access_logs,json=connAccessLogs,proto3" json:"conn_access_logs,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -8258,6 +8273,13 @@ func (x *Site) GetProxyStatus() *ProxyStatus {
 func (x *Site) GetMoreAccessLogs() []uint32 {
 	if x != nil {
 		return x.MoreAccessLogs
+	}
+	return nil
+}
+
+func (x *Site) GetConnAccessLogs() []uint32 {
+	if x != nil {
+		return x.ConnAccessLogs
 	}
 	return nil
 }
@@ -16994,7 +17016,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\bStartTls\x12\x19\n" +
 	"\x15START_TLS_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fSTART_TLS_ON\x10\x01\x12\x12\n" +
-	"\x0eSTART_TLS_ONLY\x10\x02\"\xb4\x04\n" +
+	"\x0eSTART_TLS_ONLY\x10\x02\"\xd5\x04\n" +
 	"\vStreamRoute\x12A\n" +
 	"\fserver_names\x18\x01 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\vserverNames\x12\x1a\n" +
 	"\bupstream\x18\x02 \x01(\rR\bupstream\x12\x16\n" +
@@ -17009,7 +17031,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"rateLimits\x12Q\n" +
 	"\x11shared_bandwidths\x18\n" +
 	" \x03(\v2$.proxelo.snapshot.v1.SharedBandwidthR\x10sharedBandwidths\x12,\n" +
-	"\x0fdirect_response\x18\v \x01(\fH\x00R\x0edirectResponse\x88\x01\x01B\x12\n" +
+	"\x0fdirect_response\x18\v \x01(\fH\x00R\x0edirectResponse\x88\x01\x01\x12\x1f\n" +
+	"\vaccess_logs\x18\f \x03(\rR\n" +
+	"accessLogsB\x12\n" +
 	"\x10_direct_response\"\xcf\x02\n" +
 	"\x06Lookup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
@@ -17395,7 +17419,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\tresponder\x18\x02 \x01(\tR\tresponder\x12\x14\n" +
 	"\x05cache\x18\x03 \x01(\tR\x05cache\x12\x1d\n" +
 	"\n" +
-	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\xf4\f\n" +
+	"cache_size\x18\x04 \x01(\rR\tcacheSize\"\x9e\r\n" +
 	"\x04Site\x12\x1c\n" +
 	"\tlisteners\x18\x01 \x03(\rR\tlisteners\x12<\n" +
 	"\thostnames\x18\x02 \x03(\v2\x1e.proxelo.snapshot.v1.HostMatchR\thostnames\x122\n" +
@@ -17432,7 +17456,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04head\x18\x1c \x01(\v2 .proxelo.snapshot.v1.RequestHeadR\x04head\x12F\n" +
 	"\rlocal_replies\x18\x1d \x01(\v2!.proxelo.snapshot.v1.LocalRepliesR\flocalReplies\x12C\n" +
 	"\fproxy_status\x18\x1e \x01(\v2 .proxelo.snapshot.v1.ProxyStatusR\vproxyStatus\x12(\n" +
-	"\x10more_access_logs\x18\x1f \x03(\rR\x0emoreAccessLogsB\r\n" +
+	"\x10more_access_logs\x18\x1f \x03(\rR\x0emoreAccessLogs\x12(\n" +
+	"\x10conn_access_logs\x18  \x03(\rR\x0econnAccessLogsB\r\n" +
 	"\v_access_logB\t\n" +
 	"\a_tracer\"\x8a\x01\n" +
 	"\vProxyStatus\x12\x12\n" +
