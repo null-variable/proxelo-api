@@ -2812,8 +2812,13 @@ type ExternalProcessor struct {
 	// ask for.
 	RequestBodyMode  ExternalProcessor_BodyMode `protobuf:"varint,16,opt,name=request_body_mode,json=requestBodyMode,proto3,enum=proxelo.snapshot.v1.ExternalProcessor_BodyMode" json:"request_body_mode,omitempty"`
 	ResponseBodyMode ExternalProcessor_BodyMode `protobuf:"varint,17,opt,name=response_body_mode,json=responseBodyMode,proto3,enum=proxelo.snapshot.v1.ExternalProcessor_BodyMode" json:"response_body_mode,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Namespaces of the metadata the request's filters share: those the service
+	// is sent with each message, and those its answers may set keys of. An
+	// answer's other namespaces are ignored.
+	ForwardMetadata []string `protobuf:"bytes,18,rep,name=forward_metadata,json=forwardMetadata,proto3" json:"forward_metadata,omitempty"`
+	ReceiveMetadata []string `protobuf:"bytes,19,rep,name=receive_metadata,json=receiveMetadata,proto3" json:"receive_metadata,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ExternalProcessor) Reset() {
@@ -2963,6 +2968,20 @@ func (x *ExternalProcessor) GetResponseBodyMode() ExternalProcessor_BodyMode {
 		return x.ResponseBodyMode
 	}
 	return ExternalProcessor_BODY_MODE_UNSPECIFIED
+}
+
+func (x *ExternalProcessor) GetForwardMetadata() []string {
+	if x != nil {
+		return x.ForwardMetadata
+	}
+	return nil
+}
+
+func (x *ExternalProcessor) GetReceiveMetadata() []string {
+	if x != nil {
+		return x.ReceiveMetadata
+	}
+	return nil
 }
 
 // CacheZone is one response cache on disk (nginx proxy_cache_path). Each
@@ -16891,7 +16910,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x05Phase\x12\x15\n" +
 	"\x11PHASE_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vPHASE_AUTHN\x10\x01\x12\x0f\n" +
-	"\vPHASE_AUTHZ\x10\x02\"\xb8\x0f\n" +
+	"\vPHASE_AUTHZ\x10\x02\"\x8e\x10\n" +
 	"\x11ExternalProcessor\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\rR\bupstream\x120\n" +
 	"\x14skip_request_headers\x18\x02 \x01(\bR\x12skipRequestHeaders\x122\n" +
@@ -16910,7 +16929,9 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x13allow_mode_override\x18\x0e \x01(\bR\x11allowModeOverride\x12P\n" +
 	"\rallowed_modes\x18\x0f \x03(\v2+.proxelo.snapshot.v1.ExternalProcessor.ModeR\fallowedModes\x12[\n" +
 	"\x11request_body_mode\x18\x10 \x01(\x0e2/.proxelo.snapshot.v1.ExternalProcessor.BodyModeR\x0frequestBodyMode\x12]\n" +
-	"\x12response_body_mode\x18\x11 \x01(\x0e2/.proxelo.snapshot.v1.ExternalProcessor.BodyModeR\x10responseBodyMode\x1aM\n" +
+	"\x12response_body_mode\x18\x11 \x01(\x0e2/.proxelo.snapshot.v1.ExternalProcessor.BodyModeR\x10responseBodyMode\x12)\n" +
+	"\x10forward_metadata\x18\x12 \x03(\tR\x0fforwardMetadata\x12)\n" +
+	"\x10receive_metadata\x18\x13 \x03(\tR\x0freceiveMetadata\x1aM\n" +
 	"\tAttribute\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +

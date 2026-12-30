@@ -166,6 +166,11 @@ message ExternalProcessor {
   // ask for.
   BodyMode request_body_mode = 16;
   BodyMode response_body_mode = 17;
+  // Namespaces of the metadata the request's filters share: those the service
+  // is sent with each message, and those its answers may set keys of. An
+  // answer's other namespaces are ignored.
+  repeated string forward_metadata = 18;
+  repeated string receive_metadata = 19;
 
   // BodyMode is how the service is sent a body.
   enum BodyMode {
