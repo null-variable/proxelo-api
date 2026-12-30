@@ -6040,9 +6040,13 @@ type RequestHead struct {
 	// but the reading of the target and the host sees them: routing, access
 	// rules and the headers the proxy sets itself, X-Forwarded-For among them.
 	// HeaderValue.always has no meaning here.
-	EarlyHeaders  []*HeaderOps `protobuf:"bytes,23,rep,name=early_headers,json=earlyHeaders,proto3" json:"early_headers,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	EarlyHeaders []*HeaderOps `protobuf:"bytes,23,rep,name=early_headers,json=earlyHeaders,proto3" json:"early_headers,omitempty"`
+	// Takes requests with both Transfer-Encoding: chunked and Content-Length,
+	// without the latter, as Envoy's allow_chunked_length. Otherwise 400. Only
+	// safe when every proxy in front reads such requests the same way.
+	AllowChunkedLength bool `protobuf:"varint,24,opt,name=allow_chunked_length,json=allowChunkedLength,proto3" json:"allow_chunked_length,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *RequestHead) Reset() {
@@ -6234,6 +6238,13 @@ func (x *RequestHead) GetEarlyHeaders() []*HeaderOps {
 		return x.EarlyHeaders
 	}
 	return nil
+}
+
+func (x *RequestHead) GetAllowChunkedLength() bool {
+	if x != nil {
+		return x.AllowChunkedLength
+	}
+	return false
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -16518,7 +16529,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\xdf\a\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\x91\b\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -16547,7 +16558,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x1adrop_forwarded_client_cert\x18\x14 \x01(\bR\x17dropForwardedClientCert\x127\n" +
 	"\x18forwarded_client_cert_by\x18\x15 \x01(\tR\x15forwardedClientCertBy\x12\x16\n" +
 	"\x06scheme\x18\x16 \x01(\tR\x06scheme\x12C\n" +
-	"\rearly_headers\x18\x17 \x03(\v2\x1e.proxelo.snapshot.v1.HeaderOpsR\fearlyHeaders\"\x86\x0e\n" +
+	"\rearly_headers\x18\x17 \x03(\v2\x1e.proxelo.snapshot.v1.HeaderOpsR\fearlyHeaders\x120\n" +
+	"\x14allow_chunked_length\x18\x18 \x01(\bR\x12allowChunkedLength\"\x86\x0e\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
