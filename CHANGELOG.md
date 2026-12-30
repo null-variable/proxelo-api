@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.130.0](https://github.com/null-variable/proxelo-api/compare/v0.129.0...v0.130.0) (2026-12-30)
+
+
+### Features
+
+* chunked requests with a Content-Length ([cf63957](https://github.com/null-variable/proxelo-api/commit/cf639575c6053aedd1765f63d1da1da4b78b476d))
+
 ## [0.129.0](https://github.com/null-variable/proxelo-api/compare/v0.128.0...v0.129.0) (2026-12-30)
 
 
