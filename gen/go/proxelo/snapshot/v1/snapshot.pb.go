@@ -6032,8 +6032,12 @@ type RequestHead struct {
 	// place of any they have, before anything reads it: the identity is the one
 	// in the PROXY protocol header, or nothing without one. Empty: they do not.
 	ForwardedClientCertBy string `protobuf:"bytes,21,opt,name=forwarded_client_cert_by,json=forwardedClientCertBy,proto3" json:"forwarded_client_cert_by,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// "http" or "https": the scheme requests are taken to have, whatever the
+	// connection is, as in Envoy. X-Forwarded-Proto is set to it before anything
+	// reads it. Empty: "https" on TLS connections, else "http".
+	Scheme        string `protobuf:"bytes,22,opt,name=scheme,proto3" json:"scheme,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RequestHead) Reset() {
@@ -6209,6 +6213,13 @@ func (x *RequestHead) GetDropForwardedClientCert() bool {
 func (x *RequestHead) GetForwardedClientCertBy() string {
 	if x != nil {
 		return x.ForwardedClientCertBy
+	}
+	return ""
+}
+
+func (x *RequestHead) GetScheme() string {
+	if x != nil {
+		return x.Scheme
 	}
 	return ""
 }
@@ -16412,7 +16423,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06idle_s\x18\x02 \x01(\rR\x05idleS\x12\x1d\n" +
 	"\n" +
 	"interval_s\x18\x03 \x01(\rR\tintervalS\x12\x14\n" +
-	"\x05count\x18\x04 \x01(\rR\x05count\"\x82\a\n" +
+	"\x05count\x18\x04 \x01(\rR\x05count\"\x9a\a\n" +
 	"\vRequestHead\x12\x1f\n" +
 	"\vbuffer_size\x18\x01 \x01(\rR\n" +
 	"bufferSize\x12\x19\n" +
@@ -16439,7 +16450,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x1aredirect_unescaped_slashes\x18\x12 \x01(\bR\x18redirectUnescapedSlashes\x124\n" +
 	"\x16reject_escaped_slashes\x18\x13 \x01(\bR\x14rejectEscapedSlashes\x12;\n" +
 	"\x1adrop_forwarded_client_cert\x18\x14 \x01(\bR\x17dropForwardedClientCert\x127\n" +
-	"\x18forwarded_client_cert_by\x18\x15 \x01(\tR\x15forwardedClientCertBy\"\x86\x0e\n" +
+	"\x18forwarded_client_cert_by\x18\x15 \x01(\tR\x15forwardedClientCertBy\x12\x16\n" +
+	"\x06scheme\x18\x16 \x01(\tR\x06scheme\"\x86\x0e\n" +
 	"\x04Http\x12\x19\n" +
 	"\bmax_body\x18\x01 \x01(\x04R\amaxBody\x12&\n" +
 	"\x0fbody_timeout_ms\x18\x02 \x01(\rR\rbodyTimeoutMs\x12&\n" +
