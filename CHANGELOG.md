@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.131.0](https://github.com/null-variable/proxelo-api/compare/v0.130.0...v0.131.0) (2026-12-30)
+
+
+### Features
+
+* add the remaining connection manager settings ([3408904](https://github.com/null-variable/proxelo-api/commit/340890414cee0ea12e137b6290ecb40bd1c1d5f9))
+
 ## [0.130.0](https://github.com/null-variable/proxelo-api/compare/v0.129.0...v0.130.0) (2026-12-30)
 
 
