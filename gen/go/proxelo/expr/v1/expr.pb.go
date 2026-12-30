@@ -297,7 +297,17 @@ type Response struct {
 	// Status sent to the client.
 	Code int64 `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
 	// Body bytes sent to the client.
-	Size          int64 `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
+	Size int64 `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
+	// Milliseconds since the request arrived.
+	DurationMs int64 `protobuf:"varint,3,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	// The grpc-status of a gRPC answer. -1: none.
+	GrpcStatus int64 `protobuf:"varint,4,opt,name=grpc_status,json=grpcStatus,proto3" json:"grpc_status,omitempty"`
+	// When this is: "start" as the request arrives, "upgrade" once its
+	// connection switched protocols, "periodic" while it runs, "end" after it.
+	Event string `protobuf:"bytes,5,opt,name=event,proto3" json:"event,omitempty"`
+	// Envoy's response flag for why the proxy answered itself, such as "UH".
+	// Empty: none.
+	Flag          string `protobuf:"bytes,6,opt,name=flag,proto3" json:"flag,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -346,6 +356,34 @@ func (x *Response) GetSize() int64 {
 	return 0
 }
 
+func (x *Response) GetDurationMs() int64 {
+	if x != nil {
+		return x.DurationMs
+	}
+	return 0
+}
+
+func (x *Response) GetGrpcStatus() int64 {
+	if x != nil {
+		return x.GrpcStatus
+	}
+	return 0
+}
+
+func (x *Response) GetEvent() string {
+	if x != nil {
+		return x.Event
+	}
+	return ""
+}
+
+func (x *Response) GetFlag() string {
+	if x != nil {
+		return x.Flag
+	}
+	return ""
+}
+
 var File_proxelo_expr_v1_expr_proto protoreflect.FileDescriptor
 
 const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
@@ -385,10 +423,16 @@ const file_proxelo_expr_v1_expr_proto_rawDesc = "" +
 	" \x01(\x03R\x0fdestinationPort\x12\x1f\n" +
 	"\vserver_name\x18\v \x01(\tR\n" +
 	"serverName\x12!\n" +
-	"\frequest_path\x18\f \x01(\tR\vrequestPath\"2\n" +
+	"\frequest_path\x18\f \x01(\tR\vrequestPath\"\x9e\x01\n" +
 	"\bResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x03R\x04code\x12\x12\n" +
-	"\x04size\x18\x02 \x01(\x03R\x04sizeBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
+	"\x04size\x18\x02 \x01(\x03R\x04size\x12\x1f\n" +
+	"\vduration_ms\x18\x03 \x01(\x03R\n" +
+	"durationMs\x12\x1f\n" +
+	"\vgrpc_status\x18\x04 \x01(\x03R\n" +
+	"grpcStatus\x12\x14\n" +
+	"\x05event\x18\x05 \x01(\tR\x05event\x12\x12\n" +
+	"\x04flag\x18\x06 \x01(\tR\x04flagBDZBgithub.com/null-variable/proxelo-api/gen/go/proxelo/expr/v1;exprv1b\x06proto3"
 
 var (
 	file_proxelo_expr_v1_expr_proto_rawDescOnce sync.Once

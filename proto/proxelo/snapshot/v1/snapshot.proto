@@ -732,6 +732,17 @@ message Tracer {
   uint32 flush_ms = 6;
   // Attributes added to every span.
   repeated SpanAttribute attributes = 7;
+  // Requests go upstream with the trace headers they came with, if any,
+  // instead of the span's own traceparent.
+  bool no_propagation = 8;
+  // Share of all requests that may be recorded, in basis points, whatever
+  // else asks for it. Unset: all.
+  optional uint32 overall_basis_points = 9;
+  // Share of the requests with an X-Client-Trace-Id header that are
+  // recorded for it, in basis points. Unset: none for that reason.
+  optional uint32 client_basis_points = 10;
+  // Bytes of the path a span keeps. Zero: all.
+  uint32 max_path = 11;
 }
 
 // SpanAttribute is an attribute of a span, a string.
@@ -773,6 +784,14 @@ message AccessLog {
   // proxelo.expr.v1.Response; a request it is not true for is not logged,
   // nor one it fails for. Empty: every request. HTTP only.
   string expr = 9;
+  // Also a line when the request arrives, before its policies run. What is
+  // not known yet logs as "-". HTTP only.
+  bool on_request = 10;
+  // Also a line when the connection switched protocols. HTTP only.
+  bool on_upgrade = 11;
+  // Also a line this often while the request runs, in milliseconds. Zero:
+  // none. HTTP only.
+  uint32 interval_ms = 12;
 }
 
 // HeaderOps changes a header list: remove first, then set, then add.
@@ -979,6 +998,40 @@ message RequestHead {
   // without the latter, as Envoy's allow_chunked_length. Otherwise 400. Only
   // safe when every proxy in front reads such requests the same way.
   bool allow_chunked_length = 24;
+  // Protocols, in any case, that requests may not switch to with Upgrade: 403.
+  // Others are passed on.
+  repeated string refused_upgrades = 25;
+  // Passes "Expect: 100-continue" on and the upstream's 100 back, instead of
+  // answering 100 itself.
+  bool forward_expect = 26;
+  // How HTTP/2 connections run. Unset: the listener's settings.
+  Http2Settings http2 = 27;
+  // X-Forwarded-Proto by the port of the connection's PROXY protocol
+  // destination: "https" for these,
+  repeated uint32 https_ports = 28;
+  // and "http" for these. scheme wins over both.
+  repeated uint32 http_ports = 29;
+  // A 400 for a request that was read whole, such as one with a bad path,
+  // leaves an HTTP/1.1 connection open.
+  bool keep_invalid = 30;
+  // CEL expression over request and auth, of which only the connection's
+  // fields and request_path are set: X-Forwarded-Client-Cert headers stay when
+  // it is true and are dropped otherwise, whatever drop_forwarded_client_cert
+  // says. Empty: that field decides.
+  string keep_client_cert_expr = 31;
+}
+
+// Http2Settings are those of the connections of clients. Zero keeps the
+// default of each.
+message Http2Settings {
+  uint32 max_concurrent_streams = 1;
+  // Flow control windows, in bytes: 65535 to 2147483647.
+  uint32 stream_window = 2;
+  uint32 connection_window = 3;
+  // Sends a PING this often, and closes the connection when no answer comes
+  // within ping_timeout_ms.
+  uint32 ping_interval_ms = 4;
+  uint32 ping_timeout_ms = 5;
 }
 
 // Http holds the nginx core settings a location or server resolves per
@@ -1092,6 +1145,9 @@ message Http {
   // $modern_browser and $ancient_browser. Unset: neither is set by a list
   // and both values are "1"; every User-Agent is then ancient.
   Browsers browsers = 34;
+  // Between two writes to the client once the whole response of the upstream
+  // is there. Zero: send_timeout_ms.
+  uint32 flush_timeout_ms = 35;
 }
 
 // Browsers sorts a request into modern or ancient by its User-Agent, as
@@ -1469,6 +1525,9 @@ message Site {
   // Adds a Proxy-Status header (RFC 9209) to the responses the proxy makes
   // because a request failed. Unset: none.
   ProxyStatus proxy_status = 30;
+  // Indexes into Snapshot.access_logs written besides the access_log of the
+  // site or route.
+  repeated uint32 more_access_logs = 31;
 }
 
 // ProxyStatus is Envoy's proxy_status_config.
