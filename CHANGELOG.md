@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.134.0](https://github.com/null-variable/proxelo-api/compare/v0.133.0...v0.134.0) (2026-12-30)
+
+
+### Features
+
+* log connections of sites and stream routes ([491751b](https://github.com/null-variable/proxelo-api/commit/491751b3c03445e555a2195644f2f796fd7542f4))
+
 ## [0.133.0](https://github.com/null-variable/proxelo-api/compare/v0.132.0...v0.133.0) (2026-12-30)
 
 
