@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.135.0](https://github.com/null-variable/proxelo-api/compare/v0.134.0...v0.135.0) (2026-12-30)
+
+
+### Features
+
+* let external processors have bodies in pieces ([2e57038](https://github.com/null-variable/proxelo-api/commit/2e57038f710ad83ccb15ba2993cd7b66989d9885))
+
 ## [0.134.0](https://github.com/null-variable/proxelo-api/compare/v0.133.0...v0.134.0) (2026-12-30)
 
 
