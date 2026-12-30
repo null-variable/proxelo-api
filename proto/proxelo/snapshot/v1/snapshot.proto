@@ -966,6 +966,10 @@ message RequestHead {
   // place of any they have, before anything reads it: the identity is the one
   // in the PROXY protocol header, or nothing without one. Empty: they do not.
   string forwarded_client_cert_by = 21;
+  // "http" or "https": the scheme requests are taken to have, whatever the
+  // connection is, as in Envoy. X-Forwarded-Proto is set to it before anything
+  // reads it. Empty: "https" on TLS connections, else "http".
+  string scheme = 22;
 }
 
 // Http holds the nginx core settings a location or server resolves per
