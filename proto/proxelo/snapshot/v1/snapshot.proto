@@ -1457,6 +1457,21 @@ message Site {
   // return texts and the answers of filters, not an upstream's. Unset: they
   // stay as they are.
   LocalReplies local_replies = 29;
+  // Adds a Proxy-Status header (RFC 9209) to the responses the proxy makes
+  // because a request failed. Unset: none.
+  ProxyStatus proxy_status = 30;
+}
+
+// ProxyStatus is Envoy's proxy_status_config.
+message ProxyStatus {
+  // Name of the proxy at the start of the header.
+  string name = 1;
+  // Leaves out the details parameter.
+  bool no_details = 2;
+  // Leaves out Envoy's response flags, such as UF, at the end of the details.
+  bool no_flags = 3;
+  // The response gets the status RFC 9209 recommends for the error.
+  bool recommended_status = 4;
 }
 
 // LocalReplies is Envoy's local_reply_config.
