@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.132.0](https://github.com/null-variable/proxelo-api/compare/v0.131.0...v0.132.0) (2026-12-30)
+
+
+### Features
+
+* add external processor rules, a decoding limit and custom replies ([1e4c829](https://github.com/null-variable/proxelo-api/commit/1e4c829163117d094224ec9be2ea9cff2f49a7b9))
+
 ## [0.131.0](https://github.com/null-variable/proxelo-api/compare/v0.130.0...v0.131.0) (2026-12-30)
 
 
