@@ -573,6 +573,9 @@ message StreamRoute {
   // authorizations let the session pass; then the session closes. Empty:
   // closed at once. The upstream is not used. TCP only.
   optional bytes direct_response = 11;
+  // Indexes into Snapshot.access_logs: a line for each session of the route,
+  // next to the stream's access_log. TCP only.
+  repeated uint32 access_logs = 12;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
@@ -1588,6 +1591,11 @@ message Site {
   // Indexes into Snapshot.access_logs written besides the access_log of the
   // site or route.
   repeated uint32 more_access_logs = 31;
+  // Indexes into Snapshot.access_logs: a line for each connection whose
+  // PROXY protocol destination is the site's, written when it ends, also one
+  // that conn_limits or conn_authorizations closed. It has the variables of a
+  // stream session, with $status 0 and no byte counts.
+  repeated uint32 conn_access_logs = 32;
 }
 
 // ProxyStatus is Envoy's proxy_status_config.
