@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.136.0](https://github.com/null-variable/proxelo-api/compare/v0.135.0...v0.136.0) (2026-12-30)
+
+
+### Features
+
+* share metadata with external processors ([b9c179c](https://github.com/null-variable/proxelo-api/commit/b9c179c9d1a1d8548f4af178316844b0f518d166))
+
 ## [0.135.0](https://github.com/null-variable/proxelo-api/compare/v0.134.0...v0.135.0) (2026-12-30)
 
 
