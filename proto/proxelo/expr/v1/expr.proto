@@ -68,4 +68,14 @@ message Response {
   int64 code = 1;
   // Body bytes sent to the client.
   int64 size = 2;
+  // Milliseconds since the request arrived.
+  int64 duration_ms = 3;
+  // The grpc-status of a gRPC answer. -1: none.
+  int64 grpc_status = 4;
+  // When this is: "start" as the request arrives, "upgrade" once its
+  // connection switched protocols, "periodic" while it runs, "end" after it.
+  string event = 5;
+  // Envoy's response flag for why the proxy answered itself, such as "UH".
+  // Empty: none.
+  string flag = 6;
 }
