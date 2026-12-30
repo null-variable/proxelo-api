@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.133.0](https://github.com/null-variable/proxelo-api/compare/v0.132.0...v0.133.0) (2026-12-30)
+
+
+### Features
+
+* add the status of a failed forward auth check ([37020ee](https://github.com/null-variable/proxelo-api/commit/37020ee10b16ce5bacb13d98999abf3d7a5a4a4a))
+
 ## [0.132.0](https://github.com/null-variable/proxelo-api/compare/v0.131.0...v0.132.0) (2026-12-30)
 
 
