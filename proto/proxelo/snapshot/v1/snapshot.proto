@@ -124,6 +124,17 @@ message WasmFilter {
   // the VM do not apply, and timeout_ms is for each of its answers. Routes
   // only.
   ExternalProcessor external = 17;
+  // In place of a response of the filter's own to a request, when its status
+  // is 400 or more. Unset: the filter's.
+  WasmDenial denial = 18;
+}
+
+// WasmDenial is the response to a request a filter refuses.
+message WasmDenial {
+  // Zero: the filter's.
+  uint32 status = 1;
+  string content_type = 2;
+  bytes body = 3;
 }
 
 // ExternalProcessor is an Envoy external processing service
