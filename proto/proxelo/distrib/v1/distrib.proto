@@ -36,6 +36,7 @@ message SyncResponse {
     Purge purge = 5;
     WasmChunk wasm_chunk = 6;
     DiscoveredTargets discovered = 7;
+    Workloads workloads = 8;
   }
 }
 
@@ -50,6 +51,35 @@ message DiscoveredTargets {
   // Zone of an address, for the upstream's prefer_zone; addresses without
   // a known zone are absent.
   map<string, string> zones = 3;
+}
+
+// Workloads names the pods behind addresses, for the labels of Istio's
+// standard metrics. They apply to every snapshot the proxy serves, without a
+// new one, and are not persisted: the control plane sends all of them on
+// connect, then what changed.
+message Workloads {
+  // Forget the workloads sent before.
+  bool replace = 1;
+  // Added, or in place of those with the same address.
+  repeated Workload workloads = 2;
+  // Addresses that no longer have one.
+  repeated string removed = 3;
+}
+
+message Workload {
+  // IP addresses without a port.
+  repeated string addresses = 1;
+  // Name of what runs the pod, such as its Deployment.
+  string name = 2;
+  string namespace = 3;
+  // The label app, and the label version.
+  string app = 4;
+  string version = 5;
+  string canonical_name = 6;
+  string canonical_revision = 7;
+  // SPIFFE ID.
+  string principal = 8;
+  string cluster = 9;
 }
 
 // Purge removes cache entries of one zone. An entry goes when any of keys,

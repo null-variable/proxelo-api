@@ -165,6 +165,7 @@ type SyncResponse struct {
 	//	*SyncResponse_Purge
 	//	*SyncResponse_WasmChunk
 	//	*SyncResponse_Discovered
+	//	*SyncResponse_Workloads
 	Kind          isSyncResponse_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -271,6 +272,15 @@ func (x *SyncResponse) GetDiscovered() *DiscoveredTargets {
 	return nil
 }
 
+func (x *SyncResponse) GetWorkloads() *Workloads {
+	if x != nil {
+		if x, ok := x.Kind.(*SyncResponse_Workloads); ok {
+			return x.Workloads
+		}
+	}
+	return nil
+}
+
 type isSyncResponse_Kind interface {
 	isSyncResponse_Kind()
 }
@@ -308,6 +318,10 @@ type SyncResponse_Discovered struct {
 	Discovered *DiscoveredTargets `protobuf:"bytes,7,opt,name=discovered,proto3,oneof"`
 }
 
+type SyncResponse_Workloads struct {
+	Workloads *Workloads `protobuf:"bytes,8,opt,name=workloads,proto3,oneof"`
+}
+
 func (*SyncResponse_Snapshot) isSyncResponse_Kind() {}
 
 func (*SyncResponse_SnapshotData) isSyncResponse_Kind() {}
@@ -321,6 +335,8 @@ func (*SyncResponse_Purge) isSyncResponse_Kind() {}
 func (*SyncResponse_WasmChunk) isSyncResponse_Kind() {}
 
 func (*SyncResponse_Discovered) isSyncResponse_Kind() {}
+
+func (*SyncResponse_Workloads) isSyncResponse_Kind() {}
 
 // DiscoveredTargets replaces the targets a discovery provider found for one
 // upstream, by its control plane ID. They apply to the upstream of that ID
@@ -389,6 +405,185 @@ func (x *DiscoveredTargets) GetZones() map[string]string {
 	return nil
 }
 
+// Workloads names the pods behind addresses, for the labels of Istio's
+// standard metrics. They apply to every snapshot the proxy serves, without a
+// new one, and are not persisted: the control plane sends all of them on
+// connect, then what changed.
+type Workloads struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Forget the workloads sent before.
+	Replace bool `protobuf:"varint,1,opt,name=replace,proto3" json:"replace,omitempty"`
+	// Added, or in place of those with the same address.
+	Workloads []*Workload `protobuf:"bytes,2,rep,name=workloads,proto3" json:"workloads,omitempty"`
+	// Addresses that no longer have one.
+	Removed       []string `protobuf:"bytes,3,rep,name=removed,proto3" json:"removed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Workloads) Reset() {
+	*x = Workloads{}
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Workloads) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Workloads) ProtoMessage() {}
+
+func (x *Workloads) ProtoReflect() protoreflect.Message {
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Workloads.ProtoReflect.Descriptor instead.
+func (*Workloads) Descriptor() ([]byte, []int) {
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Workloads) GetReplace() bool {
+	if x != nil {
+		return x.Replace
+	}
+	return false
+}
+
+func (x *Workloads) GetWorkloads() []*Workload {
+	if x != nil {
+		return x.Workloads
+	}
+	return nil
+}
+
+func (x *Workloads) GetRemoved() []string {
+	if x != nil {
+		return x.Removed
+	}
+	return nil
+}
+
+type Workload struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// IP addresses without a port.
+	Addresses []string `protobuf:"bytes,1,rep,name=addresses,proto3" json:"addresses,omitempty"`
+	// Name of what runs the pod, such as its Deployment.
+	Name      string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Namespace string `protobuf:"bytes,3,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	// The label app, and the label version.
+	App               string `protobuf:"bytes,4,opt,name=app,proto3" json:"app,omitempty"`
+	Version           string `protobuf:"bytes,5,opt,name=version,proto3" json:"version,omitempty"`
+	CanonicalName     string `protobuf:"bytes,6,opt,name=canonical_name,json=canonicalName,proto3" json:"canonical_name,omitempty"`
+	CanonicalRevision string `protobuf:"bytes,7,opt,name=canonical_revision,json=canonicalRevision,proto3" json:"canonical_revision,omitempty"`
+	// SPIFFE ID.
+	Principal     string `protobuf:"bytes,8,opt,name=principal,proto3" json:"principal,omitempty"`
+	Cluster       string `protobuf:"bytes,9,opt,name=cluster,proto3" json:"cluster,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Workload) Reset() {
+	*x = Workload{}
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Workload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Workload) ProtoMessage() {}
+
+func (x *Workload) ProtoReflect() protoreflect.Message {
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Workload.ProtoReflect.Descriptor instead.
+func (*Workload) Descriptor() ([]byte, []int) {
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Workload) GetAddresses() []string {
+	if x != nil {
+		return x.Addresses
+	}
+	return nil
+}
+
+func (x *Workload) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Workload) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *Workload) GetApp() string {
+	if x != nil {
+		return x.App
+	}
+	return ""
+}
+
+func (x *Workload) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *Workload) GetCanonicalName() string {
+	if x != nil {
+		return x.CanonicalName
+	}
+	return ""
+}
+
+func (x *Workload) GetCanonicalRevision() string {
+	if x != nil {
+		return x.CanonicalRevision
+	}
+	return ""
+}
+
+func (x *Workload) GetPrincipal() string {
+	if x != nil {
+		return x.Principal
+	}
+	return ""
+}
+
+func (x *Workload) GetCluster() string {
+	if x != nil {
+		return x.Cluster
+	}
+	return ""
+}
+
 // Purge removes cache entries of one zone. An entry goes when any of keys,
 // prefixes or tags matches it, or always with all. The proxy answers with
 // PurgeDone carrying the same id.
@@ -410,7 +605,7 @@ type Purge struct {
 
 func (x *Purge) Reset() {
 	*x = Purge{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[3]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -422,7 +617,7 @@ func (x *Purge) String() string {
 func (*Purge) ProtoMessage() {}
 
 func (x *Purge) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[3]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -435,7 +630,7 @@ func (x *Purge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Purge.ProtoReflect.Descriptor instead.
 func (*Purge) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{3}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Purge) GetId() string {
@@ -493,7 +688,7 @@ type PurgeDone struct {
 
 func (x *PurgeDone) Reset() {
 	*x = PurgeDone{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[4]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -505,7 +700,7 @@ func (x *PurgeDone) String() string {
 func (*PurgeDone) ProtoMessage() {}
 
 func (x *PurgeDone) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[4]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -518,7 +713,7 @@ func (x *PurgeDone) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurgeDone.ProtoReflect.Descriptor instead.
 func (*PurgeDone) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{4}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *PurgeDone) GetId() string {
@@ -571,7 +766,7 @@ type TapFilter struct {
 
 func (x *TapFilter) Reset() {
 	*x = TapFilter{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[5]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -583,7 +778,7 @@ func (x *TapFilter) String() string {
 func (*TapFilter) ProtoMessage() {}
 
 func (x *TapFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[5]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +791,7 @@ func (x *TapFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TapFilter.ProtoReflect.Descriptor instead.
 func (*TapFilter) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{5}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *TapFilter) GetId() string {
@@ -661,7 +856,7 @@ type TapEvents struct {
 
 func (x *TapEvents) Reset() {
 	*x = TapEvents{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[6]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -673,7 +868,7 @@ func (x *TapEvents) String() string {
 func (*TapEvents) ProtoMessage() {}
 
 func (x *TapEvents) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[6]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -686,7 +881,7 @@ func (x *TapEvents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TapEvents.ProtoReflect.Descriptor instead.
 func (*TapEvents) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{6}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *TapEvents) GetTapId() string {
@@ -742,7 +937,7 @@ type TapEvent struct {
 
 func (x *TapEvent) Reset() {
 	*x = TapEvent{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[7]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -754,7 +949,7 @@ func (x *TapEvent) String() string {
 func (*TapEvent) ProtoMessage() {}
 
 func (x *TapEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[7]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -767,7 +962,7 @@ func (x *TapEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TapEvent.ProtoReflect.Descriptor instead.
 func (*TapEvent) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{7}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *TapEvent) GetTimeUs() int64 {
@@ -885,7 +1080,7 @@ type TapHeader struct {
 
 func (x *TapHeader) Reset() {
 	*x = TapHeader{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[8]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -897,7 +1092,7 @@ func (x *TapHeader) String() string {
 func (*TapHeader) ProtoMessage() {}
 
 func (x *TapHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[8]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -910,7 +1105,7 @@ func (x *TapHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TapHeader.ProtoReflect.Descriptor instead.
 func (*TapHeader) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{8}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *TapHeader) GetName() string {
@@ -939,7 +1134,7 @@ type Challenges struct {
 
 func (x *Challenges) Reset() {
 	*x = Challenges{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[9]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -951,7 +1146,7 @@ func (x *Challenges) String() string {
 func (*Challenges) ProtoMessage() {}
 
 func (x *Challenges) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[9]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -964,7 +1159,7 @@ func (x *Challenges) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Challenges.ProtoReflect.Descriptor instead.
 func (*Challenges) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{9}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Challenges) GetHttp01() []*HttpChallenge {
@@ -993,7 +1188,7 @@ type HttpChallenge struct {
 
 func (x *HttpChallenge) Reset() {
 	*x = HttpChallenge{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[10]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1005,7 +1200,7 @@ func (x *HttpChallenge) String() string {
 func (*HttpChallenge) ProtoMessage() {}
 
 func (x *HttpChallenge) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[10]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1018,7 +1213,7 @@ func (x *HttpChallenge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpChallenge.ProtoReflect.Descriptor instead.
 func (*HttpChallenge) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{10}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *HttpChallenge) GetToken() string {
@@ -1049,7 +1244,7 @@ type TlsAlpnChallenge struct {
 
 func (x *TlsAlpnChallenge) Reset() {
 	*x = TlsAlpnChallenge{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[11]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1061,7 +1256,7 @@ func (x *TlsAlpnChallenge) String() string {
 func (*TlsAlpnChallenge) ProtoMessage() {}
 
 func (x *TlsAlpnChallenge) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[11]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1074,7 +1269,7 @@ func (x *TlsAlpnChallenge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TlsAlpnChallenge.ProtoReflect.Descriptor instead.
 func (*TlsAlpnChallenge) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{11}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *TlsAlpnChallenge) GetName() string {
@@ -1113,7 +1308,7 @@ type Hello struct {
 
 func (x *Hello) Reset() {
 	*x = Hello{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[12]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1125,7 +1320,7 @@ func (x *Hello) String() string {
 func (*Hello) ProtoMessage() {}
 
 func (x *Hello) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[12]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1138,7 +1333,7 @@ func (x *Hello) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Hello.ProtoReflect.Descriptor instead.
 func (*Hello) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{12}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Hello) GetNodeId() string {
@@ -1184,7 +1379,7 @@ type WasmChunk struct {
 
 func (x *WasmChunk) Reset() {
 	*x = WasmChunk{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[13]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1196,7 +1391,7 @@ func (x *WasmChunk) String() string {
 func (*WasmChunk) ProtoMessage() {}
 
 func (x *WasmChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[13]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1209,7 +1404,7 @@ func (x *WasmChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WasmChunk.ProtoReflect.Descriptor instead.
 func (*WasmChunk) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{13}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *WasmChunk) GetSha256() string {
@@ -1267,7 +1462,7 @@ type Stats struct {
 
 func (x *Stats) Reset() {
 	*x = Stats{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[14]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1279,7 +1474,7 @@ func (x *Stats) String() string {
 func (*Stats) ProtoMessage() {}
 
 func (x *Stats) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[14]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1292,7 +1487,7 @@ func (x *Stats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Stats.ProtoReflect.Descriptor instead.
 func (*Stats) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{14}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Stats) GetRevision() uint64 {
@@ -1362,7 +1557,7 @@ type SiteStats struct {
 
 func (x *SiteStats) Reset() {
 	*x = SiteStats{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[15]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1374,7 +1569,7 @@ func (x *SiteStats) String() string {
 func (*SiteStats) ProtoMessage() {}
 
 func (x *SiteStats) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[15]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1387,7 +1582,7 @@ func (x *SiteStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteStats.ProtoReflect.Descriptor instead.
 func (*SiteStats) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{15}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SiteStats) GetId() string {
@@ -1424,7 +1619,7 @@ type RouteStats struct {
 
 func (x *RouteStats) Reset() {
 	*x = RouteStats{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[16]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1436,7 +1631,7 @@ func (x *RouteStats) String() string {
 func (*RouteStats) ProtoMessage() {}
 
 func (x *RouteStats) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[16]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1449,7 +1644,7 @@ func (x *RouteStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteStats.ProtoReflect.Descriptor instead.
 func (*RouteStats) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{16}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RouteStats) GetSiteId() string {
@@ -1499,7 +1694,7 @@ type TargetStats struct {
 
 func (x *TargetStats) Reset() {
 	*x = TargetStats{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[17]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1511,7 +1706,7 @@ func (x *TargetStats) String() string {
 func (*TargetStats) ProtoMessage() {}
 
 func (x *TargetStats) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[17]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1524,7 +1719,7 @@ func (x *TargetStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TargetStats.ProtoReflect.Descriptor instead.
 func (*TargetStats) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{17}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *TargetStats) GetUpstreamId() string {
@@ -1581,7 +1776,7 @@ type Ack struct {
 
 func (x *Ack) Reset() {
 	*x = Ack{}
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[18]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1593,7 +1788,7 @@ func (x *Ack) String() string {
 func (*Ack) ProtoMessage() {}
 
 func (x *Ack) ProtoReflect() protoreflect.Message {
-	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[18]
+	mi := &file_proxelo_distrib_v1_distrib_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1606,7 +1801,7 @@ func (x *Ack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ack.ProtoReflect.Descriptor instead.
 func (*Ack) Descriptor() ([]byte, []int) {
-	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{18}
+	return file_proxelo_distrib_v1_distrib_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *Ack) GetRevision() uint64 {
@@ -1643,7 +1838,7 @@ const file_proxelo_distrib_v1_distrib_proto_rawDesc = "" +
 	"tap_events\x18\x04 \x01(\v2\x1d.proxelo.distrib.v1.TapEventsH\x00R\ttapEvents\x12>\n" +
 	"\n" +
 	"purge_done\x18\x05 \x01(\v2\x1d.proxelo.distrib.v1.PurgeDoneH\x00R\tpurgeDoneB\x06\n" +
-	"\x04kind\"\xaf\x03\n" +
+	"\x04kind\"\xee\x03\n" +
 	"\fSyncResponse\x12?\n" +
 	"\bsnapshot\x18\x01 \x01(\v2\x1d.proxelo.snapshot.v1.SnapshotB\x02\x18\x01H\x00R\bsnapshot\x12%\n" +
 	"\rsnapshot_data\x18\x03 \x01(\fH\x00R\fsnapshotData\x12@\n" +
@@ -1656,7 +1851,8 @@ const file_proxelo_distrib_v1_distrib_proto_rawDesc = "" +
 	"wasm_chunk\x18\x06 \x01(\v2\x1d.proxelo.distrib.v1.WasmChunkH\x00R\twasmChunk\x12G\n" +
 	"\n" +
 	"discovered\x18\a \x01(\v2%.proxelo.distrib.v1.DiscoveredTargetsH\x00R\n" +
-	"discoveredB\x06\n" +
+	"discovered\x12=\n" +
+	"\tworkloads\x18\b \x01(\v2\x1d.proxelo.distrib.v1.WorkloadsH\x00R\tworkloadsB\x06\n" +
 	"\x04kind\"\xd4\x01\n" +
 	"\x11DiscoveredTargets\x12\x1f\n" +
 	"\vupstream_id\x18\x01 \x01(\tR\n" +
@@ -1666,7 +1862,21 @@ const file_proxelo_distrib_v1_distrib_proto_rawDesc = "" +
 	"\n" +
 	"ZonesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x86\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"{\n" +
+	"\tWorkloads\x12\x18\n" +
+	"\areplace\x18\x01 \x01(\bR\areplace\x12:\n" +
+	"\tworkloads\x18\x02 \x03(\v2\x1c.proxelo.distrib.v1.WorkloadR\tworkloads\x12\x18\n" +
+	"\aremoved\x18\x03 \x03(\tR\aremoved\"\x94\x02\n" +
+	"\bWorkload\x12\x1c\n" +
+	"\taddresses\x18\x01 \x03(\tR\taddresses\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1c\n" +
+	"\tnamespace\x18\x03 \x01(\tR\tnamespace\x12\x10\n" +
+	"\x03app\x18\x04 \x01(\tR\x03app\x12\x18\n" +
+	"\aversion\x18\x05 \x01(\tR\aversion\x12%\n" +
+	"\x0ecanonical_name\x18\x06 \x01(\tR\rcanonicalName\x12-\n" +
+	"\x12canonical_revision\x18\a \x01(\tR\x11canonicalRevision\x12\x1c\n" +
+	"\tprincipal\x18\b \x01(\tR\tprincipal\x12\x18\n" +
+	"\acluster\x18\t \x01(\tR\acluster\"\x86\x01\n" +
 	"\x05Purge\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\tR\x06zoneId\x12\x12\n" +
@@ -1781,57 +1991,61 @@ func file_proxelo_distrib_v1_distrib_proto_rawDescGZIP() []byte {
 	return file_proxelo_distrib_v1_distrib_proto_rawDescData
 }
 
-var file_proxelo_distrib_v1_distrib_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_proxelo_distrib_v1_distrib_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_proxelo_distrib_v1_distrib_proto_goTypes = []any{
 	(*SyncRequest)(nil),       // 0: proxelo.distrib.v1.SyncRequest
 	(*SyncResponse)(nil),      // 1: proxelo.distrib.v1.SyncResponse
 	(*DiscoveredTargets)(nil), // 2: proxelo.distrib.v1.DiscoveredTargets
-	(*Purge)(nil),             // 3: proxelo.distrib.v1.Purge
-	(*PurgeDone)(nil),         // 4: proxelo.distrib.v1.PurgeDone
-	(*TapFilter)(nil),         // 5: proxelo.distrib.v1.TapFilter
-	(*TapEvents)(nil),         // 6: proxelo.distrib.v1.TapEvents
-	(*TapEvent)(nil),          // 7: proxelo.distrib.v1.TapEvent
-	(*TapHeader)(nil),         // 8: proxelo.distrib.v1.TapHeader
-	(*Challenges)(nil),        // 9: proxelo.distrib.v1.Challenges
-	(*HttpChallenge)(nil),     // 10: proxelo.distrib.v1.HttpChallenge
-	(*TlsAlpnChallenge)(nil),  // 11: proxelo.distrib.v1.TlsAlpnChallenge
-	(*Hello)(nil),             // 12: proxelo.distrib.v1.Hello
-	(*WasmChunk)(nil),         // 13: proxelo.distrib.v1.WasmChunk
-	(*Stats)(nil),             // 14: proxelo.distrib.v1.Stats
-	(*SiteStats)(nil),         // 15: proxelo.distrib.v1.SiteStats
-	(*RouteStats)(nil),        // 16: proxelo.distrib.v1.RouteStats
-	(*TargetStats)(nil),       // 17: proxelo.distrib.v1.TargetStats
-	(*Ack)(nil),               // 18: proxelo.distrib.v1.Ack
-	nil,                       // 19: proxelo.distrib.v1.DiscoveredTargets.ZonesEntry
-	(*v1.Snapshot)(nil),       // 20: proxelo.snapshot.v1.Snapshot
+	(*Workloads)(nil),         // 3: proxelo.distrib.v1.Workloads
+	(*Workload)(nil),          // 4: proxelo.distrib.v1.Workload
+	(*Purge)(nil),             // 5: proxelo.distrib.v1.Purge
+	(*PurgeDone)(nil),         // 6: proxelo.distrib.v1.PurgeDone
+	(*TapFilter)(nil),         // 7: proxelo.distrib.v1.TapFilter
+	(*TapEvents)(nil),         // 8: proxelo.distrib.v1.TapEvents
+	(*TapEvent)(nil),          // 9: proxelo.distrib.v1.TapEvent
+	(*TapHeader)(nil),         // 10: proxelo.distrib.v1.TapHeader
+	(*Challenges)(nil),        // 11: proxelo.distrib.v1.Challenges
+	(*HttpChallenge)(nil),     // 12: proxelo.distrib.v1.HttpChallenge
+	(*TlsAlpnChallenge)(nil),  // 13: proxelo.distrib.v1.TlsAlpnChallenge
+	(*Hello)(nil),             // 14: proxelo.distrib.v1.Hello
+	(*WasmChunk)(nil),         // 15: proxelo.distrib.v1.WasmChunk
+	(*Stats)(nil),             // 16: proxelo.distrib.v1.Stats
+	(*SiteStats)(nil),         // 17: proxelo.distrib.v1.SiteStats
+	(*RouteStats)(nil),        // 18: proxelo.distrib.v1.RouteStats
+	(*TargetStats)(nil),       // 19: proxelo.distrib.v1.TargetStats
+	(*Ack)(nil),               // 20: proxelo.distrib.v1.Ack
+	nil,                       // 21: proxelo.distrib.v1.DiscoveredTargets.ZonesEntry
+	(*v1.Snapshot)(nil),       // 22: proxelo.snapshot.v1.Snapshot
 }
 var file_proxelo_distrib_v1_distrib_proto_depIdxs = []int32{
-	12, // 0: proxelo.distrib.v1.SyncRequest.hello:type_name -> proxelo.distrib.v1.Hello
-	18, // 1: proxelo.distrib.v1.SyncRequest.ack:type_name -> proxelo.distrib.v1.Ack
-	14, // 2: proxelo.distrib.v1.SyncRequest.stats:type_name -> proxelo.distrib.v1.Stats
-	6,  // 3: proxelo.distrib.v1.SyncRequest.tap_events:type_name -> proxelo.distrib.v1.TapEvents
-	4,  // 4: proxelo.distrib.v1.SyncRequest.purge_done:type_name -> proxelo.distrib.v1.PurgeDone
-	20, // 5: proxelo.distrib.v1.SyncResponse.snapshot:type_name -> proxelo.snapshot.v1.Snapshot
-	9,  // 6: proxelo.distrib.v1.SyncResponse.challenges:type_name -> proxelo.distrib.v1.Challenges
-	5,  // 7: proxelo.distrib.v1.SyncResponse.tap:type_name -> proxelo.distrib.v1.TapFilter
-	3,  // 8: proxelo.distrib.v1.SyncResponse.purge:type_name -> proxelo.distrib.v1.Purge
-	13, // 9: proxelo.distrib.v1.SyncResponse.wasm_chunk:type_name -> proxelo.distrib.v1.WasmChunk
+	14, // 0: proxelo.distrib.v1.SyncRequest.hello:type_name -> proxelo.distrib.v1.Hello
+	20, // 1: proxelo.distrib.v1.SyncRequest.ack:type_name -> proxelo.distrib.v1.Ack
+	16, // 2: proxelo.distrib.v1.SyncRequest.stats:type_name -> proxelo.distrib.v1.Stats
+	8,  // 3: proxelo.distrib.v1.SyncRequest.tap_events:type_name -> proxelo.distrib.v1.TapEvents
+	6,  // 4: proxelo.distrib.v1.SyncRequest.purge_done:type_name -> proxelo.distrib.v1.PurgeDone
+	22, // 5: proxelo.distrib.v1.SyncResponse.snapshot:type_name -> proxelo.snapshot.v1.Snapshot
+	11, // 6: proxelo.distrib.v1.SyncResponse.challenges:type_name -> proxelo.distrib.v1.Challenges
+	7,  // 7: proxelo.distrib.v1.SyncResponse.tap:type_name -> proxelo.distrib.v1.TapFilter
+	5,  // 8: proxelo.distrib.v1.SyncResponse.purge:type_name -> proxelo.distrib.v1.Purge
+	15, // 9: proxelo.distrib.v1.SyncResponse.wasm_chunk:type_name -> proxelo.distrib.v1.WasmChunk
 	2,  // 10: proxelo.distrib.v1.SyncResponse.discovered:type_name -> proxelo.distrib.v1.DiscoveredTargets
-	19, // 11: proxelo.distrib.v1.DiscoveredTargets.zones:type_name -> proxelo.distrib.v1.DiscoveredTargets.ZonesEntry
-	7,  // 12: proxelo.distrib.v1.TapEvents.events:type_name -> proxelo.distrib.v1.TapEvent
-	8,  // 13: proxelo.distrib.v1.TapEvent.headers:type_name -> proxelo.distrib.v1.TapHeader
-	10, // 14: proxelo.distrib.v1.Challenges.http01:type_name -> proxelo.distrib.v1.HttpChallenge
-	11, // 15: proxelo.distrib.v1.Challenges.tls_alpn01:type_name -> proxelo.distrib.v1.TlsAlpnChallenge
-	15, // 16: proxelo.distrib.v1.Stats.sites:type_name -> proxelo.distrib.v1.SiteStats
-	16, // 17: proxelo.distrib.v1.Stats.routes:type_name -> proxelo.distrib.v1.RouteStats
-	17, // 18: proxelo.distrib.v1.Stats.targets:type_name -> proxelo.distrib.v1.TargetStats
-	0,  // 19: proxelo.distrib.v1.DistributionService.Sync:input_type -> proxelo.distrib.v1.SyncRequest
-	1,  // 20: proxelo.distrib.v1.DistributionService.Sync:output_type -> proxelo.distrib.v1.SyncResponse
-	20, // [20:21] is the sub-list for method output_type
-	19, // [19:20] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	3,  // 11: proxelo.distrib.v1.SyncResponse.workloads:type_name -> proxelo.distrib.v1.Workloads
+	21, // 12: proxelo.distrib.v1.DiscoveredTargets.zones:type_name -> proxelo.distrib.v1.DiscoveredTargets.ZonesEntry
+	4,  // 13: proxelo.distrib.v1.Workloads.workloads:type_name -> proxelo.distrib.v1.Workload
+	9,  // 14: proxelo.distrib.v1.TapEvents.events:type_name -> proxelo.distrib.v1.TapEvent
+	10, // 15: proxelo.distrib.v1.TapEvent.headers:type_name -> proxelo.distrib.v1.TapHeader
+	12, // 16: proxelo.distrib.v1.Challenges.http01:type_name -> proxelo.distrib.v1.HttpChallenge
+	13, // 17: proxelo.distrib.v1.Challenges.tls_alpn01:type_name -> proxelo.distrib.v1.TlsAlpnChallenge
+	17, // 18: proxelo.distrib.v1.Stats.sites:type_name -> proxelo.distrib.v1.SiteStats
+	18, // 19: proxelo.distrib.v1.Stats.routes:type_name -> proxelo.distrib.v1.RouteStats
+	19, // 20: proxelo.distrib.v1.Stats.targets:type_name -> proxelo.distrib.v1.TargetStats
+	0,  // 21: proxelo.distrib.v1.DistributionService.Sync:input_type -> proxelo.distrib.v1.SyncRequest
+	1,  // 22: proxelo.distrib.v1.DistributionService.Sync:output_type -> proxelo.distrib.v1.SyncResponse
+	22, // [22:23] is the sub-list for method output_type
+	21, // [21:22] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_proxelo_distrib_v1_distrib_proto_init() }
@@ -1854,6 +2068,7 @@ func file_proxelo_distrib_v1_distrib_proto_init() {
 		(*SyncResponse_Purge)(nil),
 		(*SyncResponse_WasmChunk)(nil),
 		(*SyncResponse_Discovered)(nil),
+		(*SyncResponse_Workloads)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1861,7 +2076,7 @@ func file_proxelo_distrib_v1_distrib_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxelo_distrib_v1_distrib_proto_rawDesc), len(file_proxelo_distrib_v1_distrib_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

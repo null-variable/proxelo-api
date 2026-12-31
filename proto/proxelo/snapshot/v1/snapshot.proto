@@ -596,6 +596,10 @@ message StreamRoute {
   // Indexes into Snapshot.access_logs: a line for each session of the route,
   // next to the stream's access_log. TCP only.
   repeated uint32 access_logs = 12;
+  // Counts the route's sessions in Istio's standard TCP metrics
+  // (istio_tcp_connections_opened_total and so on). TCP only. Unset: not
+  // counted there.
+  IstioMetrics istio_metrics = 13;
 }
 
 // Lookup defines the variable $name: source is expanded per request and
@@ -1616,6 +1620,43 @@ message Site {
   // that conn_limits or conn_authorizations closed. It has the variables of a
   // stream session, with $status 0 and no byte counts.
   repeated uint32 conn_access_logs = 32;
+  // Counts the site's requests in Istio's standard metrics
+  // (istio_requests_total and so on). Unset: not counted there.
+  IstioMetrics istio_metrics = 33;
+  // A request no target could take, whose connection failed or timed out, or
+  // that the upstream closed before its response gets 503, as from Envoy, in
+  // place of 502 or 504. A response that takes too long stays 504.
+  bool envoy_failure_status = 34;
+}
+
+// IstioMetrics are the metrics Istio's own proxies have, with
+// reporter="waypoint". The labels of the client's and the upstream's pod come
+// from the distribution stream (Workloads), by address.
+message IstioMetrics {
+  // destination_service, such as web.shop.svc.cluster.local.
+  string service = 1;
+  // destination_service_name and destination_service_namespace.
+  string service_name = 2;
+  string service_namespace = 3;
+  // Changes to single metrics, applied in order.
+  repeated IstioMetricOverride overrides = 4;
+}
+
+message IstioMetricOverride {
+  // Name without the prefix istio_, such as requests_total. Empty: all.
+  string metric = 1;
+  // Do not write the metric.
+  bool drop = 2;
+  // Labels set to an expanded template, added when the metric lacks them.
+  repeated IstioMetricLabel labels = 3;
+  // Labels left out.
+  repeated string removed_labels = 4;
+}
+
+message IstioMetricLabel {
+  string name = 1;
+  // Template.
+  string value = 2;
 }
 
 // ProxyStatus is Envoy's proxy_status_config.
