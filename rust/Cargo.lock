@@ -456,7 +456,7 @@ dependencies = [
 
 [[package]]
 name = "proxelo-api"
-version = "0.138.0"
+version = "0.139.0"
 dependencies = [
  "prost",
  "prost-types",

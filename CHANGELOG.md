@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.139.0](https://github.com/null-variable/proxelo-api/compare/v0.138.0...v0.139.0) (2026-12-31)
+
+
+### Features
+
+* workloads behind a waypoint ([17eb604](https://github.com/null-variable/proxelo-api/commit/17eb604fa2fef72cb45f8c4b6587fb47dd86bc07))
+
 ## [0.138.0](https://github.com/null-variable/proxelo-api/compare/v0.137.0...v0.138.0) (2026-12-31)
 
 
