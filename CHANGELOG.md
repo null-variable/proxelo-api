@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.137.0](https://github.com/null-variable/proxelo-api/compare/v0.136.0...v0.137.0) (2026-12-31)
+
+
+### Features
+
+* carry Istio's metrics and Envoy's failure status ([c0b1f83](https://github.com/null-variable/proxelo-api/commit/c0b1f83ce9fc91021acda178e388f041cec2404f))
+
 ## [0.136.0](https://github.com/null-variable/proxelo-api/compare/v0.135.0...v0.136.0) (2026-12-30)
 
 
