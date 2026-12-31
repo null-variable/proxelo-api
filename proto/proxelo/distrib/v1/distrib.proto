@@ -80,6 +80,9 @@ message Workload {
   // SPIFFE ID.
   string principal = 8;
   string cluster = 9;
+  // "namespace/name" of the waypoint connections to the pod's own addresses
+  // go through; empty for none.
+  string waypoint = 10;
 }
 
 // Purge removes cache entries of one zone. An entry goes when any of keys,
