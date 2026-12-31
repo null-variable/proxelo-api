@@ -3263,6 +3263,52 @@ message Upstream {
   bool prefer_zone = 23;
   // Target.service of the discovered targets.
   string discovered_service = 24;
+  // TCP keepalive probes on connections to targets, whatever
+  // socket_keepalive of the action says. Unset: socket_keepalive applies.
+  UpstreamKeepalive tcp_keepalive = 26;
+  // Version of the PROXY protocol header sent first on every connection to
+  // a target, before TLS: 1 or 2. It names the client, so clients do not
+  // share connections. Zero: none.
+  uint32 proxy_protocol = 27;
+  // Targets that are new or back from being down get their share of requests
+  // step by step (Envoy slow start), instead of Target.slow_start_ms. Only
+  // round robin and least_conn. Unset: none.
+  Warmup warmup = 28;
+  // With prefer_zone: the order of the zones after the proxy's own. Unset:
+  // all alike.
+  LocalityFailover locality_failover = 29;
+}
+
+// LocalityFailover has targets in the proxy's region go before those in the
+// region it fails over to, and these before the rest.
+message LocalityFailover {
+  // The region of each zone, the proxy's own included.
+  map<string, string> regions = 1;
+  // The region to go to from each region.
+  map<string, string> failover = 2;
+}
+
+// UpstreamKeepalive is SO_KEEPALIVE with its settings; one that is zero is
+// the system's.
+message UpstreamKeepalive {
+  // Idle time before the first probe.
+  uint32 time_s = 1;
+  // Time between probes.
+  uint32 interval_s = 2;
+  // Probes without an answer that close the connection.
+  uint32 probes = 3;
+}
+
+// Warmup multiplies a target's weight by
+// max((time since it came / duration)^(1 / aggression), min_percent / 100)
+// until duration_ms has passed.
+message Warmup {
+  uint32 duration_ms = 1;
+  // Above 1 the share grows faster at first, below 1 slower. Zero: 1,
+  // linear.
+  double aggression = 2;
+  // 0 to 100. Unset: 10.
+  optional double min_percent = 3;
 }
 
 // CircuitBreaker caps what an upstream takes at once, on every node by
@@ -3285,6 +3331,12 @@ message CircuitBreaker {
   // Requests in progress at most, found from their latency rather than
   // set (Envoy adaptive concurrency). Unset: none.
   AdaptiveConcurrency adaptive = 5;
+  // Connections open at most, idle ones included. An HTTP proxy request over
+  // it waits for one to its target, but a target without any gets one still,
+  // as in Envoy. Streams, tunnels, FastCGI, uwsgi, SCGI and memcached are
+  // refused over it. gRPC shares one connection per target and counts, but is
+  // not limited. Zero: no limit.
+  uint32 max_connections = 6;
 }
 
 // AdaptiveConcurrency adjusts an upstream's limit on requests in progress
