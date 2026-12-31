@@ -485,8 +485,11 @@ type Workload struct {
 	CanonicalName     string `protobuf:"bytes,6,opt,name=canonical_name,json=canonicalName,proto3" json:"canonical_name,omitempty"`
 	CanonicalRevision string `protobuf:"bytes,7,opt,name=canonical_revision,json=canonicalRevision,proto3" json:"canonical_revision,omitempty"`
 	// SPIFFE ID.
-	Principal     string `protobuf:"bytes,8,opt,name=principal,proto3" json:"principal,omitempty"`
-	Cluster       string `protobuf:"bytes,9,opt,name=cluster,proto3" json:"cluster,omitempty"`
+	Principal string `protobuf:"bytes,8,opt,name=principal,proto3" json:"principal,omitempty"`
+	Cluster   string `protobuf:"bytes,9,opt,name=cluster,proto3" json:"cluster,omitempty"`
+	// "namespace/name" of the waypoint connections to the pod's own addresses
+	// go through; empty for none.
+	Waypoint      string `protobuf:"bytes,10,opt,name=waypoint,proto3" json:"waypoint,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -580,6 +583,13 @@ func (x *Workload) GetPrincipal() string {
 func (x *Workload) GetCluster() string {
 	if x != nil {
 		return x.Cluster
+	}
+	return ""
+}
+
+func (x *Workload) GetWaypoint() string {
+	if x != nil {
+		return x.Waypoint
 	}
 	return ""
 }
@@ -1866,7 +1876,7 @@ const file_proxelo_distrib_v1_distrib_proto_rawDesc = "" +
 	"\tWorkloads\x12\x18\n" +
 	"\areplace\x18\x01 \x01(\bR\areplace\x12:\n" +
 	"\tworkloads\x18\x02 \x03(\v2\x1c.proxelo.distrib.v1.WorkloadR\tworkloads\x12\x18\n" +
-	"\aremoved\x18\x03 \x03(\tR\aremoved\"\x94\x02\n" +
+	"\aremoved\x18\x03 \x03(\tR\aremoved\"\xb0\x02\n" +
 	"\bWorkload\x12\x1c\n" +
 	"\taddresses\x18\x01 \x03(\tR\taddresses\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1c\n" +
@@ -1876,7 +1886,9 @@ const file_proxelo_distrib_v1_distrib_proto_rawDesc = "" +
 	"\x0ecanonical_name\x18\x06 \x01(\tR\rcanonicalName\x12-\n" +
 	"\x12canonical_revision\x18\a \x01(\tR\x11canonicalRevision\x12\x1c\n" +
 	"\tprincipal\x18\b \x01(\tR\tprincipal\x12\x18\n" +
-	"\acluster\x18\t \x01(\tR\acluster\"\x86\x01\n" +
+	"\acluster\x18\t \x01(\tR\acluster\x12\x1a\n" +
+	"\bwaypoint\x18\n" +
+	" \x01(\tR\bwaypoint\"\x86\x01\n" +
 	"\x05Purge\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\tR\x06zoneId\x12\x12\n" +

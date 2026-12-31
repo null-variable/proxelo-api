@@ -5897,8 +5897,18 @@ type Listener struct {
 	// from its first byte on; needs proxy_protocol. The stream usually has no
 	// address of its own.
 	DestinationStream *uint32 `protobuf:"varint,21,opt,name=destination_stream,json=destinationStream,proto3,oneof" json:"destination_stream,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// "namespace/name" of the waypoint this listener is. A connection whose
+	// PROXY protocol destination no site or route names, but is the address of
+	// a workload of this waypoint (proxelo.distrib.v1.Workload.waypoint), on any
+	// port, goes to workload_site when its first bytes are HTTP, else to
+	// workload_stream. Needs proxy_protocol.
+	Waypoint string `protobuf:"bytes,22,opt,name=waypoint,proto3" json:"waypoint,omitempty"`
+	// Index into Snapshot.sites.
+	WorkloadSite *uint32 `protobuf:"varint,23,opt,name=workload_site,json=workloadSite,proto3,oneof" json:"workload_site,omitempty"`
+	// Index into Snapshot.streams, of a TCP stream.
+	WorkloadStream *uint32 `protobuf:"varint,24,opt,name=workload_stream,json=workloadStream,proto3,oneof" json:"workload_stream,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Listener) Reset() {
@@ -6074,6 +6084,27 @@ func (x *Listener) GetPassthrough() uint32 {
 func (x *Listener) GetDestinationStream() uint32 {
 	if x != nil && x.DestinationStream != nil {
 		return *x.DestinationStream
+	}
+	return 0
+}
+
+func (x *Listener) GetWaypoint() string {
+	if x != nil {
+		return x.Waypoint
+	}
+	return ""
+}
+
+func (x *Listener) GetWorkloadSite() uint32 {
+	if x != nil && x.WorkloadSite != nil {
+		return *x.WorkloadSite
+	}
+	return 0
+}
+
+func (x *Listener) GetWorkloadStream() uint32 {
+	if x != nil && x.WorkloadStream != nil {
+		return *x.WorkloadStream
 	}
 	return 0
 }
@@ -17541,7 +17572,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04When\x12\x14\n" +
 	"\x10WHEN_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vWHEN_ABSENT\x10\x01\x12\x10\n" +
-	"\fWHEN_PRESENT\x10\x02\"\xe2\x06\n" +
+	"\fWHEN_PRESENT\x10\x02\"\xfc\a\n" +
 	"\bListener\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x1d\n" +
 	"\n" +
@@ -17566,10 +17597,15 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x04quic\x18\x12 \x01(\v2\x19.proxelo.snapshot.v1.QuicR\x04quic\x12\x14\n" +
 	"\x05nodes\x18\x13 \x03(\tR\x05nodes\x12%\n" +
 	"\vpassthrough\x18\x14 \x01(\rH\x01R\vpassthrough\x88\x01\x01\x122\n" +
-	"\x12destination_stream\x18\x15 \x01(\rH\x02R\x11destinationStream\x88\x01\x01B\x0f\n" +
+	"\x12destination_stream\x18\x15 \x01(\rH\x02R\x11destinationStream\x88\x01\x01\x12\x1a\n" +
+	"\bwaypoint\x18\x16 \x01(\tR\bwaypoint\x12(\n" +
+	"\rworkload_site\x18\x17 \x01(\rH\x03R\fworkloadSite\x88\x01\x01\x12,\n" +
+	"\x0fworkload_stream\x18\x18 \x01(\rH\x04R\x0eworkloadStream\x88\x01\x01B\x0f\n" +
 	"\r_default_siteB\x0e\n" +
 	"\f_passthroughB\x15\n" +
-	"\x13_destination_stream\"\x87\x01\n" +
+	"\x13_destination_streamB\x10\n" +
+	"\x0e_workload_siteB\x12\n" +
+	"\x10_workload_stream\"\x87\x01\n" +
 	"\x04Quic\x12\x0e\n" +
 	"\x02hq\x18\x01 \x01(\bR\x02hq\x12,\n" +
 	"\x12stream_buffer_size\x18\x02 \x01(\x04R\x10streamBufferSize\x12\x14\n" +

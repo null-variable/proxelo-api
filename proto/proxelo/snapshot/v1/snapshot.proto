@@ -978,6 +978,16 @@ message Listener {
   // from its first byte on; needs proxy_protocol. The stream usually has no
   // address of its own.
   optional uint32 destination_stream = 21;
+  // "namespace/name" of the waypoint this listener is. A connection whose
+  // PROXY protocol destination no site or route names, but is the address of
+  // a workload of this waypoint (proxelo.distrib.v1.Workload.waypoint), on any
+  // port, goes to workload_site when its first bytes are HTTP, else to
+  // workload_stream. Needs proxy_protocol.
+  string waypoint = 22;
+  // Index into Snapshot.sites.
+  optional uint32 workload_site = 23;
+  // Index into Snapshot.streams, of a TCP stream.
+  optional uint32 workload_stream = 24;
 }
 
 // Quic is how an HTTP/3 listener runs QUIC.
