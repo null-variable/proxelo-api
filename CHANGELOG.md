@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.140.0](https://github.com/null-variable/proxelo-api/compare/v0.139.0...v0.140.0) (2026-12-31)
+
+
+### Features
+
+* a response in place of a plugin's refusal ([fdb5f50](https://github.com/null-variable/proxelo-api/commit/fdb5f50ef8e18075c1a5bce4cd0858f4b5a31568))
+
 ## [0.139.0](https://github.com/null-variable/proxelo-api/compare/v0.138.0...v0.139.0) (2026-12-31)
 
 
