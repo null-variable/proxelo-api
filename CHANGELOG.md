@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.141.0](https://github.com/null-variable/proxelo-api/compare/v0.140.0...v0.141.0) (2026-12-31)
+
+
+### Features
+
+* connection, warmup and locality settings of upstreams ([88f0dcf](https://github.com/null-variable/proxelo-api/commit/88f0dcf869fabd97371b5551be85ddd495291e26))
+
 ## [0.140.0](https://github.com/null-variable/proxelo-api/compare/v0.139.0...v0.140.0) (2026-12-31)
 
 
