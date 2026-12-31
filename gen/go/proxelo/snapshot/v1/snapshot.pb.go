@@ -4134,7 +4134,11 @@ type StreamRoute struct {
 	// bytes. default_certificate is required. Unset: TLS is passed through.
 	Tls *ListenerTls `protobuf:"bytes,4,opt,name=tls,proto3" json:"tls,omitempty"`
 	// Only sessions whose PROXY protocol header has one of these ip:port
-	// destinations. Empty: any.
+	// destinations. Empty: any. An address may be a block, as in
+	// 10.0.0.0/8:443 or [fd00::]/8:443; the narrowest that has the destination
+	// goes first, whatever the order of the routes, also before a site's.
+	// When a route for the destination has server_names, the ClientHello is read
+	// as with ssl_preread; sessions to other destinations are not waited for.
 	Destinations []string `protobuf:"bytes,5,rep,name=destinations,proto3" json:"destinations,omitempty"`
 	// Every one must let the session pass, else it is closed with $status 403.
 	// `request` has only remote_addr; its other fields are empty.
@@ -8086,7 +8090,8 @@ type Site struct {
 	// ip:port destinations of the PROXY protocol header (Listener.proxy_protocol)
 	// this site serves whatever the Host, before any site chosen by hostname: a
 	// mesh waypoint is told the Service address the client connected to. Within
-	// a listener the first site with a destination keeps it.
+	// a listener the first site with a destination keeps it. An address may be a
+	// block, as in 10.0.0.0/8:80 or [fd00::]/8:80; the narrowest goes first.
 	Destinations []string `protobuf:"bytes,23,rep,name=destinations,proto3" json:"destinations,omitempty"`
 	// Only with destinations: serve them to clients of this Kubernetes
 	// namespace, before a site for every client. The namespace is that of the
@@ -15278,6 +15283,9 @@ type Upstream struct {
 	// them per request, resolved with resolver. The upstream gives the
 	// settings: TLS, keepalive and the resolver.
 	Dynamic bool `protobuf:"varint,20,opt,name=dynamic,proto3" json:"dynamic,omitempty"`
+	// Only with dynamic and without resolver: names are resolved with the
+	// system resolver. Unset: without resolver only addresses work.
+	SystemResolver bool `protobuf:"varint,25,opt,name=system_resolver,json=systemResolver,proto3" json:"system_resolver,omitempty"`
 	// Limits across all targets (Envoy circuit breakers). Unset: none.
 	CircuitBreaker *CircuitBreaker `protobuf:"bytes,21,opt,name=circuit_breaker,json=circuitBreaker,proto3" json:"circuit_breaker,omitempty"`
 	// Targets ejected after errors in a row (Envoy outlier detection).
@@ -15460,6 +15468,13 @@ func (x *Upstream) GetLeastTime() *LeastTime {
 func (x *Upstream) GetDynamic() bool {
 	if x != nil {
 		return x.Dynamic
+	}
+	return false
+}
+
+func (x *Upstream) GetSystemResolver() bool {
+	if x != nil {
+		return x.SystemResolver
 	}
 	return false
 }
@@ -18440,7 +18455,7 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\x06Metric\x12\x16\n" +
 	"\x12METRIC_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10METRIC_LAST_BYTE\x10\x01\x12\x12\n" +
-	"\x0eMETRIC_CONNECT\x10\x02\"\xcf\n" +
+	"\x0eMETRIC_CONNECT\x10\x02\"\xf8\n" +
 	"\n" +
 	"\bUpstream\x125\n" +
 	"\atargets\x18\x01 \x03(\v2\x1b.proxelo.snapshot.v1.TargetR\atargets\x12E\n" +
@@ -18467,7 +18482,8 @@ const file_proxelo_snapshot_v1_snapshot_proto_rawDesc = "" +
 	"\bresolver\x18\x12 \x01(\v2\x1d.proxelo.snapshot.v1.ResolverR\bresolver\x12=\n" +
 	"\n" +
 	"least_time\x18\x13 \x01(\v2\x1e.proxelo.snapshot.v1.LeastTimeR\tleastTime\x12\x18\n" +
-	"\adynamic\x18\x14 \x01(\bR\adynamic\x12L\n" +
+	"\adynamic\x18\x14 \x01(\bR\adynamic\x12'\n" +
+	"\x0fsystem_resolver\x18\x19 \x01(\bR\x0esystemResolver\x12L\n" +
 	"\x0fcircuit_breaker\x18\x15 \x01(\v2#.proxelo.snapshot.v1.CircuitBreakerR\x0ecircuitBreaker\x12R\n" +
 	"\x11outlier_detection\x18\x16 \x01(\v2%.proxelo.snapshot.v1.OutlierDetectionR\x10outlierDetection\x12\x1f\n" +
 	"\vprefer_zone\x18\x17 \x01(\bR\n" +
