@@ -566,7 +566,11 @@ message StreamRoute {
   // bytes. default_certificate is required. Unset: TLS is passed through.
   ListenerTls tls = 4;
   // Only sessions whose PROXY protocol header has one of these ip:port
-  // destinations. Empty: any.
+  // destinations. Empty: any. An address may be a block, as in
+  // 10.0.0.0/8:443 or [fd00::]/8:443; the narrowest that has the destination
+  // goes first, whatever the order of the routes, also before a site's.
+  // When a route for the destination has server_names, the ClientHello is read
+  // as with ssl_preread; sessions to other destinations are not waited for.
   repeated string destinations = 5;
   // Every one must let the session pass, else it is closed with $status 403.
   // `request` has only remote_addr; its other fields are empty.
@@ -1582,7 +1586,8 @@ message Site {
   // ip:port destinations of the PROXY protocol header (Listener.proxy_protocol)
   // this site serves whatever the Host, before any site chosen by hostname: a
   // mesh waypoint is told the Service address the client connected to. Within
-  // a listener the first site with a destination keeps it.
+  // a listener the first site with a destination keeps it. An address may be a
+  // block, as in 10.0.0.0/8:80 or [fd00::]/8:80; the narrowest goes first.
   repeated string destinations = 23;
   // Only with destinations: serve them to clients of this Kubernetes
   // namespace, before a site for every client. The namespace is that of the
@@ -3222,6 +3227,9 @@ message Upstream {
   // them per request, resolved with resolver. The upstream gives the
   // settings: TLS, keepalive and the resolver.
   bool dynamic = 20;
+  // Only with dynamic and without resolver: names are resolved with the
+  // system resolver. Unset: without resolver only addresses work.
+  bool system_resolver = 25;
   // Limits across all targets (Envoy circuit breakers). Unset: none.
   CircuitBreaker circuit_breaker = 21;
   // Targets ejected after errors in a row (Envoy outlier detection).
