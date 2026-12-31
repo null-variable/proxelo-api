@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.138.0](https://github.com/null-variable/proxelo-api/compare/v0.137.0...v0.138.0) (2026-12-31)
+
+
+### Features
+
+* address blocks as destinations and the system resolver ([9b61f48](https://github.com/null-variable/proxelo-api/commit/9b61f48ef0e34d62b80ac50287fe7e0d3c30ea29))
+
 ## [0.137.0](https://github.com/null-variable/proxelo-api/compare/v0.136.0...v0.137.0) (2026-12-31)
 
 
